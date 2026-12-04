@@ -22,6 +22,7 @@
     </header>
 
     <section class="content-panel">
+
         <div class="panel-header">
             <div>
                 <h2>Bens cadastrados</h2>
@@ -35,12 +36,14 @@
         </div>
 
         <div class="assets-filters">
+
             <div class="form-field">
                 <label for="filtroPatrimonio">Pesquisar patrimônio</label>
                 <input
                     type="search"
                     id="filtroPatrimonio"
                     placeholder="Nome ou código de tombamento"
+                    autocomplete="off"
                 >
             </div>
 
@@ -53,10 +56,13 @@
                     <option value="inativo">Inativo</option>
                 </select>
             </div>
+
         </div>
 
         <div class="table-responsive">
+
             <table class="data-table" id="tabelaPatrimonios">
+
                 <thead>
                     <tr>
                         <th>Código</th>
@@ -70,19 +76,37 @@
                 </thead>
 
                 <tbody id="listaPatrimonios">
+
                     {% if patrimonios is defined and patrimonios %}
+
                         {% for patrimonio in patrimonios %}
                         <tr>
-                            <td>{{ patrimonio.codigo_tombamento|default('—') }}</td>
-                            <td>{{ patrimonio.nome|default('—') }}</td>
-                            <td>{{ patrimonio.categoria|default('—') }}</td>
-                            <td>{{ patrimonio.localizacao|default('—') }}</td>
-                            <td>{{ patrimonio.estado_conservacao|default('—') }}</td>
+                            <td>
+                                {{ patrimonio.codigo_tombamento|default('—') }}
+                            </td>
+
+                            <td>
+                                {{ patrimonio.nome|default('—') }}
+                            </td>
+
+                            <td>
+                                {{ patrimonio.categoria|default('—') }}
+                            </td>
+
+                            <td>
+                                {{ patrimonio.localizacao|default('—') }}
+                            </td>
+
+                            <td>
+                                {{ patrimonio.estado_conservacao|default('—') }}
+                            </td>
+
                             <td>
                                 <span class="status-badge">
                                     {{ patrimonio.situacao|default('Não informada') }}
                                 </span>
                             </td>
+
                             <td class="table-actions">
                                 <a
                                     href="/patrimonio/{{ patrimonio.id|default('') }}"
@@ -94,21 +118,43 @@
                             </td>
                         </tr>
                         {% endfor %}
+
                     {% else %}
+
                         <tr id="emptyPatrimonios">
                             <td colspan="7">
                                 <div class="empty-state">
                                     <h3>Nenhum patrimônio encontrado</h3>
-                                    <p>Os bens cadastrados serão exibidos nesta tabela.</p>
+                                    <p>
+                                        Os bens cadastrados serão exibidos nesta tabela.
+                                    </p>
                                 </div>
                             </td>
                         </tr>
+
                     {% endif %}
+
                 </tbody>
+
             </table>
+
         </div>
 
-        <p id="patrimonioFeedback" class="form-feedback" role="status" aria-live="polite"></p>
+        <p
+            id="patrimonioFeedback"
+            class="form-feedback"
+            role="status"
+            aria-live="polite"
+        ></p>
+
     </section>
+
 </section>
+{% endblock %}
+
+{% block page_js %}
+<script
+    src="{{ url_for('static', filename='js/assets.js') }}"
+    defer
+></script>
 {% endblock %}

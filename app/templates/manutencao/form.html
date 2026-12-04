@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registrar Manutenção | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/maintenance.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="maintenance-page">
+
+    <header class="page-header">
+        <div>
+            <h1>Registrar manutenção</h1>
+            <p>Registre os serviços realizados nos bens e equipamentos.</p>
+        </div>
+
+        <a href="/patrimonio/manutencoes" class="button-secondary">
+            Voltar
+        </a>
+    </header>
+
+    <section class="content-panel">
+
+        <div class="panel-header">
+            <h2>Informações da manutenção</h2>
+            <p>Preencha os dados do serviço.</p>
+        </div>
+
+        <form method="POST" action="" class="data-form">
+
+            <div class="form-field">
+                <label for="patrimonio_id">Patrimônio</label>
+                <select id="patrimonio_id" name="patrimonio_id" required>
+                    <option value="">Selecione um patrimônio</option>
+
+                    {% for patrimonio in patrimonios %}
+                    <option value="{{ patrimonio.id }}">
+                        {{ patrimonio.codigo_tombamento }} - {{ patrimonio.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="tipo">Tipo de manutenção</label>
+                <input
+                    type="text"
+                    id="tipo"
+                    name="tipo"
+                    maxlength="80"
+                    placeholder="Ex.: Preventiva ou corretiva"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="data_abertura">Data de abertura</label>
+                <input
+                    type="date"
+                    id="data_abertura"
+                    name="data_abertura"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="responsavel_fornecedor">Responsável ou fornecedor</label>
+                <input
+                    type="text"
+                    id="responsavel_fornecedor"
+                    name="responsavel_fornecedor"
+                    maxlength="150"
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="descricao">Descrição do serviço</label>
+                <textarea
+                    id="descricao"
+                    name="descricao"
+                    rows="5"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="custo_centavos">Custo (em centavos)</label>
+                <input
+                    type="number"
+                    id="custo_centavos"
+                    name="custo_centavos"
+                    min="0"
+                    step="1"
+                    placeholder="Ex.: 15000"
+                >
+                <small>Exemplo: R$ 150,00 corresponde a 15000 centavos.</small>
+            </div>
+
+            <div class="form-field">
+                <label for="situacao">Situação</label>
+                <select id="situacao" name="situacao" required>
+                    <option value="">Selecione</option>
+                    <option value="Aberta">Aberta</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Concluída">Concluída</option>
+                    <option value="Cancelada">Cancelada</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="data_conclusao">Data de conclusão</label>
+                <input
+                    type="date"
+                    id="data_conclusao"
+                    name="data_conclusao"
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="proxima_revisao">Próxima revisão</label>
+                <input
+                    type="date"
+                    id="proxima_revisao"
+                    name="proxima_revisao"
+                >
+            </div>
+
+            <div class="form-actions">
+                <a href="/patrimonio/manutencoes" class="button-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="button-primary">
+                    Salvar manutenção
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+</section>
+{% endblock %}

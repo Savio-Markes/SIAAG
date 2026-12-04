@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pesquisas | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="research-page">
+
+    <header class="page-header research-header">
+        <div>
+            <h1>Projetos de pesquisa</h1>
+            <p>Gerencie e acompanhe os projetos de pesquisa da Fazenda Escola.</p>
+        </div>
+
+        <a href="/pesquisas/nova" class="research-button research-button-primary">
+            + Cadastrar pesquisa
+        </a>
+    </header>
+
+    <section class="research-panel">
+
+        <div class="research-panel-header">
+            <div>
+                <h2>Pesquisas cadastradas</h2>
+                <p>Consulte os projetos registrados no sistema.</p>
+            </div>
+
+            <span class="research-counter">
+                {{ pesquisas|length if pesquisas is defined else 0 }}
+                projeto(s)
+            </span>
+        </div>
+
+        <div class="research-filters">
+            <div class="research-field">
+                <label for="pesquisaBusca">Pesquisar projeto</label>
+                <input
+                    type="search"
+                    id="pesquisaBusca"
+                    placeholder="Digite o título ou área da pesquisa..."
+                >
+            </div>
+
+            <div class="research-field">
+                <label for="pesquisaSituacao">Situação</label>
+                <select id="pesquisaSituacao">
+                    <option value="">Todas as situações</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Concluída">Concluída</option>
+                    <option value="Planejamento">Planejamento</option>
+                    <option value="Suspensa">Suspensa</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="research-table-wrapper">
+            <table class="research-table">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Área / Tema</th>
+                        <th>Responsável</th>
+                        <th>Início</th>
+                        <th>Encerramento</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="researchTableBody">
+                    {% if pesquisas is defined and pesquisas %}
+                        {% for pesquisa in pesquisas %}
+                        <tr>
+                            <td class="research-title">
+                                {{ pesquisa.titulo or 'Sem título' }}
+                            </td>
+
+                            <td>{{ pesquisa.area_tema or '—' }}</td>
+
+                            <td>{{ pesquisa.responsavel_nome or '—' }}</td>
+
+                            <td>
+                                {{ pesquisa.inicio_em or '—' }}
+                            </td>
+
+                            <td>
+                                {{ pesquisa.fim_em or '—' }}
+                            </td>
+
+                            <td>
+                                <span class="research-status">
+                                    {{ pesquisa.situacao or 'Não informada' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="research-actions">
+                                    <a
+                                        href="/pesquisas/{{ pesquisa.id }}"
+                                        class="research-button research-button-secondary"
+                                    >
+                                        Visualizar
+                                    </a>
+
+                                    <a
+                                        href="/pesquisas/{{ pesquisa.id }}/editar"
+                                        class="research-button research-button-edit"
+                                    >
+                                        Editar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="research-empty">
+                                <strong>Nenhuma pesquisa cadastrada.</strong>
+                                <span>Quando um projeto for registrado, ele aparecerá aqui.</span>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <p id="researchNoResults" class="research-no-results" hidden>
+            Nenhum projeto corresponde aos filtros selecionados.
+        </p>
+
+    </section>
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/research.js') }}"></script>
+{% endblock %}

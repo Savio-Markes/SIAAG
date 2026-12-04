@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detalhes da Manutenção | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/maintenance.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="maintenance-page">
+
+    <header class="page-header">
+        <div>
+            <h1>Detalhes da manutenção</h1>
+            <p>Consulte as informações do serviço registrado.</p>
+        </div>
+
+        <a href="/patrimonio/manutencoes" class="button-secondary">
+            Voltar
+        </a>
+    </header>
+
+    <section class="content-panel">
+
+        {% if manutencao %}
+
+        <div class="panel-header">
+            <h2>Informações do registro</h2>
+            <p>Dados da manutenção do patrimônio.</p>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Patrimônio</span>
+                <strong>{{ manutencao.patrimonio_nome|default('ID ' ~ manutencao.patrimonio_id) }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Identificação do patrimônio</span>
+                <strong>{{ manutencao.patrimonio_codigo|default('Não informado') }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Tipo de manutenção</span>
+                <strong>{{ manutencao.tipo or 'Não informado' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Data de abertura</span>
+                <strong>{{ manutencao.data_abertura or 'Não informada' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Responsável / Fornecedor</span>
+                <strong>{{ manutencao.responsavel_fornecedor or 'Não informado' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Situação</span>
+                <strong>{{ manutencao.situacao or 'Não informada' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Custo (em centavos)</span>
+                <strong>{{ manutencao.custo_centavos if manutencao.custo_centavos is not none else 'Não informado' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Data de conclusão</span>
+                <strong>{{ manutencao.data_conclusao or 'Não informada' }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Próxima revisão</span>
+                <strong>{{ manutencao.proxima_revisao or 'Não informada' }}</strong>
+            </div>
+
+            <div class="detail-item detail-description">
+                <span class="detail-label">Descrição do serviço</span>
+                <p>{{ manutencao.descricao or 'Nenhuma descrição informada.' }}</p>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>Manutenção não encontrada</h3>
+            <p>Não foi possível localizar os dados deste registro.</p>
+        </div>
+
+        {% endif %}
+
+        <div class="form-actions">
+            <a href="/patrimonio/manutencoes" class="button-secondary">
+                Voltar às manutenções
+            </a>
+        </div>
+
+    </section>
+</section>
+{% endblock %}
