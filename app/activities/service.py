@@ -2,6 +2,8 @@
 # Desenvolvido por: Fábio Barbosa
 
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+
 from app.repositories import activity_repository
 
 
@@ -30,7 +32,7 @@ def _tratar_erro_repositorio(erro):
 
 
 # ============================================================
-# VALIDAÇÕES
+# CONFIGURAÇÕES
 # ============================================================
 
 SITUACOES_PERMITIDAS = (
@@ -39,6 +41,10 @@ SITUACOES_PERMITIDAS = (
     "Concluída"
 )
 
+
+# ============================================================
+# VALIDAÇÕES BÁSICAS
+# ============================================================
 
 def _validar_texto(valor, campo, obrigatorio=False, limite=None):
     if valor is None:
@@ -124,6 +130,10 @@ def _validar_situacao(valor):
     return situacao
 
 
+# ============================================================
+# VALIDAÇÃO DE RESPONSÁVEL E ANIMAL
+# ============================================================
+
 def _validar_responsavel(responsavel_id):
     if responsavel_id is None:
         return
@@ -157,6 +167,89 @@ def _validar_animal(animal_id):
             "O animal informado não existe ou está inativo."
         )
 
+
+# ============================================================
+# VALIDAÇÃO DE INSUMOS
+# ============================================================
+
+def _validar_insumos(insumos):
+    """
+    Valida os insumos enviados pelo formulário.
+
+    Cada item deve conter:
+        produto_id
+        quantidade
+        lote_id (quando o produto controlar lotes)
+    """
+
+    if insumos in (None, ""):
+        return []
+
+    if not isinstance(insumos, list):
+        raise ActivityServiceError(
+            "A lista de insumos informada é inválida."
+        )
+
+    insumos_validados = []
+    produtos_processados = set()
+
+    for indice, item in enumerate(insumos, start=1):
+
+        if not isinstance(item, dict):
+            raise ActivityServiceError(
+                f"O insumo da linha {indice} é inválido."
+            )
+
+        produto_id = _validar_id_opcional(
+            item.get("produto_id"),
+            f"produto da linha {indice}"
+        )
+
+        if produto_id is None:
+            raise ActivityServiceError(
+                f"Selecione um produto na linha {indice}."
+            )
+
+        if produto_id in produtos_processados:
+            raise ActivityServiceError(
+                "O mesmo produto não pode aparecer mais de uma vez. "
+                "Informe a quantidade total em uma única linha."
+            )
+
+        produtos_processados.add(produto_id)
+
+        try:
+            quantidade = Decimal(
+                str(item.get("quantidade", "")).replace(",", ".")
+            )
+        except (InvalidOperation, TypeError, ValueError):
+            raise ActivityServiceError(
+                f"Informe uma quantidade válida para o insumo da linha {indice}."
+            )
+
+        if not quantidade.is_finite() or quantidade <= 0:
+            raise ActivityServiceError(
+                f"A quantidade do insumo da linha {indice} "
+                "deve ser maior que zero."
+            )
+
+        lote_id = _validar_id_opcional(
+            item.get("lote_id"),
+            f"lote da linha {indice}"
+        )
+
+        insumos_validados.append({
+            "produto_id": produto_id,
+            "quantidade": quantidade,
+            "lote_id": lote_id
+        })
+
+    return insumos_validados
+
+
+# ============================================================
+# VALIDAÇÃO GERAL DA ATIVIDADE
+# ============================================================
 
 def _validar_dados(dados):
     if not isinstance(dados, dict):
@@ -223,6 +316,10 @@ def _validar_dados(dados):
         "observações"
     )
 
+    insumos = _validar_insumos(
+        dados.get("insumos", [])
+    )
+
     _validar_responsavel(responsavel_id)
     _validar_animal(animal_id)
 
@@ -237,7 +334,8 @@ def _validar_dados(dados):
         "lote_animal": lote_animal,
         "local": local,
         "situacao": situacao,
-        "observacoes": observacoes
+        "observacoes": observacoes,
+        "insumos": insumos
     }
 
 
@@ -258,7 +356,7 @@ def _validar_identificador(atividade_id):
 
 
 # ============================================================
-# RESPONSÁVEIS E ANIMAIS
+# RESPONSÁVEIS, ANIMAIS E ESTOQUE
 # ============================================================
 
 def listar_responsaveis():
@@ -271,6 +369,30 @@ def listar_responsaveis():
 def listar_animais_disponiveis():
     try:
         return activity_repository.listar_animais_disponiveis()
+    except Exception as erro:
+        _tratar_erro_repositorio(erro)
+
+
+def listar_produtos_disponiveis():
+    try:
+        return activity_repository.listar_produtos_disponiveis()
+    except Exception as erro:
+        _tratar_erro_repositorio(erro)
+
+
+def listar_lotes_disponiveis(produto_id):
+    produto_id = _validar_id_opcional(
+        produto_id,
+        "produto"
+    )
+
+    if produto_id is None:
+        return []
+
+    try:
+        return activity_repository.listar_lotes_disponiveis(
+            produto_id
+        )
     except Exception as erro:
         _tratar_erro_repositorio(erro)
 

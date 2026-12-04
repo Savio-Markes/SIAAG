@@ -26,6 +26,40 @@ activities_bp = Blueprint(
 # FUNÇÕES AUXILIARES
 # ============================================================
 
+def _obter_insumos_formulario():
+    """Organiza os insumos enviados pelo formulário."""
+
+    produtos = request.form.getlist("insumo_produto_id[]")
+    quantidades = request.form.getlist("insumo_quantidade[]")
+    lotes = request.form.getlist("insumo_lote_id[]")
+
+    insumos = []
+
+    for indice, produto_id in enumerate(produtos):
+        quantidade = (
+            quantidades[indice]
+            if indice < len(quantidades)
+            else ""
+        )
+
+        lote_id = (
+            lotes[indice]
+            if indice < len(lotes)
+            else ""
+        )
+
+        if not produto_id and not quantidade and not lote_id:
+            continue
+
+        insumos.append({
+            "produto_id": produto_id,
+            "quantidade": quantidade,
+            "lote_id": lote_id
+        })
+
+    return insumos
+
+
 def _obter_dados_formulario():
     """Obtém os dados enviados pelo formulário."""
 
@@ -40,20 +74,32 @@ def _obter_dados_formulario():
         "animal_id": request.form.get("animal_id"),
         "lote_animal": request.form.get("lote_animal"),
         "observacoes": request.form.get("observacoes"),
-        "descricao": request.form.get("descricao")
+        "descricao": request.form.get("descricao"),
+        "insumos": _obter_insumos_formulario()
     }
 
 
 def _carregar_dados_formulario(atividade=None):
-    """Carrega responsáveis e animais para os formulários."""
+    """Carrega responsáveis, animais, produtos e lotes."""
 
     responsaveis = service.listar_responsaveis()
     animais = service.listar_animais_disponiveis()
+    produtos = service.listar_produtos_disponiveis()
+
+    lotes_por_produto = {}
+
+    for produto in produtos:
+        if int(produto["controla_lote_validade"]) == 1:
+            lotes_por_produto[str(produto["id"])] = (
+                service.listar_lotes_disponiveis(produto["id"])
+            )
 
     return {
         "atividade": atividade,
         "responsaveis": responsaveis,
-        "animais": animais
+        "animais": animais,
+        "produtos": produtos,
+        "lotes_por_produto": lotes_por_produto
     }
 
 
@@ -173,10 +219,17 @@ def nova():
         except service.ActivityServiceError as erro:
             flash(str(erro), "erro")
 
-            return render_template(
-                "activities/form.html",
-                **_carregar_dados_formulario()
-            )
+            try:
+                return render_template(
+                    "activities/form.html",
+                    **_carregar_dados_formulario()
+                )
+            except service.ActivityServiceError as erro_formulario:
+                flash(str(erro_formulario), "erro")
+
+                return redirect(
+                    url_for("atividades.index")
+                )
 
     try:
         return render_template(
@@ -211,11 +264,14 @@ def detalhe(id):
             atividade
         )
 
+        insumos = service.listar_insumos_atividade(id)
+
         return render_template(
             "activities/detail.html",
             atividade=atividade,
             responsavel_nome=responsavel_nome,
-            animal_identificacao=animal_identificacao
+            animal_identificacao=animal_identificacao,
+            insumos=insumos
         )
 
     except service.ActivityServiceError as erro:

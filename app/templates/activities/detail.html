@@ -91,6 +91,81 @@
     <section class="content-panel">
         <div class="panel-header">
             <div>
+                <h2>Descrição</h2>
+                <p>Detalhamento da atividade realizada ou planejada.</p>
+            </div>
+        </div>
+
+        <p>
+            {{ atividade.descricao or 'Nenhuma descrição cadastrada.' }}
+        </p>
+    </section>
+
+    <section class="content-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Insumos utilizados</h2>
+                <p>Produtos e quantidades vinculados à atividade.</p>
+            </div>
+        </div>
+
+        {% if insumos %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Lote</th>
+                            <th>Quantidade</th>
+                            <th>Data da movimentação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for insumo in insumos %}
+                            <tr>
+                                <td>
+                                    {{ insumo.produto_nome or 'Produto não identificado' }}
+                                </td>
+
+                                <td>
+                                    {{ insumo.lote_codigo or 'Sem lote' }}
+                                </td>
+
+                                <td>
+                                    {{ insumo.quantidade or 0 }}
+                                    {{ insumo.unidade or '' }}
+                                </td>
+
+                                <td>
+                                    {% if insumo.movimentacao_data %}
+                                        {{ insumo.movimentacao_data.strftime('%d/%m/%Y %H:%M') if insumo.movimentacao_data.strftime is defined else insumo.movimentacao_data }}
+                                    {% else %}
+                                        Sem movimentação vinculada
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% if insumo.movimentacao_motivo %}
+                                <tr>
+                                    <td colspan="4">
+                                        <strong>Motivo da movimentação:</strong>
+                                        {{ insumo.movimentacao_motivo }}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Nenhum insumo vinculado a esta atividade.</p>
+        {% endif %}
+    </section>
+
+    <section class="content-panel">
+        <div class="panel-header">
+            <div>
                 <h2>Observações</h2>
                 <p>Informações complementares do registro.</p>
             </div>

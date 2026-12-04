@@ -135,6 +135,45 @@
             </div>
 
             <div class="form-group form-group-full">
+                <label for="descricao">Descrição da atividade</label>
+                <textarea
+                    id="descricao"
+                    name="descricao"
+                    rows="4"
+                    placeholder="Descreva o que será realizado ou o que foi executado">{{ atividade.descricao if atividade else '' }}</textarea>
+            </div>
+
+            {% if not atividade %}
+            <div class="form-group form-group-full">
+                <div class="panel-header">
+                    <div>
+                        <h2>Insumos utilizados</h2>
+                        <p>Adicione os produtos que serão consumidos nesta atividade. A quantidade informada será baixada do estoque após o cadastro.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="adicionar-insumo">
+                        + Adicionar insumo
+                    </button>
+                </div>
+
+                <div id="lista-insumos" class="form-grid">
+                    <p id="insumos-vazio" class="form-group-full">
+                        Nenhum insumo adicionado.
+                    </p>
+                </div>
+            </div>
+            {% else %}
+            <div class="form-group form-group-full">
+                <div class="content-panel">
+                    <h2>Insumos utilizados</h2>
+                    <p>
+                        Os insumos registrados no cadastro são preservados no histórico
+                        e não podem ser alterados nesta edição.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-group form-group-full">
                 <label for="observacoes">Observações</label>
                 <textarea
                     id="observacoes"
@@ -157,4 +196,228 @@
     </section>
 
 </div>
+
+{% if not atividade %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const produtos = {{ produtos | tojson }};
+    const lotesPorProduto = {{ lotes_por_produto | tojson }};
+
+    const lista = document.getElementById("lista-insumos");
+    const botaoAdicionar = document.getElementById("adicionar-insumo");
+
+    let contador = 0;
+
+    function criarCampo(tag, atributos = {}, texto = "") {
+        const elemento = document.createElement(tag);
+
+        Object.entries(atributos).forEach(([chave, valor]) => {
+            elemento.setAttribute(chave, valor);
+        });
+
+        elemento.textContent = texto;
+
+        return elemento;
+    }
+
+    function atualizarLotes(linha, produtoId) {
+        const campoLote = linha.querySelector(".insumo-lote");
+        const produto = produtos.find(
+            item => String(item.id) === String(produtoId)
+        );
+
+        campoLote.innerHTML = "";
+
+        campoLote.appendChild(
+            criarCampo("option", { value: "" }, "Selecione o lote")
+        );
+
+        if (!produto || Number(produto.controla_lote_validade) !== 1) {
+            campoLote.disabled = true;
+            campoLote.required = false;
+            campoLote.hidden = true;
+            return;
+        }
+
+        const lotes = lotesPorProduto[String(produtoId)] || [];
+
+        campoLote.hidden = false;
+        campoLote.disabled = false;
+        campoLote.required = true;
+
+        lotes.forEach(lote => {
+            const validade = lote.validade
+                ? ` — Validade: ${lote.validade}`
+                : "";
+
+            const saldo = lote.saldo_atual !== null
+                ? ` — Saldo: ${lote.saldo_atual}`
+                : "";
+
+            campoLote.appendChild(
+                criarCampo(
+                    "option",
+                    { value: lote.id },
+                    `${lote.codigo_lote || "Lote sem código"}${validade}${saldo}`
+                )
+            );
+        });
+
+        if (lotes.length === 0) {
+            campoLote.innerHTML = "";
+            campoLote.appendChild(
+                criarCampo(
+                    "option",
+                    { value: "" },
+                    "Nenhum lote disponível"
+                )
+            );
+            campoLote.disabled = true;
+        }
+    }
+
+    function adicionarInsumo() {
+        contador++;
+
+        const vazio = document.getElementById("insumos-vazio");
+
+        if (vazio) {
+            vazio.remove();
+        }
+
+        const linha = criarCampo("div", {
+            class: "form-group form-group-full insumo-item",
+            "data-indice": contador
+        });
+
+        const campos = criarCampo("div", {
+            class: "form-grid"
+        });
+
+        const grupoProduto = criarCampo("div", {
+            class: "form-group"
+        });
+
+        grupoProduto.appendChild(
+            criarCampo("label", {}, "Produto")
+        );
+
+        const campoProduto = criarCampo("select", {
+            name: "insumo_produto_id[]",
+            required: true,
+            class: "insumo-produto"
+        });
+
+        campoProduto.appendChild(
+            criarCampo("option", { value: "" }, "Selecione o produto")
+        );
+
+        produtos.forEach(produto => {
+            const opcao = criarCampo(
+                "option",
+                { value: produto.id },
+                produto.nome
+            );
+
+            campoProduto.appendChild(opcao);
+        });
+
+        grupoProduto.appendChild(campoProduto);
+
+        const grupoQuantidade = criarCampo("div", {
+            class: "form-group"
+        });
+
+        grupoQuantidade.appendChild(
+            criarCampo("label", {}, "Quantidade")
+        );
+
+        const campoQuantidade = criarCampo("input", {
+            type: "number",
+            name: "insumo_quantidade[]",
+            min: "0.001",
+            step: "0.001",
+            placeholder: "Informe a quantidade",
+            required: true
+        });
+
+        grupoQuantidade.appendChild(campoQuantidade);
+
+        const grupoLote = criarCampo("div", {
+            class: "form-group"
+        });
+
+        grupoLote.appendChild(
+            criarCampo("label", {}, "Lote")
+        );
+
+        const campoLote = criarCampo("select", {
+            name: "insumo_lote_id[]",
+            class: "insumo-lote",
+            disabled: true,
+            hidden: true
+        });
+
+        campoLote.appendChild(
+            criarCampo("option", { value: "" }, "Selecione o lote")
+        );
+
+        grupoLote.appendChild(campoLote);
+
+        const grupoRemover = criarCampo("div", {
+            class: "form-group"
+        });
+
+        grupoRemover.appendChild(
+            criarCampo("label", {}, " ")
+        );
+
+        const botaoRemover = criarCampo(
+            "button",
+            {
+                type: "button",
+                class: "btn btn-secondary remover-insumo"
+            },
+            "Remover"
+        );
+
+        grupoRemover.appendChild(botaoRemover);
+
+        campos.appendChild(grupoProduto);
+        campos.appendChild(grupoQuantidade);
+        campos.appendChild(grupoLote);
+        campos.appendChild(grupoRemover);
+
+        linha.appendChild(campos);
+        lista.appendChild(linha);
+
+        campoProduto.addEventListener("change", function () {
+            atualizarLotes(linha, this.value);
+        });
+
+        botaoRemover.addEventListener("click", function () {
+            linha.remove();
+
+            if (!lista.querySelector(".insumo-item")) {
+                lista.appendChild(
+                    criarCampo(
+                        "p",
+                        {
+                            id: "insumos-vazio",
+                            class: "form-group-full"
+                        },
+                        "Nenhum insumo adicionado."
+                    )
+                );
+            }
+        });
+    }
+
+    botaoAdicionar.addEventListener("click", adicionarInsumo);
+
+});
+</script>
+{% endif %}
+
 {% endblock %}
