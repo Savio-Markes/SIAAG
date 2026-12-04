@@ -1,0 +1,272 @@
+
+# Desenvolvido por: Fábio Barbosa
+
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session
+)
+
+from app.permissions import permission_required
+from app.activities import service
+
+
+activities_bp = Blueprint(
+    "atividades",
+    __name__,
+    url_prefix="/atividades"
+)
+
+
+# ============================================================
+# FUNÇÕES AUXILIARES
+# ============================================================
+
+def _obter_dados_formulario():
+    """Obtém os dados enviados pelo formulário."""
+
+    return {
+        "titulo": request.form.get("titulo"),
+        "tipo": request.form.get("tipo"),
+        "responsavel_id": request.form.get("responsavel_id"),
+        "inicio_em": request.form.get("inicio_em"),
+        "situacao": request.form.get("situacao"),
+        "area_cultura_local": request.form.get("area_cultura_local"),
+        "local": request.form.get("local"),
+        "animal_id": request.form.get("animal_id"),
+        "lote_animal": request.form.get("lote_animal"),
+        "observacoes": request.form.get("observacoes"),
+        "descricao": request.form.get("descricao")
+    }
+
+
+def _carregar_dados_formulario(atividade=None):
+    """Carrega responsáveis e animais para os formulários."""
+
+    responsaveis = service.listar_responsaveis()
+    animais = service.listar_animais_disponiveis()
+
+    return {
+        "atividade": atividade,
+        "responsaveis": responsaveis,
+        "animais": animais
+    }
+
+
+def _obter_nome_responsavel(atividade):
+    """Obtém o nome do responsável relacionado à atividade."""
+
+    nome = atividade.get("responsavel_nome")
+
+    if nome:
+        return nome
+
+    responsavel_id = atividade.get("responsavel_id")
+
+    if not responsavel_id:
+        return None
+
+    responsaveis = service.listar_responsaveis()
+
+    for responsavel in responsaveis:
+        if int(responsavel["id"]) == int(responsavel_id):
+            return responsavel.get("nome")
+
+    return None
+
+
+def _obter_identificacao_animal(atividade):
+    """Obtém a identificação do animal relacionado."""
+
+    identificacao = atividade.get("animal_identificacao")
+
+    if identificacao:
+        return identificacao
+
+    animal_id = atividade.get("animal_id")
+
+    if not animal_id:
+        return None
+
+    animais = service.listar_animais_disponiveis()
+
+    for animal in animais:
+        if int(animal["id"]) == int(animal_id):
+            identificacao = animal.get("identificacao")
+
+            if animal.get("nome"):
+                identificacao = (
+                    f"{identificacao} - {animal['nome']}"
+                )
+
+            return identificacao
+
+    return None
+
+
+# ============================================================
+# LISTAGEM DE ATIVIDADES
+# ============================================================
+
+@activities_bp.route("/", methods=["GET"])
+@permission_required("atividades.visualizar")
+def index():
+
+    filtros = {
+        "busca": request.args.get("busca", "").strip(),
+        "situacao": request.args.get("situacao", "").strip()
+    }
+
+    try:
+        atividades = service.listar_atividades(
+            filtros=filtros
+        )
+
+        return render_template(
+            "activities/list.html",
+            atividades=atividades
+        )
+
+    except service.ActivityServiceError as erro:
+        flash(str(erro), "erro")
+
+        return render_template(
+            "activities/list.html",
+            atividades=[]
+        )
+
+
+# ============================================================
+# CADASTRO DE ATIVIDADE
+# ============================================================
+
+@activities_bp.route("/nova", methods=["GET", "POST"])
+@permission_required("atividades.registrar")
+def nova():
+
+    if request.method == "POST":
+
+        dados = _obter_dados_formulario()
+
+        try:
+            atividade_id = service.cadastrar_atividade(
+                dados=dados,
+                criado_por=session.get("usuario_id")
+            )
+
+            flash(
+                "Atividade cadastrada com sucesso.",
+                "sucesso"
+            )
+
+            return redirect(
+                url_for(
+                    "atividades.detalhe",
+                    id=atividade_id
+                )
+            )
+
+        except service.ActivityServiceError as erro:
+            flash(str(erro), "erro")
+
+            return render_template(
+                "activities/form.html",
+                **_carregar_dados_formulario()
+            )
+
+    try:
+        return render_template(
+            "activities/form.html",
+            **_carregar_dados_formulario()
+        )
+
+    except service.ActivityServiceError as erro:
+        flash(str(erro), "erro")
+
+        return redirect(
+            url_for("atividades.index")
+        )
+
+
+# ============================================================
+# DETALHES DA ATIVIDADE
+# ============================================================
+
+@activities_bp.route("/<int:id>", methods=["GET"])
+@permission_required("atividades.visualizar")
+def detalhe(id):
+
+    try:
+        atividade = service.buscar_atividade(id)
+
+        responsavel_nome = _obter_nome_responsavel(
+            atividade
+        )
+
+        animal_identificacao = _obter_identificacao_animal(
+            atividade
+        )
+
+        return render_template(
+            "activities/detail.html",
+            atividade=atividade,
+            responsavel_nome=responsavel_nome,
+            animal_identificacao=animal_identificacao
+        )
+
+    except service.ActivityServiceError as erro:
+        flash(str(erro), "erro")
+
+        return redirect(
+            url_for("atividades.index")
+        )
+
+
+# ============================================================
+# EDIÇÃO DE ATIVIDADE
+# ============================================================
+
+@activities_bp.route("/<int:id>/editar", methods=["GET", "POST"])
+@permission_required("atividades.registrar")
+def editar(id):
+
+    try:
+        atividade = service.buscar_atividade(id)
+
+        if request.method == "POST":
+
+            dados = _obter_dados_formulario()
+
+            service.editar_atividade(
+                atividade_id=id,
+                dados=dados,
+                atualizado_por=session.get("usuario_id")
+            )
+
+            flash(
+                "Atividade atualizada com sucesso.",
+                "sucesso"
+            )
+
+            return redirect(
+                url_for(
+                    "atividades.detalhe",
+                    id=id
+                )
+            )
+
+        return render_template(
+            "activities/form.html",
+            **_carregar_dados_formulario(atividade)
+        )
+
+    except service.ActivityServiceError as erro:
+        flash(str(erro), "erro")
+
+        return redirect(
+            url_for("atividades.index")
+        )

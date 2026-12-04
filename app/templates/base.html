@@ -8,7 +8,6 @@
 
     <title>{% block title %}SIAAG{% endblock %}</title>
 
-    <!-- Estilos globais -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
@@ -18,7 +17,6 @@
 
     {% block page_css %}{% endblock %}
 
-    <!-- JavaScript global -->
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 
@@ -28,10 +26,8 @@
 <body>
     <div class="app-layout">
 
-        <!-- MENU LATERAL -->
         <aside class="sidebar" id="menu-principal" aria-label="Navegação principal">
 
-            <!-- IDENTIDADE SIAAG -->
             <div class="sidebar-brand">
                 <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
                     <div class="sidebar-logo-area">
@@ -85,7 +81,7 @@
                     <!-- ESTOQUE -->
                     <li>
                         <a
-                            href="/estoque/"
+                            href="{{ url_for('inventory.index') }}"
                             class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}"
                             {% if request.path.startswith('/estoque') %}aria-current="page"{% endif %}
                         >
@@ -98,16 +94,16 @@
 
                     <!-- ATIVIDADES -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
+                        <a
+                            href="{{ url_for('atividades.index') }}"
+                            class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}"
+                            {% if request.path.startswith('/atividades') %}aria-current="page"{% endif %}
                         >
                             <span class="navigation-icon">
                                 <i class="icon-activities"></i>
                             </span>
                             <span>Atividades agropecuárias</span>
-                        </span>
+                        </a>
                     </li>
 
                     <!-- SAÚDE ANIMAL -->
@@ -117,11 +113,7 @@
 
                     <!-- VETERINÁRIA -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-veterinary"></i>
                             </span>
@@ -136,11 +128,7 @@
 
                     <!-- AULAS PRÁTICAS -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-classes"></i>
                             </span>
@@ -150,11 +138,7 @@
 
                     <!-- PESQUISA -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-research"></i>
                             </span>
@@ -169,25 +153,17 @@
 
                     <!-- PATRIMÔNIO -->
                     <li>
-                        <a
-                            href="/patrimonio/"
-                            class="navigation-link menu-link {% if request.path.startswith('/patrimonio') %}active{% endif %}"
-                            {% if request.path.startswith('/patrimonio') %}aria-current="page"{% endif %}
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Rota principal ainda não implementada">
                             <span class="navigation-icon">
                                 <i class="icon-property"></i>
                             </span>
                             <span>Patrimônio</span>
-                        </a>
+                        </span>
                     </li>
 
                     <!-- MANUTENÇÃO -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-maintenance"></i>
                             </span>
@@ -197,11 +173,7 @@
 
                     <!-- RELATÓRIOS -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-reports"></i>
                             </span>
@@ -212,7 +184,7 @@
                     <!-- USUÁRIOS -->
                     <li>
                         <a
-                            href="/usuarios/painel"
+                            href="{{ url_for('users.painel') }}"
                             class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}"
                             {% if request.path.startswith('/usuarios') %}aria-current="page"{% endif %}
                         >
@@ -225,11 +197,7 @@
 
                     <!-- AUDITORIA -->
                     <li>
-                        <span
-                            class="navigation-link menu-link"
-                            aria-disabled="true"
-                            title="Módulo em desenvolvimento"
-                        >
+                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
                                 <i class="icon-audit"></i>
                             </span>
@@ -240,7 +208,6 @@
                 </ul>
             </nav>
 
-            <!-- RODAPÉ INSTITUCIONAL -->
             <div class="sidebar-bottom">
 
                 <div class="sidebar-institution">
@@ -266,7 +233,6 @@
 
         <div class="sidebar-overlay"></div>
 
-        <!-- CONTEÚDO PRINCIPAL -->
         <div class="app-main">
 
             <header class="app-header">
@@ -291,7 +257,6 @@
 
                 </div>
 
-                <!-- AÇÕES DO USUÁRIO -->
                 <div class="header-user-area">
 
                     <span
@@ -306,7 +271,6 @@
                         </svg>
                     </span>
 
-                    <!-- PERFIL -->
                     <div class="header-user">
                         <div class="user-avatar" aria-hidden="true">
                             {{ session.get('usuario_nome', 'U')[:1]|upper }}
@@ -320,7 +284,6 @@
                         </div>
                     </div>
 
-                    <!-- LOGOUT -->
                     {% if session.get('usuario_id') %}
                     <form
                         action="{{ url_for('auth.logout') }}"
@@ -342,18 +305,9 @@
                 </div>
             </header>
 
-            <main
-                class="main-content"
-                id="conteudo-principal"
-                tabindex="-1"
-            >
+            <main class="main-content" id="conteudo-principal" tabindex="-1">
 
-                <!-- MENSAGENS DO SISTEMA -->
-                <section
-                    class="global-messages"
-                    aria-label="Mensagens do sistema"
-                    aria-live="polite"
-                >
+                <section class="global-messages" aria-label="Mensagens do sistema" aria-live="polite">
                     {% with mensagens = get_flashed_messages(with_categories=true) %}
                         {% if mensagens %}
                             {% for categoria, mensagem in mensagens %}

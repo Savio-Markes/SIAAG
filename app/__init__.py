@@ -41,12 +41,14 @@ def create_app():
     from app.users.routes import users_bp
     from app.animals.routes import animals_bp
     from app.inventory.routes import inventory_bp
+    from app.activities.routes import activities_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(animals_bp)
     app.register_blueprint(inventory_bp)
+    app.register_blueprint(activities_bp)
 
     # ROTA TEMPORÁRIA PARA TESTE DO FORMULÁRIO DE PATRIMÔNIO
     @app.route("/patrimonio/novo", methods=["GET"])
