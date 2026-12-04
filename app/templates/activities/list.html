@@ -4,145 +4,200 @@
 {% block title %}Atividades Agropecuárias | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
 {% endblock %}
 
 {% block content %}
+<div class="activities-page">
 
-<section class="page-header">
-    <div>
-        <h1>Atividades Agropecuárias</h1>
-        <p>Gerencie e acompanhe as atividades da Fazenda Escola.</p>
-    </div>
-
-    <div class="header-actions">
-        <a href="{{ url_for('atividades.nova') }}" class="btn btn-primary">
-            + Nova atividade
-        </a>
-    </div>
-</section>
-
-<section class="content-panel">
-
-    <div class="panel-header">
+    <header class="activities-header">
         <div>
-            <h2>Atividades cadastradas</h2>
-            <p>Consulte os registros das atividades agropecuárias.</p>
-        </div>
-    </div>
-
-    <form method="GET" action="{{ url_for('atividades.index') }}"
-          class="form-grid">
-
-        <div class="form-group">
-            <label for="busca">Pesquisar atividade</label>
-            <input
-                type="search"
-                id="busca"
-                name="busca"
-                value="{{ request.args.get('busca', '') }}"
-                placeholder="Digite o título da atividade">
+            <span class="activities-eyebrow">GESTÃO AGROPECUÁRIA</span>
+            <h1>Atividades</h1>
+            <p>Gerencie e acompanhe as atividades da Fazenda Escola.</p>
         </div>
 
-        <div class="form-group">
-            <label for="situacao">Situação</label>
-            <select id="situacao" name="situacao">
-                <option value="">Todas as situações</option>
-                <option value="Pendente"
-                    {% if request.args.get('situacao') == 'Pendente' %}selected{% endif %}>
-                    Pendente
-                </option>
-                <option value="Em andamento"
-                    {% if request.args.get('situacao') == 'Em andamento' %}selected{% endif %}>
-                    Em andamento
-                </option>
-                <option value="Concluída"
-                    {% if request.args.get('situacao') == 'Concluída' %}selected{% endif %}>
-                    Concluída
-                </option>
-            </select>
+        <a href="{{ url_for('atividades.nova') }}" class="activity-primary-button">
+            <span aria-hidden="true">+</span>
+            Nova atividade
+        </a>
+    </header>
+
+    <section class="activities-list-panel">
+
+        <header class="activities-panel-header">
+            <div>
+                <span class="activities-section-label">CONTROLE OPERACIONAL</span>
+                <h2>Atividades cadastradas</h2>
+                <p>Consulte, pesquise e acompanhe os registros agropecuários.</p>
+            </div>
+
+            <span class="activities-record-label">
+                {{ atividades|length }} registro(s)
+            </span>
+        </header>
+
+        <form
+            method="GET"
+            action="{{ url_for('atividades.index') }}"
+            class="activities-filter-form"
+        >
+
+            <div class="activity-filter-field activity-search-field">
+                <label for="busca">Pesquisar atividade</label>
+                <input
+                    type="search"
+                    id="busca"
+                    name="busca"
+                    value="{{ request.args.get('busca', '') }}"
+                    placeholder="Digite o título da atividade..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="activity-filter-field">
+                <label for="situacao">Situação</label>
+                <select id="situacao" name="situacao">
+                    <option value="">Todas as situações</option>
+
+                    <option value="Pendente"
+                        {% if request.args.get('situacao') == 'Pendente' %}selected{% endif %}>
+                        Pendente
+                    </option>
+
+                    <option value="Em andamento"
+                        {% if request.args.get('situacao') == 'Em andamento' %}selected{% endif %}>
+                        Em andamento
+                    </option>
+
+                    <option value="Concluída"
+                        {% if request.args.get('situacao') == 'Concluída' %}selected{% endif %}>
+                        Concluída
+                    </option>
+                </select>
+            </div>
+
+            <div class="activities-filter-actions">
+                <button type="submit" class="activity-search-button">
+                    Pesquisar
+                </button>
+
+                <a
+                    href="{{ url_for('atividades.index') }}"
+                    class="activity-clear-button"
+                >
+                    Limpar filtros
+                </a>
+            </div>
+
+        </form>
+
+        {% if atividades %}
+
+        <div class="activities-table-wrapper">
+            <table class="activities-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Atividade</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Área / Cultura</th>
+                        <th scope="col">Local</th>
+                        <th scope="col">Data e hora</th>
+                        <th scope="col">Situação</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for atividade in atividades %}
+                    <tr>
+                        <td>
+                            <div class="activity-title-cell">
+                                <strong>
+                                    {{ atividade.titulo or 'Atividade sem título' }}
+                                </strong>
+                                <span>Registro #{{ atividade.id }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ atividade.tipo or 'Não informado' }}
+                        </td>
+
+                        <td>
+                            {{ atividade.area_cultura_local or 'Não informado' }}
+                        </td>
+
+                        <td>
+                            {{ atividade.local or 'Não informado' }}
+                        </td>
+
+                        <td>
+                            {% if atividade.inicio_em %}
+                                <span class="activity-date">
+                                    {{ atividade.inicio_em.strftime('%d/%m/%Y às %H:%M') if atividade.inicio_em.strftime is defined else atividade.inicio_em }}
+                                </span>
+                            {% else %}
+                                <span class="activity-muted">Não informada</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% set situacao = (atividade.situacao or '')|lower %}
+
+                            {% if situacao == 'concluída' or situacao == 'concluida' %}
+                                <span class="activity-status completed">
+                                    Concluída
+                                </span>
+                            {% elif situacao == 'em andamento' %}
+                                <span class="activity-status progress">
+                                    Em andamento
+                                </span>
+                            {% elif situacao == 'pendente' %}
+                                <span class="activity-status pending">
+                                    Pendente
+                                </span>
+                            {% else %}
+                                <span class="activity-status neutral">
+                                    {{ atividade.situacao or 'Não informada' }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('atividades.detalhe', id=atividade.id) }}"
+                                class="activity-view-button"
+                            >
+                                Visualizar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
 
-        <div class="form-actions form-group-full">
-            <button type="submit" class="btn btn-primary">
-                Pesquisar
-            </button>
+        {% else %}
 
-            <a href="{{ url_for('atividades.index') }}"
-               class="btn btn-secondary">
-                Limpar filtros
+        <div class="activities-empty-state">
+            <div class="activities-empty-icon" aria-hidden="true">▤</div>
+            <h3>Nenhuma atividade encontrada</h3>
+            <p>
+                Não existem atividades cadastradas ou nenhum registro
+                corresponde aos filtros informados.
+            </p>
+
+            <a
+                href="{{ url_for('atividades.nova') }}"
+                class="activity-primary-button"
+            >
+                + Cadastrar atividade
             </a>
         </div>
-    </form>
 
-</section>
+        {% endif %}
 
-<section class="content-panel">
-
-    {% if atividades %}
-
-    <div class="table-responsive">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Título</th>
-                    <th>Tipo</th>
-                    <th>Área / Cultura</th>
-                    <th>Local</th>
-                    <th>Início</th>
-                    <th>Situação</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for atividade in atividades %}
-                <tr>
-                    <td>{{ atividade.titulo }}</td>
-                    <td>{{ atividade.tipo or 'Não informado' }}</td>
-                    <td>{{ atividade.area_cultura_local or 'Não informado' }}</td>
-                    <td>{{ atividade.local or 'Não informado' }}</td>
-
-                    <td>
-                        {% if atividade.inicio_em %}
-                            {{ atividade.inicio_em }}
-                        {% else %}
-                            Não informada
-                        {% endif %}
-                    </td>
-
-                    <td>{{ atividade.situacao or 'Não informada' }}</td>
-
-                    <td>
-                        <a
-                            href="{{ url_for('atividades.detalhe', id=atividade.id) }}"
-                            class="btn btn-secondary">
-                            Visualizar
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% else %}
-
-    <div class="empty-state">
-        <h3>Nenhuma atividade encontrada</h3>
-        <p>
-            Ainda não existem atividades cadastradas ou
-            nenhum registro corresponde à sua pesquisa.
-        </p>
-
-        <a href="{{ url_for('atividades.nova') }}"
-           class="btn btn-primary">
-            Cadastrar atividade
-        </a>
-    </div>
-
-    {% endif %}
-
-</section>
-
+    </section>
+</div>
 {% endblock %}

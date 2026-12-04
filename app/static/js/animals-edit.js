@@ -13,7 +13,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const animalId = campoId.value.trim();
+
     let enviando = false;
+    let redirecionando = false;
+
+    const campoNascimento = formulario.elements.namedItem("nascimento");
+
+    function hojeLocal() {
+        const agora = new Date();
+
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, "0");
+        const dia = String(agora.getDate()).padStart(2, "0");
+
+        return `${ano}-${mes}-${dia}`;
+    }
 
     if (!animalId) {
         mostrarFeedback("Não foi possível identificar o animal.", "error");
@@ -21,19 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const campoNascimento = formulario.elements.namedItem("nascimento");
-
     if (campoNascimento) {
         campoNascimento.max = hojeLocal();
-    }
-
-    function hojeLocal() {
-        const agora = new Date();
-        const ano = agora.getFullYear();
-        const mes = String(agora.getMonth() + 1).padStart(2, "0");
-        const dia = String(agora.getDate()).padStart(2, "0");
-
-        return `${ano}-${mes}-${dia}`;
     }
 
     function mostrarFeedback(mensagem, tipo = "info") {
@@ -50,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function ocultarFeedback() {
         feedback.hidden = true;
         feedback.textContent = "";
+        feedback.className = "animal-form-feedback";
     }
 
     function obterDados() {
@@ -71,7 +75,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         campos.forEach(nome => {
             const campo = formulario.elements.namedItem(nome);
-            dados[nome] = campo ? campo.value.trim() : "";
+
+            dados[nome] = campo
+                ? campo.value.trim()
+                : "";
         });
 
         return dados;
@@ -79,14 +86,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validarDados(dados) {
         if (!dados.identificacao) {
-            mostrarFeedback("Informe a identificação do animal.", "error");
+            mostrarFeedback(
+                "Informe a identificação do animal.",
+                "error"
+            );
+
             formulario.elements.namedItem("identificacao").focus();
             return false;
         }
 
         if (!dados.especie) {
-            mostrarFeedback("Informe a espécie do animal.", "error");
+            mostrarFeedback(
+                "Informe a espécie do animal.",
+                "error"
+            );
+
             formulario.elements.namedItem("especie").focus();
+            return false;
+        }
+
+        if (!dados.situacao) {
+            mostrarFeedback(
+                "Informe a situação do animal.",
+                "error"
+            );
+
+            formulario.elements.namedItem("situacao").focus();
             return false;
         }
 
@@ -100,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "A data de nascimento não pode ser futura.",
                 "error"
             );
+
             campoNascimento.focus();
             return false;
         }
@@ -109,12 +135,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function interpretarErro(status) {
         const mensagens = {
-            400: "Os dados enviados são inválidos. Confira os campos.",
+            400: "Os dados enviados são inválidos. Confira os campos e a identificação.",
             401: "Sua sessão expirou. Entre novamente no sistema.",
             403: "Você não tem permissão para editar animais.",
             404: "Animal não encontrado.",
-            409: "Já existe um animal com essa identificação.",
-            500: "Erro interno do servidor."
+            409: "Conflito ao atualizar o cadastro.",
+            500: "Erro interno do servidor. Tente novamente."
         };
 
         return mensagens[status] ||
@@ -122,29 +148,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function atualizarAnimal(dados) {
-        const resposta = await fetch(
-            `/animais/${encodeURIComponent(animalId)}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                credentials: "same-origin",
-                body: JSON.stringify(dados)
-            }
-        );
+        let resposta;
 
-        let resultado = {};
+        try {
+            resposta = await fetch(
+                `/animais/${encodeURIComponent(animalId)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify(dados)
+                }
+            );
+        } catch (erro) {
+            throw new Error(
+                "Não foi possível conectar ao servidor. Verifique sua conexão."
+            );
+        }
+
+        let resultado;
 
         try {
             resultado = await resposta.json();
         } catch {
-            throw new Error("O servidor retornou uma resposta inválida.");
-        }
+            if (resposta.redirected) {
+                throw new Error(
+                    "Sua sessão pode ter expirado. Entre novamente no sistema."
+                );
+            }
 
-        if (resposta.status === 401 || resposta.status === 403) {
-            throw new Error(interpretarErro(resposta.status));
+            throw new Error(
+                "O servidor retornou uma resposta inválida."
+            );
         }
 
         if (!resposta.ok || resultado.sucesso !== true) {
@@ -162,21 +200,28 @@ document.addEventListener("DOMContentLoaded", () => {
         enviando = ativo;
         botaoSalvar.disabled = ativo;
 
-        botaoSalvar.innerHTML = ativo
-            ? "Salvando alterações..."
-            : '<span aria-hidden="true">✓</span> Salvar alterações';
+        if (ativo) {
+            botaoSalvar.textContent = "Salvando alterações...";
+        } else {
+            botaoSalvar.innerHTML =
+                '<span aria-hidden="true">✓</span> Salvar alterações';
+        }
     }
 
     formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
 
-        if (enviando) return;
+        if (enviando || redirecionando) {
+            return;
+        }
 
         ocultarFeedback();
 
         const dados = obterDados();
 
-        if (!validarDados(dados)) return;
+        if (!validarDados(dados)) {
+            return;
+        }
 
         try {
             definirEstadoEnvio(true);
@@ -188,15 +233,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const resultado = await atualizarAnimal(dados);
 
+            redirecionando = true;
+            botaoSalvar.disabled = true;
+
             mostrarFeedback(
                 resultado.mensagem || "Animal atualizado com sucesso!",
                 "success"
             );
 
-            setTimeout(() => {
+            window.setTimeout(() => {
                 window.location.href =
                     `/animais/${encodeURIComponent(animalId)}/painel`;
-            }, 1200);
+            }, 1000);
 
         } catch (erro) {
             console.error("Erro ao atualizar animal:", erro);
@@ -206,20 +254,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 "error"
             );
 
-        } finally {
             definirEstadoEnvio(false);
         }
     });
 
     formulario.addEventListener("input", evento => {
-        if (evento.target instanceof HTMLInputElement ||
-            evento.target instanceof HTMLTextAreaElement) {
+        if (
+            evento.target instanceof HTMLInputElement ||
+            evento.target instanceof HTMLTextAreaElement
+        ) {
             evento.target.setCustomValidity("");
         }
     });
 
     formulario.addEventListener("change", evento => {
-        if (evento.target instanceof HTMLSelectElement) {
+        if (
+            evento.target instanceof HTMLSelectElement ||
+            evento.target instanceof HTMLInputElement
+        ) {
             evento.target.setCustomValidity("");
         }
     });

@@ -4,10 +4,7 @@
 {% block title %}Editar Animal | SIAAG{% endblock %}
 
 {% block page_css %}
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/animals-form.css') }}"
->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/animals-form.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -17,10 +14,10 @@
         <div>
             <span class="animal-form-subtitle">GESTÃO AGROPECUÁRIA</span>
             <h2 id="animal-form-title">Editar animal</h2>
-            <p>Atualize as informações cadastrais do animal.</p>
+            <p>Atualize os dados cadastrais sem alterar o histórico do animal.</p>
         </div>
 
-        <a href="/animais/painel" class="animal-back-button">
+        <a href="{{ url_for('animals.painel') }}" class="animal-back-button">
             <span aria-hidden="true">←</span>
             Voltar para animais
         </a>
@@ -28,35 +25,29 @@
 
     <form id="editAnimalForm" class="animal-form" novalidate>
 
-        <input
-            type="hidden"
-            id="animalId"
-            value="{{ animal.get('id', '') }}"
-        >
+        <input type="hidden" id="animalId" value="{{ animal.get('id', '') }}">
 
         <section class="animal-form-card" aria-labelledby="identification-title">
             <div class="animal-form-card-header">
                 <div class="animal-section-icon" aria-hidden="true">01</div>
                 <div>
                     <h3 id="identification-title">Identificação do animal</h3>
-                    <p>Informações principais do cadastro.</p>
+                    <p>Informações principais para identificação e registro.</p>
                 </div>
             </div>
 
             <div class="animal-form-grid">
 
                 <div class="animal-field">
-                    <label for="identificacao">
-                        Identificação <span aria-hidden="true">*</span>
-                    </label>
+                    <label for="identificacao">Identificação <span aria-hidden="true">*</span></label>
                     <input
                         type="text"
                         id="identificacao"
                         name="identificacao"
-                        value="{{ animal.get('identificacao', '') }}"
+                        value="{{ animal.get('identificacao') or '' }}"
                         maxlength="100"
+                        placeholder="Ex.: BOV-001"
                         required
-                        aria-required="true"
                     >
                 </div>
 
@@ -66,23 +57,22 @@
                         type="text"
                         id="nome"
                         name="nome"
-                        value="{{ animal.get('nome', '') }}"
+                        value="{{ animal.get('nome') or '' }}"
                         maxlength="100"
+                        placeholder="Nome do animal"
                     >
                 </div>
 
                 <div class="animal-field">
-                    <label for="especie">
-                        Espécie <span aria-hidden="true">*</span>
-                    </label>
+                    <label for="especie">Espécie <span aria-hidden="true">*</span></label>
                     <input
                         type="text"
                         id="especie"
                         name="especie"
-                        value="{{ animal.get('especie', '') }}"
+                        value="{{ animal.get('especie') or '' }}"
                         maxlength="80"
+                        placeholder="Informe a espécie"
                         required
-                        aria-required="true"
                     >
                 </div>
 
@@ -92,20 +82,19 @@
                         type="text"
                         id="raca"
                         name="raca"
-                        value="{{ animal.get('raca', '') }}"
+                        value="{{ animal.get('raca') or '' }}"
                         maxlength="100"
+                        placeholder="Informe a raça"
                     >
                 </div>
 
                 <div class="animal-field">
                     <label for="sexo">Sexo</label>
-                    <input
-                        type="text"
-                        id="sexo"
-                        name="sexo"
-                        value="{{ animal.get('sexo', '') }}"
-                        maxlength="30"
-                    >
+                    <select id="sexo" name="sexo">
+                        <option value="" {% if not animal.get('sexo') %}selected{% endif %}>Não informado</option>
+                        <option value="Macho" {% if animal.get('sexo') == 'Macho' %}selected{% endif %}>Macho</option>
+                        <option value="Fêmea" {% if animal.get('sexo') == 'Fêmea' %}selected{% endif %}>Fêmea</option>
+                    </select>
                 </div>
 
                 <div class="animal-field">
@@ -114,7 +103,7 @@
                         type="date"
                         id="nascimento"
                         name="nascimento"
-                        value="{{ animal.get('nascimento', '') }}"
+                        value="{{ animal.get('nascimento').strftime('%Y-%m-%d') if animal.get('nascimento') else '' }}"
                     >
                 </div>
 
@@ -126,7 +115,7 @@
                 <div class="animal-section-icon" aria-hidden="true">02</div>
                 <div>
                     <h3 id="origin-title">Origem e localização</h3>
-                    <p>Informações sobre a entrada e localização do animal.</p>
+                    <p>Informações sobre a entrada e localização atual do animal.</p>
                 </div>
             </div>
 
@@ -138,8 +127,9 @@
                         type="text"
                         id="origem"
                         name="origem"
-                        value="{{ animal.get('origem', '') }}"
+                        value="{{ animal.get('origem') or '' }}"
                         maxlength="150"
+                        placeholder="Ex.: Aquisição ou nascimento na propriedade"
                     >
                 </div>
 
@@ -149,7 +139,7 @@
                         type="date"
                         id="data_entrada"
                         name="data_entrada"
-                        value="{{ animal.get('data_entrada', '') }}"
+                        value="{{ animal.get('data_entrada').strftime('%Y-%m-%d') if animal.get('data_entrada') else '' }}"
                     >
                 </div>
 
@@ -159,19 +149,22 @@
                         type="text"
                         id="localizacao"
                         name="localizacao"
-                        value="{{ animal.get('localizacao', '') }}"
+                        value="{{ animal.get('localizacao') or '' }}"
                         maxlength="150"
+                        placeholder="Ex.: Curral bovino"
                     >
                 </div>
 
                 <div class="animal-field">
-                    <label for="situacao">Situação</label>
+                    <label for="situacao">Situação <span aria-hidden="true">*</span></label>
                     <input
                         type="text"
                         id="situacao"
                         name="situacao"
-                        value="{{ animal.get('situacao', '') }}"
-                        maxlength="50"
+                        value="{{ animal.get('situacao') or '' }}"
+                        maxlength="80"
+                        placeholder="Informe a situação"
+                        required
                     >
                 </div>
 
@@ -194,6 +187,7 @@
                     name="observacoes"
                     rows="5"
                     maxlength="1000"
+                    placeholder="Digite informações adicionais sobre o animal..."
                 >{{ animal.get('observacoes') or '' }}</textarea>
             </div>
         </section>
@@ -207,15 +201,11 @@
         ></div>
 
         <footer class="animal-form-actions">
-            <a href="/animais/painel" class="animal-cancel-button">
+            <a href="{{ url_for('animals.painel') }}" class="animal-cancel-button">
                 Cancelar
             </a>
 
-            <button
-                type="submit"
-                id="btnSalvarEdicao"
-                class="animal-save-button"
-            >
+            <button type="submit" id="btnSalvarEdicao" class="animal-save-button">
                 <span aria-hidden="true">✓</span>
                 Salvar alterações
             </button>
@@ -226,8 +216,5 @@
 {% endblock %}
 
 {% block page_js %}
-<script
-    src="{{ url_for('static', filename='js/animals-edit.js') }}"
-    defer
-></script>
+<script src="{{ url_for('static', filename='js/animals-edit.js') }}" defer></script>
 {% endblock %}
