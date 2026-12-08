@@ -67,10 +67,15 @@
             <div class="form-group">
                 <label for="inicio_em">Data e hora de início</label>
                 <input
-                    type="datetime-local"
-                    id="inicio_em"
-                    name="inicio_em"
-                    value="{{ atividade.inicio_em.strftime('%Y-%m-%dT%H:%M') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else (atividade.inicio_em if atividade and atividade.inicio_em else '') }}">
+                    type="date"
+                    id="data_inicio"
+                    name="data_inicio"
+                    value="{{ atividade.inicio_em.strftime('%Y-%m-%d') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[:10] if atividade and atividade.inicio_em else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="hora_inicio">Horário de início</label>
+                <input type="time" id="hora_inicio" name="hora_inicio"
+                    value="{{ atividade.inicio_em.strftime('%H:%M') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[11:16] if atividade and atividade.inicio_em else '') }}">
             </div>
 
             <div class="form-group">

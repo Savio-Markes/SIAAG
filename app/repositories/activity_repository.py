@@ -904,14 +904,11 @@ def listar_insumos_atividade(atividade_id):
     """
 
     consulta = """
-        SELECT
-            ai.id,
+                SELECT
+                    ai.id,
             ai.atividade_id,
             ai.produto_id,
-            COALESCE(
-                ai.produto_nome,
-                p.nome
-            ) AS produto_nome,
+            COALESCE(ai.produto_nome,p.nome) AS produto_nome,
             ai.lote_id,
             COALESCE(
                 ai.unidade,
@@ -921,10 +918,7 @@ def listar_insumos_atividade(atividade_id):
             ai.movimentacao_id,
             me.data_hora AS movimentacao_data,
             me.motivo AS movimentacao_motivo,
-            COALESCE(
-                me.lote_codigo,
-                lp.codigo_lote
-            ) AS lote_codigo
+            COALESCE(me.lote_codigo,lp.codigo_lote) AS lote_codigo
 
         FROM atividade_insumos ai
 
@@ -947,3 +941,64 @@ def listar_insumos_atividade(atividade_id):
     with conexao.cursor() as cursor:
         cursor.execute(consulta, (atividade_id,))
         return cursor.fetchall()
+
+
+def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
+    """Exclui a atividade e, se os insumos não foram usados, registra entrada.
+
+    Movimentações originais e suas auditorias são mantidas como histórico.
+    """
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("SELECT id, titulo FROM atividades WHERE id=%s FOR UPDATE", (atividade_id,))
+            atividade = cursor.fetchone()
+            if not atividade:
+                raise ActivityRepositoryError("Atividade não encontrada.")
+            cursor.execute("""
+                SELECT ai.*, COALESCE(ai.produto_nome,p.nome) AS nome_produto,
+                       COALESCE(ai.unidade,p.unidade) AS unidade,
+                       lp.codigo_lote, lp.saldo_atual, p.controla_lote_validade
+                FROM atividade_insumos ai
+                JOIN produtos p ON p.id=ai.produto_id
+                LEFT JOIN lotes_produto lp ON lp.id=ai.lote_id
+                WHERE ai.atividade_id=%s FOR UPDATE
+            """, (atividade_id,))
+            insumos = cursor.fetchall()
+            if not insumos_consumidos:
+                for item in insumos:
+                    qtd = Decimal(str(item["quantidade"]))
+                    controla_lote = int(item.get("controla_lote_validade") or 0) == 1
+                    if controla_lote:
+                        if item.get("lote_id") is None:
+                            raise ActivityRepositoryError("Não foi possível localizar o lote para devolver um insumo.")
+                        cursor.execute("UPDATE lotes_produto SET saldo_atual=COALESCE(saldo_atual,0)+%s WHERE id=%s", (qtd, item["lote_id"]))
+                    cursor.execute("""
+                        INSERT INTO movimentacoes_estoque
+                            (produto_id,lote_id,tipo,sentido_ajuste,quantidade,data_hora,responsavel_id,motivo,produto_nome,unidade,lote_codigo)
+                        VALUES (%s,%s,'entrada',NULL,%s,NOW(),%s,%s,%s,%s,%s)
+                    """, (item["produto_id"], item.get("lote_id"), qtd, excluido_por,
+                          f"Devolução por exclusão da atividade #{atividade_id}: {atividade['titulo']}",
+                          item["nome_produto"], item["unidade"], item.get("codigo_lote")))
+                    movimento_id = cursor.lastrowid
+                    cursor.execute("""
+                        INSERT INTO logs_auditoria
+                            (usuario_id,data_hora,modulo,acao,entidade,registro_id,resultado,detalhes_resumidos)
+                        VALUES (%s,NOW(),'estoque','devolucao_por_exclusao_atividade','movimentacoes_estoque',%s,'sucesso',%s)
+                    """, (excluido_por, movimento_id,
+                          f"Devolvidos {qtd} {item['unidade'] or ''} de {item['nome_produto']} ao excluir atividade #{atividade_id}."))
+            cursor.execute("DELETE FROM atividade_insumos WHERE atividade_id=%s", (atividade_id,))
+            cursor.execute("DELETE FROM atividades WHERE id=%s", (atividade_id,))
+            cursor.execute("""
+                INSERT INTO logs_auditoria
+                    (usuario_id,data_hora,modulo,acao,entidade,registro_id,resultado,detalhes_resumidos)
+                VALUES (%s,NOW(),'atividades','excluir_atividade','atividades',%s,'sucesso',%s)
+            """, (excluido_por, atividade_id,
+                  f"Atividade #{atividade_id} excluída; insumos {'consumidos' if insumos_consumidos else 'devolvidos'}."))
+        conexao.commit()
+        return True
+    except Exception as erro:
+        conexao.rollback()
+        if isinstance(erro, ActivityRepositoryError):
+            raise
+        raise ActivityRepositoryError("Não foi possível excluir a atividade e processar seus insumos.") from erro

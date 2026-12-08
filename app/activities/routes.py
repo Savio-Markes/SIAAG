@@ -63,11 +63,17 @@ def _obter_insumos_formulario():
 def _obter_dados_formulario():
     """Obtém os dados enviados pelo formulário."""
 
+    data_inicio = request.form.get("data_inicio", "").strip()
+    hora_inicio = request.form.get("hora_inicio", "").strip()
+    inicio_em = f"{data_inicio}T{hora_inicio}" if data_inicio and hora_inicio else (
+        "data ou horário incompleto" if data_inicio or hora_inicio else None
+    )
+
     return {
         "titulo": request.form.get("titulo"),
         "tipo": request.form.get("tipo"),
         "responsavel_id": request.form.get("responsavel_id"),
-        "inicio_em": request.form.get("inicio_em"),
+        "inicio_em": inicio_em,
         "situacao": request.form.get("situacao"),
         "area_cultura_local": request.form.get("area_cultura_local"),
         "local": request.form.get("local"),
@@ -326,3 +332,23 @@ def editar(id):
         return redirect(
             url_for("atividades.index")
         )
+
+
+@activities_bp.route("/<int:id>/excluir", methods=["POST"])
+@permission_required("atividades.registrar")
+def excluir(id):
+    consumidos = request.form.get("insumos_consumidos")
+    if consumidos not in ("sim", "nao"):
+        flash("Informe se os insumos da atividade foram consumidos.", "erro")
+        return redirect(url_for("atividades.detalhe", id=id))
+    try:
+        service.excluir_atividade(
+            id,
+            insumos_consumidos=(consumidos == "sim"),
+            excluido_por=session.get("usuario_id")
+        )
+        flash("Atividade excluída com sucesso.", "sucesso")
+    except service.ActivityServiceError as erro:
+        flash(str(erro), "erro")
+        return redirect(url_for("atividades.detalhe", id=id))
+    return redirect(url_for("atividades.index"))

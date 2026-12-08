@@ -5,6 +5,15 @@
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
+    <section class="content-panel">
+        <h2>Excluir atividade</h2>
+        <p>Confirme se os insumos registrados foram consumidos para processar corretamente o estoque.</p>
+        <form method="POST" action="{{ url_for('atividades.excluir', id=atividade.id) }}">
+            <label><input type="radio" name="insumos_consumidos" value="sim" required> Os insumos foram consumidos</label>
+            <label><input type="radio" name="insumos_consumidos" value="nao" required> Os insumos não foram consumidos (devolver ao estoque)</label>
+            <button type="submit" class="btn btn-secondary" onclick="return confirm('Excluir esta atividade?');">Excluir atividade</button>
+        </form>
+    </section>
 {% endblock %}
 
 {% block content %}

@@ -5,6 +5,7 @@
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+    <section class="veterinary-card"><div class="veterinary-card-header"><h3>Ocorrências</h3><p>Histórico de ocorrências e acompanhamentos do animal.</p></div>{% if ocorrencias %}<div class="veterinary-table-wrapper"><table class="veterinary-table"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Situação</th><th>Próximo acompanhamento</th></tr></thead><tbody>{% for o in ocorrencias %}<tr><td>{{ o.data_hora }}</td><td>{{ o.tipo }}</td><td>{{ o.descricao }}</td><td>{{ o.situacao or '—' }}</td><td>{{ o.proximo_acompanhamento or '—' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Nenhuma ocorrência registrada.</p>{% endif %}</section>
 {% endblock %}
 
 {% block content %}

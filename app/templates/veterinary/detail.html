@@ -5,6 +5,7 @@
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+{% if atendimento %}<p><a class="btn-primary" href="{{ url_for('veterinaria.editar', atendimento_id=atendimento.id) }}">Editar atendimento</a></p><form method="POST" action="{{ url_for('veterinaria.excluir', atendimento_id=atendimento.id) }}"><button class="btn-secondary" type="submit" onclick="return confirm('Excluir este atendimento?')">Excluir atendimento</button></form>{% endif %}
 {% endblock %}
 
 {% block content %}

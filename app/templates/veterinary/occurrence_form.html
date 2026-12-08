@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Ocorrência veterinária | SIAAG{% endblock %}{% block content %}
+<section class="veterinary-page"><header class="veterinary-header"><h2>{{ 'Editar' if ocorrencia else 'Registrar' }} ocorrência</h2><a href="{{ url_for('veterinaria.ocorrencias') }}" class="btn-secondary">Voltar</a></header>
+<form method="POST" class="veterinary-form"><div class="form-grid">
+<div class="form-field"><label>Animal *</label><select name="animal_id" required><option value="">Selecione</option>{% for a in animais %}<option value="{{ a.id }}" {% if ocorrencia and ocorrencia.animal_id|string==a.id|string %}selected{% endif %}>{{ a.identificacao }}{% if a.nome %} - {{ a.nome }}{% endif %}</option>{% endfor %}</select></div>
+<div class="form-field"><label>Data e hora *</label><input type="datetime-local" name="data_hora" required value="{{ ocorrencia.data_hora.strftime('%Y-%m-%dT%H:%M') if ocorrencia and ocorrencia.data_hora and ocorrencia.data_hora.strftime is defined else ((ocorrencia.data_hora|string)[:16]|replace(' ','T') if ocorrencia and ocorrencia.data_hora else '') }}"></div>
+<div class="form-field"><label>Responsável *</label><select name="responsavel_id" required><option value="">Selecione</option>{% for r in responsaveis %}<option value="{{ r.id }}" {% if ocorrencia and ocorrencia.responsavel_id|string==r.id|string %}selected{% endif %}>{{ r.nome }}</option>{% endfor %}</select></div>
+<div class="form-field"><label>Tipo *</label><input name="tipo" required maxlength="100" value="{{ ocorrencia.tipo if ocorrencia else '' }}"></div>
+<div class="form-field"><label>Situação</label><input name="situacao" maxlength="50" value="{{ ocorrencia.situacao if ocorrencia else '' }}"></div>
+<div class="form-field"><label>Próximo acompanhamento</label><input type="date" name="proximo_acompanhamento" value="{{ ocorrencia.proximo_acompanhamento if ocorrencia and ocorrencia.proximo_acompanhamento else '' }}"></div>
+<div class="form-field form-field-full"><label>Descrição *</label><textarea name="descricao" required>{{ ocorrencia.descricao if ocorrencia else '' }}</textarea></div>
+<div class="form-field form-field-full"><label>Observações</label><textarea name="observacoes">{{ ocorrencia.observacoes if ocorrencia else '' }}</textarea></div>
+</div><div class="form-actions"><button class="btn-primary" type="submit">Salvar ocorrência</button></div></form></section>{% endblock %}
