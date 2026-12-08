@@ -1,1 +1,32 @@
+# Variáveis e segredos
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+
+# Testes e ferramentas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Bancos e backups locais
+*.db
+*.sqlite
+*.sqlite3
+backups/
+
+# Editor
+.vscode/
+.idea/

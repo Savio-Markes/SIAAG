@@ -1,3 +1,106 @@
-{% extends "base.html" %}{% block title %}Ocorrências | SIAAG{% endblock %}{% block content %}
-<section class="veterinary-page"><header class="veterinary-header"><div><h2>Ocorrências veterinárias</h2><p>Registros e acompanhamentos associados aos animais.</p></div><a class="btn-primary" href="{{ url_for('veterinaria.nova_ocorrencia') }}">Nova ocorrência</a></header>
-<section class="veterinary-card"><div class="veterinary-table-wrapper"><table class="veterinary-table"><thead><tr><th>Animal</th><th>Data e hora</th><th>Tipo</th><th>Descrição</th><th>Situação</th><th>Ações</th></tr></thead><tbody>{% for o in ocorrencias %}<tr><td><a href="{{ url_for('veterinaria.historico', animal_id=o.animal_id) }}">{{ o.identificacao }}{% if o.nome_animal %} — {{ o.nome_animal }}{% endif %}</a></td><td>{{ o.data_hora }}</td><td>{{ o.tipo }}</td><td>{{ o.descricao }}</td><td>{{ o.situacao or '—' }}</td><td><a href="{{ url_for('veterinaria.editar_ocorrencia', ocorrencia_id=o.id) }}">Editar</a><form method="POST" action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=o.id) }}" style="display:inline"><button type="submit" onclick="return confirm('Excluir esta ocorrência?')">Excluir</button></form></td></tr>{% else %}<tr><td colspan="6">Nenhuma ocorrência registrada.</td></tr>{% endfor %}</tbody></table></div></section></section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Ocorrências Veterinárias | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="veterinary-page">
+
+    <header class="veterinary-header">
+        <div>
+            <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
+            <h2>Ocorrências veterinárias</h2>
+            <p>Registros e acompanhamentos associados aos animais.</p>
+        </div>
+
+        <a class="btn-primary" href="{{ url_for('veterinaria.nova_ocorrencia') }}">
+            Nova ocorrência
+        </a>
+    </header>
+
+    <section class="veterinary-card">
+
+        <div class="veterinary-card-header">
+            <h3>Registros de ocorrências</h3>
+            <p>Consulte, edite ou exclua ocorrências cadastradas.</p>
+        </div>
+
+        {% if ocorrencias %}
+
+        <div class="veterinary-table-wrapper">
+            <table class="veterinary-table">
+                <thead>
+                    <tr>
+                        <th>Animal</th>
+                        <th>Data e hora</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ocorrencia in ocorrencias %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('veterinaria.historico', animal_id=ocorrencia.animal_id) }}">
+                                {{ ocorrencia.identificacao }}
+                                {% if ocorrencia.nome_animal %}
+                                    — {{ ocorrencia.nome_animal }}
+                                {% endif %}
+                            </a>
+                        </td>
+
+                        <td>{{ ocorrencia.data_hora or '—' }}</td>
+                        <td>{{ ocorrencia.tipo or '—' }}</td>
+                        <td>{{ ocorrencia.descricao or '—' }}</td>
+                        <td>{{ ocorrencia.situacao or '—' }}</td>
+
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{{ url_for('veterinaria.editar_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
+                                    class="btn-secondary"
+                                >
+                                    Editar
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
+                                    onsubmit="return confirm('Deseja realmente excluir esta ocorrência?');"
+                                >
+                                    <button type="submit" class="btn-secondary">
+                                        Excluir
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>Nenhuma ocorrência registrada</h3>
+            <p>As ocorrências cadastradas aparecerão nesta área.</p>
+
+            <a href="{{ url_for('veterinaria.nova_ocorrencia') }}" class="btn-primary">
+                Registrar ocorrência
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+</section>
+{% endblock %}

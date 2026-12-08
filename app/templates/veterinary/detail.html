@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Detalhes do Atendimento | SIAAG{% endblock %}
@@ -5,7 +6,6 @@
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
-{% if atendimento %}<p><a class="btn-primary" href="{{ url_for('veterinaria.editar', atendimento_id=atendimento.id) }}">Editar atendimento</a></p><form method="POST" action="{{ url_for('veterinaria.excluir', atendimento_id=atendimento.id) }}"><button class="btn-secondary" type="submit" onclick="return confirm('Excluir este atendimento?')">Excluir atendimento</button></form>{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -18,12 +18,31 @@
             <p>Consulte todas as informações do registro veterinário.</p>
         </div>
 
-        <a href="/veterinaria" class="btn-secondary">
-            ← Voltar aos atendimentos
+        <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
+            Voltar aos atendimentos
         </a>
     </header>
 
     {% if atendimento %}
+
+    <div class="form-actions">
+        <a
+            class="btn-primary"
+            href="{{ url_for('veterinaria.editar', atendimento_id=atendimento.id) }}"
+        >
+            Editar atendimento
+        </a>
+
+        <form
+            method="POST"
+            action="{{ url_for('veterinaria.excluir', atendimento_id=atendimento.id) }}"
+            onsubmit="return confirm('Deseja realmente excluir este atendimento?');"
+        >
+            <button class="btn-secondary" type="submit">
+                Excluir atendimento
+            </button>
+        </form>
+    </div>
 
     <section class="veterinary-card">
 
@@ -63,7 +82,6 @@
             </div>
 
         </div>
-
     </section>
 
     <section class="veterinary-card">
@@ -113,7 +131,7 @@
             <h3>Atendimento não encontrado</h3>
             <p>Não foi possível localizar esse registro veterinário.</p>
 
-            <a href="/veterinaria" class="btn-primary">
+            <a href="{{ url_for('veterinaria.index') }}" class="btn-primary">
                 Voltar aos atendimentos
             </a>
         </div>

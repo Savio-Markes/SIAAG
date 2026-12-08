@@ -1,6 +1,10 @@
 
 import os
 
+from config import Config
+
+__all__ = ["Config"]
+
 
 class Config:
     SECRET_KEY = os.environ.get(

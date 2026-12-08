@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Histórico Veterinário | SIAAG{% endblock %}
@@ -5,7 +6,6 @@
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
-    <section class="veterinary-card"><div class="veterinary-card-header"><h3>Ocorrências</h3><p>Histórico de ocorrências e acompanhamentos do animal.</p></div>{% if ocorrencias %}<div class="veterinary-table-wrapper"><table class="veterinary-table"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Situação</th><th>Próximo acompanhamento</th></tr></thead><tbody>{% for o in ocorrencias %}<tr><td>{{ o.data_hora }}</td><td>{{ o.tipo }}</td><td>{{ o.descricao }}</td><td>{{ o.situacao or '—' }}</td><td>{{ o.proximo_acompanhamento or '—' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Nenhuma ocorrência registrada.</p>{% endif %}</section>
 {% endblock %}
 
 {% block content %}
@@ -18,8 +18,8 @@
             <p>Acompanhe os registros de saúde e a evolução do animal.</p>
         </div>
 
-        <a href="/animais/painel" class="btn-secondary">
-            ← Voltar aos animais
+        <a href="{{ url_for('animals.index') }}" class="btn-secondary">
+            Voltar aos animais
         </a>
     </header>
 
@@ -110,6 +110,53 @@
     <section class="veterinary-card">
 
         <div class="veterinary-card-header">
+            <span class="veterinary-eyebrow">OCORRÊNCIAS</span>
+            <h3>Histórico de ocorrências</h3>
+            <p>Registros de ocorrências e acompanhamentos do animal.</p>
+        </div>
+
+        {% if ocorrencias %}
+
+        <div class="veterinary-table-wrapper">
+            <table class="veterinary-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Situação</th>
+                        <th>Próximo acompanhamento</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ocorrencia in ocorrencias %}
+                    <tr>
+                        <td>{{ ocorrencia.data_hora or '—' }}</td>
+                        <td>{{ ocorrencia.tipo or '—' }}</td>
+                        <td>{{ ocorrencia.descricao or '—' }}</td>
+                        <td>{{ ocorrencia.situacao or '—' }}</td>
+                        <td>{{ ocorrencia.proximo_acompanhamento or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>Nenhuma ocorrência registrada</h3>
+            <p>As ocorrências deste animal aparecerão aqui.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="veterinary-card">
+
+        <div class="veterinary-card-header">
             <span class="veterinary-eyebrow">DESENVOLVIMENTO ANIMAL</span>
             <h3>Histórico de pesagens</h3>
             <p>Acompanhe os registros de peso do animal.</p>
@@ -158,7 +205,7 @@
             <h3>Animal não encontrado</h3>
             <p>Não foi possível localizar os dados do animal.</p>
 
-            <a href="/animais/painel" class="btn-primary">
+            <a href="{{ url_for('animals.index') }}" class="btn-primary">
                 Voltar aos animais
             </a>
         </div>

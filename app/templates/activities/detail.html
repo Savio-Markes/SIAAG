@@ -5,15 +5,6 @@
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
-    <section class="content-panel">
-        <h2>Excluir atividade</h2>
-        <p>Confirme se os insumos registrados foram consumidos para processar corretamente o estoque.</p>
-        <form method="POST" action="{{ url_for('atividades.excluir', id=atividade.id) }}">
-            <label><input type="radio" name="insumos_consumidos" value="sim" required> Os insumos foram consumidos</label>
-            <label><input type="radio" name="insumos_consumidos" value="nao" required> Os insumos não foram consumidos (devolver ao estoque)</label>
-            <button type="submit" class="btn btn-secondary" onclick="return confirm('Excluir esta atividade?');">Excluir atividade</button>
-        </form>
-    </section>
 {% endblock %}
 
 {% block content %}
@@ -32,7 +23,8 @@
 
             <a
                 href="{{ url_for('atividades.editar', id=atividade.id) }}"
-                class="btn btn-primary">
+                class="btn btn-primary"
+            >
                 Editar atividade
             </a>
         </div>
@@ -105,9 +97,7 @@
             </div>
         </div>
 
-        <p>
-            {{ atividade.descricao or 'Nenhuma descrição cadastrada.' }}
-        </p>
+        <p>{{ atividade.descricao or 'Nenhuma descrição cadastrada.' }}</p>
     </section>
 
     <section class="content-panel">
@@ -119,56 +109,48 @@
         </div>
 
         {% if insumos %}
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Produto</th>
-                            <th>Lote</th>
-                            <th>Quantidade</th>
-                            <th>Data da movimentação</th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        {% for insumo in insumos %}
-                            <tr>
-                                <td>
-                                    {{ insumo.produto_nome or 'Produto não identificado' }}
-                                </td>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Lote</th>
+                        <th>Quantidade</th>
+                        <th>Data da movimentação</th>
+                    </tr>
+                </thead>
 
-                                <td>
-                                    {{ insumo.lote_codigo or 'Sem lote' }}
-                                </td>
-
-                                <td>
-                                    {{ insumo.quantidade or 0 }}
-                                    {{ insumo.unidade or '' }}
-                                </td>
-
-                                <td>
-                                    {% if insumo.movimentacao_data %}
-                                        {{ insumo.movimentacao_data.strftime('%d/%m/%Y %H:%M') if insumo.movimentacao_data.strftime is defined else insumo.movimentacao_data }}
-                                    {% else %}
-                                        Sem movimentação vinculada
-                                    {% endif %}
-                                </td>
-                            </tr>
-
-                            {% if insumo.movimentacao_motivo %}
-                                <tr>
-                                    <td colspan="4">
-                                        <strong>Motivo da movimentação:</strong>
-                                        {{ insumo.movimentacao_motivo }}
-                                    </td>
-                                </tr>
+                <tbody>
+                    {% for insumo in insumos %}
+                    <tr>
+                        <td>{{ insumo.produto_nome or 'Produto não identificado' }}</td>
+                        <td>{{ insumo.lote_codigo or 'Sem lote' }}</td>
+                        <td>{{ insumo.quantidade or 0 }} {{ insumo.unidade or '' }}</td>
+                        <td>
+                            {% if insumo.movimentacao_data %}
+                                {{ insumo.movimentacao_data.strftime('%d/%m/%Y %H:%M') if insumo.movimentacao_data.strftime is defined else insumo.movimentacao_data }}
+                            {% else %}
+                                Sem movimentação vinculada
                             {% endif %}
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                        </td>
+                    </tr>
+
+                    {% if insumo.movimentacao_motivo %}
+                    <tr>
+                        <td colspan="4">
+                            <strong>Motivo da movimentação:</strong>
+                            {{ insumo.movimentacao_motivo }}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
         {% else %}
-            <p>Nenhum insumo vinculado a esta atividade.</p>
+        <p>Nenhum insumo vinculado a esta atividade.</p>
         {% endif %}
     </section>
 
@@ -181,6 +163,53 @@
         </div>
 
         <p>{{ atividade.observacoes or 'Nenhuma observação cadastrada.' }}</p>
+    </section>
+
+    <section class="content-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Excluir atividade</h2>
+                <p>
+                    Confirme se os insumos registrados foram consumidos
+                    para processar corretamente o estoque.
+                </p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('atividades.excluir', id=atividade.id) }}"
+            class="form-grid"
+            onsubmit="return confirm('Deseja realmente excluir esta atividade?');"
+        >
+            <div class="form-group form-group-full">
+                <label>
+                    <input
+                        type="radio"
+                        name="insumos_consumidos"
+                        value="sim"
+                        required
+                    >
+                    Os insumos foram consumidos.
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="insumos_consumidos"
+                        value="nao"
+                        required
+                    >
+                    Os insumos não foram consumidos (devolver ao estoque).
+                </label>
+            </div>
+
+            <div class="form-actions form-group-full">
+                <button type="submit" class="btn btn-secondary">
+                    Excluir atividade
+                </button>
+            </div>
+        </form>
     </section>
 
 </div>

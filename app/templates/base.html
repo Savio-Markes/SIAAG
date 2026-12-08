@@ -45,7 +45,6 @@
 
                 <ul class="navigation-list">
 
-                    <!-- PAINEL INICIAL -->
                     <li>
                         <a
                             href="{{ url_for('dashboard.index') }}"
@@ -59,12 +58,10 @@
                         </a>
                     </li>
 
-                    <!-- GESTÃO AGROPECUÁRIA -->
                     <li>
                         <h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2>
                     </li>
 
-                    <!-- ANIMAIS -->
                     <li>
                         <a
                             href="{{ url_for('animals.painel') }}"
@@ -78,7 +75,6 @@
                         </a>
                     </li>
 
-                    <!-- ESTOQUE -->
                     <li>
                         <a
                             href="{{ url_for('inventory.index') }}"
@@ -92,7 +88,6 @@
                         </a>
                     </li>
 
-                    <!-- ATIVIDADES -->
                     <li>
                         <a
                             href="{{ url_for('atividades.index') }}"
@@ -106,27 +101,27 @@
                         </a>
                     </li>
 
-                    <!-- SAÚDE ANIMAL -->
                     <li>
                         <h2 class="navigation-title">SAÚDE ANIMAL</h2>
                     </li>
 
-                    <!-- VETERINÁRIA -->
                     <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
+                        <a
+                            href="{{ url_for('veterinaria.index') }}"
+                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria') %}active{% endif %}"
+                            {% if request.path.startswith('/veterinaria') %}aria-current="page"{% endif %}
+                        >
                             <span class="navigation-icon">
                                 <i class="icon-veterinary"></i>
                             </span>
                             <span>Veterinária</span>
-                        </span>
+                        </a>
                     </li>
 
-                    <!-- ENSINO E PESQUISA -->
                     <li>
                         <h2 class="navigation-title">ENSINO E PESQUISA</h2>
                     </li>
 
-                    <!-- AULAS PRÁTICAS -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
@@ -136,7 +131,6 @@
                         </span>
                     </li>
 
-                    <!-- PESQUISA -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
@@ -146,12 +140,10 @@
                         </span>
                     </li>
 
-                    <!-- ADMINISTRAÇÃO -->
                     <li>
                         <h2 class="navigation-title">ADMINISTRAÇÃO</h2>
                     </li>
 
-                    <!-- PATRIMÔNIO -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Rota principal ainda não implementada">
                             <span class="navigation-icon">
@@ -161,7 +153,6 @@
                         </span>
                     </li>
 
-                    <!-- MANUTENÇÃO -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
@@ -171,7 +162,6 @@
                         </span>
                     </li>
 
-                    <!-- RELATÓRIOS -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
@@ -181,7 +171,6 @@
                         </span>
                     </li>
 
-                    <!-- USUÁRIOS -->
                     <li>
                         <a
                             href="{{ url_for('users.painel') }}"
@@ -195,7 +184,6 @@
                         </a>
                     </li>
 
-                    <!-- AUDITORIA -->
                     <li>
                         <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
                             <span class="navigation-icon">
@@ -313,7 +301,7 @@
                             {% for categoria, mensagem in mensagens %}
                                 <div
                                     class="message message-{{ categoria }}"
-                                    role="{% if categoria == 'error' %}alert{% else %}status{% endif %}"
+                                    role="{% if categoria == 'erro' %}alert{% else %}status{% endif %}"
                                 >
                                     {{ mensagem }}
                                 </div>

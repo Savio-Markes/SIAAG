@@ -1,7 +1,9 @@
 
 {% extends "base.html" %}
 
-{% block title %}{{ 'Editar atividade' if atividade else 'Nova atividade' }} | SIAAG{% endblock %}
+{% block title %}
+    {{ 'Editar atividade' if atividade else 'Nova atividade' }} | SIAAG
+{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
@@ -18,6 +20,7 @@
     </section>
 
     <section class="content-panel">
+
         <div class="panel-header">
             <div>
                 <h2>Informações da atividade</h2>
@@ -36,7 +39,8 @@
                     maxlength="150"
                     value="{{ atividade.titulo if atividade else '' }}"
                     placeholder="Ex.: Limpeza da área de cultivo"
-                    required>
+                    required
+                >
             </div>
 
             <div class="form-group">
@@ -47,17 +51,20 @@
                     name="tipo"
                     maxlength="80"
                     value="{{ atividade.tipo if atividade else '' }}"
-                    placeholder="Ex.: Plantio, manejo, limpeza">
+                    placeholder="Ex.: Plantio, manejo, limpeza"
+                >
             </div>
 
             <div class="form-group">
                 <label for="responsavel_id">Responsável</label>
                 <select id="responsavel_id" name="responsavel_id">
                     <option value="">Selecione o responsável</option>
+
                     {% for responsavel in responsaveis %}
                     <option
                         value="{{ responsavel.id }}"
-                        {% if atividade and atividade.responsavel_id|string == responsavel.id|string %}selected{% endif %}>
+                        {% if atividade and atividade.responsavel_id|string == responsavel.id|string %}selected{% endif %}
+                    >
                         {{ responsavel.nome }}
                     </option>
                     {% endfor %}
@@ -65,26 +72,35 @@
             </div>
 
             <div class="form-group">
-                <label for="inicio_em">Data e hora de início</label>
+                <label for="data_inicio">Data de início</label>
                 <input
                     type="date"
                     id="data_inicio"
                     name="data_inicio"
-                    value="{{ atividade.inicio_em.strftime('%Y-%m-%d') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[:10] if atividade and atividade.inicio_em else '') }}">
+                    value="{{ atividade.inicio_em.strftime('%Y-%m-%d') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[:10] if atividade and atividade.inicio_em else '') }}"
+                >
             </div>
+
             <div class="form-group">
                 <label for="hora_inicio">Horário de início</label>
-                <input type="time" id="hora_inicio" name="hora_inicio"
-                    value="{{ atividade.inicio_em.strftime('%H:%M') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[11:16] if atividade and atividade.inicio_em else '') }}">
+                <input
+                    type="time"
+                    id="hora_inicio"
+                    name="hora_inicio"
+                    value="{{ atividade.inicio_em.strftime('%H:%M') if atividade and atividade.inicio_em and atividade.inicio_em.strftime is defined else ((atividade.inicio_em|string)[11:16] if atividade and atividade.inicio_em else '') }}"
+                >
             </div>
 
             <div class="form-group">
                 <label for="situacao">Situação</label>
                 <select id="situacao" name="situacao">
                     <option value="">Selecione</option>
+
                     {% for status in ['Pendente', 'Em andamento', 'Concluída'] %}
-                    <option value="{{ status }}"
-                        {% if atividade and atividade.situacao == status %}selected{% endif %}>
+                    <option
+                        value="{{ status }}"
+                        {% if atividade and atividade.situacao == status %}selected{% endif %}
+                    >
                         {{ status }}
                     </option>
                     {% endfor %}
@@ -99,7 +115,8 @@
                     name="area_cultura_local"
                     maxlength="150"
                     value="{{ atividade.area_cultura_local if atividade else '' }}"
-                    placeholder="Informe a área ou cultura">
+                    placeholder="Informe a área ou cultura"
+                >
             </div>
 
             <div class="form-group">
@@ -110,17 +127,20 @@
                     name="local"
                     maxlength="150"
                     value="{{ atividade.local if atividade else '' }}"
-                    placeholder="Informe o local">
+                    placeholder="Informe o local"
+                >
             </div>
 
             <div class="form-group">
                 <label for="animal_id">Animal relacionado</label>
                 <select id="animal_id" name="animal_id">
                     <option value="">Nenhum animal relacionado</option>
+
                     {% for animal in animais %}
                     <option
                         value="{{ animal.id }}"
-                        {% if atividade and atividade.animal_id|string == animal.id|string %}selected{% endif %}>
+                        {% if atividade and atividade.animal_id|string == animal.id|string %}selected{% endif %}
+                    >
                         {{ animal.identificacao }}
                         {% if animal.nome %} - {{ animal.nome }}{% endif %}
                     </option>
@@ -136,7 +156,8 @@
                     name="lote_animal"
                     maxlength="100"
                     value="{{ atividade.lote_animal if atividade else '' }}"
-                    placeholder="Informe o lote, se houver">
+                    placeholder="Informe o lote, se houver"
+                >
             </div>
 
             <div class="form-group form-group-full">
@@ -145,17 +166,27 @@
                     id="descricao"
                     name="descricao"
                     rows="4"
-                    placeholder="Descreva o que será realizado ou o que foi executado">{{ atividade.descricao if atividade else '' }}</textarea>
+                    placeholder="Descreva o que será realizado ou o que foi executado"
+                >{{ atividade.descricao if atividade else '' }}</textarea>
             </div>
 
             {% if not atividade %}
             <div class="form-group form-group-full">
+
                 <div class="panel-header">
                     <div>
                         <h2>Insumos utilizados</h2>
-                        <p>Adicione os produtos que serão consumidos nesta atividade. A quantidade informada será baixada do estoque após o cadastro.</p>
+                        <p>
+                            Adicione os produtos que serão consumidos nesta atividade.
+                            A quantidade informada será baixada do estoque após o cadastro.
+                        </p>
                     </div>
-                    <button type="button" class="btn btn-secondary" id="adicionar-insumo">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="adicionar-insumo"
+                    >
                         + Adicionar insumo
                     </button>
                 </div>
@@ -165,8 +196,10 @@
                         Nenhum insumo adicionado.
                     </p>
                 </div>
+
             </div>
             {% else %}
+
             <div class="form-group form-group-full">
                 <div class="content-panel">
                     <h2>Insumos utilizados</h2>
@@ -176,6 +209,7 @@
                     </p>
                 </div>
             </div>
+
             {% endif %}
 
             <div class="form-group form-group-full">
@@ -184,7 +218,8 @@
                     id="observacoes"
                     name="observacoes"
                     rows="5"
-                    placeholder="Adicione informações complementares">{{ atividade.observacoes if atividade else '' }}</textarea>
+                    placeholder="Adicione informações complementares"
+                >{{ atividade.observacoes if atividade else '' }}</textarea>
             </div>
 
             <div class="form-actions form-group-full">
@@ -199,7 +234,6 @@
 
         </form>
     </section>
-
 </div>
 
 {% if not atividade %}
@@ -228,6 +262,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function atualizarLotes(linha, produtoId) {
         const campoLote = linha.querySelector(".insumo-lote");
+
         const produto = produtos.find(
             item => String(item.id) === String(produtoId)
         );
@@ -271,6 +306,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (lotes.length === 0) {
             campoLote.innerHTML = "";
+
             campoLote.appendChild(
                 criarCampo(
                     "option",
@@ -278,6 +314,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Nenhum lote disponível"
                 )
             );
+
             campoLote.disabled = true;
         }
     }
@@ -304,9 +341,7 @@ document.addEventListener("DOMContentLoaded", function () {
             class: "form-group"
         });
 
-        grupoProduto.appendChild(
-            criarCampo("label", {}, "Produto")
-        );
+        grupoProduto.appendChild(criarCampo("label", {}, "Produto"));
 
         const campoProduto = criarCampo("select", {
             name: "insumo_produto_id[]",
@@ -319,13 +354,13 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         produtos.forEach(produto => {
-            const opcao = criarCampo(
-                "option",
-                { value: produto.id },
-                produto.nome
+            campoProduto.appendChild(
+                criarCampo(
+                    "option",
+                    { value: produto.id },
+                    produto.nome
+                )
             );
-
-            campoProduto.appendChild(opcao);
         });
 
         grupoProduto.appendChild(campoProduto);
@@ -338,16 +373,16 @@ document.addEventListener("DOMContentLoaded", function () {
             criarCampo("label", {}, "Quantidade")
         );
 
-        const campoQuantidade = criarCampo("input", {
-            type: "number",
-            name: "insumo_quantidade[]",
-            min: "0.001",
-            step: "0.001",
-            placeholder: "Informe a quantidade",
-            required: true
-        });
-
-        grupoQuantidade.appendChild(campoQuantidade);
+        grupoQuantidade.appendChild(
+            criarCampo("input", {
+                type: "number",
+                name: "insumo_quantidade[]",
+                min: "0.001",
+                step: "0.001",
+                placeholder: "Informe a quantidade",
+                required: true
+            })
+        );
 
         const grupoLote = criarCampo("div", {
             class: "form-group"

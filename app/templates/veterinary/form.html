@@ -1,25 +1,142 @@
+
 {% extends "base.html" %}
-{% block title %}{{ 'Editar atendimento' if atendimento else 'Novo atendimento' }} | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">{% endblock %}
+
+{% block title %}
+    {{ 'Editar atendimento' if atendimento else 'Novo atendimento' }} | SIAAG
+{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+{% endblock %}
+
 {% block content %}
 <section class="veterinary-page">
-  <header class="veterinary-header"><div><span class="veterinary-eyebrow">SAÚDE ANIMAL</span><h2>{{ 'Editar atendimento' if atendimento else 'Novo atendimento' }}</h2><p>Registre o atendimento, avaliação e procedimentos do animal.</p></div><a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">Voltar</a></header>
-  <form class="veterinary-form" method="POST">
-    <fieldset class="form-section"><div class="form-section-header"><h3>Identificação</h3></div><div class="form-grid">
-      <div class="form-field"><label for="animal_id">Animal *</label><select id="animal_id" name="animal_id" required><option value="">Selecione</option>{% for animal in animais %}<option value="{{ animal.id }}" {% if atendimento and atendimento.animal_id|string == animal.id|string %}selected{% endif %}>{{ animal.identificacao }}{% if animal.nome %} - {{ animal.nome }}{% endif %}</option>{% endfor %}</select></div>
-      <div class="form-field"><label for="data_hora">Data e hora *</label><input id="data_hora" name="data_hora" type="datetime-local" required value="{{ atendimento.data_hora.strftime('%Y-%m-%dT%H:%M') if atendimento and atendimento.data_hora and atendimento.data_hora.strftime is defined else ((atendimento.data_hora|string)[:16]|replace(' ', 'T') if atendimento and atendimento.data_hora else '') }}"></div>
-      <div class="form-field"><label for="responsavel_id">Responsável *</label><select id="responsavel_id" name="responsavel_id" required><option value="">Selecione</option>{% for r in responsaveis %}<option value="{{ r.id }}" {% if atendimento and atendimento.responsavel_id|string == r.id|string %}selected{% endif %}>{{ r.nome }}</option>{% endfor %}</select></div>
-    </div></fieldset>
-    <fieldset class="form-section"><div class="form-section-header"><h3>Informações clínicas</h3></div><div class="form-grid">
-      <div class="form-field form-field-full"><label for="motivo">Motivo *</label><textarea id="motivo" name="motivo" required rows="3">{{ atendimento.motivo if atendimento else '' }}</textarea></div>
-      <div class="form-field form-field-full"><label for="avaliacao">Avaliação</label><textarea id="avaliacao" name="avaliacao" rows="3">{{ atendimento.avaliacao if atendimento else '' }}</textarea></div>
-      <div class="form-field form-field-full"><label for="procedimento">Procedimento realizado</label><textarea id="procedimento" name="procedimento" rows="3">{{ atendimento.procedimento if atendimento else '' }}</textarea></div>
-      <div class="form-field form-field-full"><label for="tratamento_informado">Tratamento informado</label><textarea id="tratamento_informado" name="tratamento_informado" rows="3">{{ atendimento.tratamento_informado if atendimento else '' }}</textarea></div>
-      <div class="form-field form-field-full"><label for="recomendacao">Recomendações</label><textarea id="recomendacao" name="recomendacao" rows="3">{{ atendimento.recomendacao if atendimento else '' }}</textarea></div>
-      <div class="form-field"><label for="data_retorno">Data de retorno</label><input id="data_retorno" name="data_retorno" type="date" value="{{ atendimento.data_retorno.strftime('%Y-%m-%d') if atendimento and atendimento.data_retorno and atendimento.data_retorno.strftime is defined else (atendimento.data_retorno if atendimento and atendimento.data_retorno else '') }}"></div>
-      <div class="form-field form-field-full"><label for="observacoes">Observações</label><textarea id="observacoes" name="observacoes" rows="3">{{ atendimento.observacoes if atendimento else '' }}</textarea></div>
-    </div></fieldset>
-    <div class="form-actions"><a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">Cancelar</a><button class="btn-primary" type="submit">Salvar atendimento</button></div>
-  </form>
+
+    <header class="veterinary-header">
+        <div>
+            <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
+            <h2>{{ 'Editar atendimento' if atendimento else 'Novo atendimento' }}</h2>
+            <p>Registre o atendimento, avaliação e procedimentos do animal.</p>
+        </div>
+
+        <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
+            Voltar
+        </a>
+    </header>
+
+    <form class="veterinary-form" method="POST">
+
+        <fieldset class="form-section">
+            <div class="form-section-header">
+                <h3>Identificação</h3>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="animal_id">Animal *</label>
+                    <select id="animal_id" name="animal_id" required>
+                        <option value="">Selecione</option>
+
+                        {% for animal in animais %}
+                        <option value="{{ animal.id }}"
+                            {% if atendimento and atendimento.animal_id|string == animal.id|string %}selected{% endif %}>
+                            {{ animal.identificacao }}
+                            {% if animal.nome %} - {{ animal.nome }}{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="data_hora">Data e hora *</label>
+                    <input
+                        id="data_hora"
+                        name="data_hora"
+                        type="datetime-local"
+                        required
+                        value="{{ atendimento.data_hora.strftime('%Y-%m-%dT%H:%M') if atendimento and atendimento.data_hora and atendimento.data_hora.strftime is defined else ((atendimento.data_hora|string)[:16]|replace(' ', 'T') if atendimento and atendimento.data_hora else '') }}"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="responsavel_id">Responsável *</label>
+                    <select id="responsavel_id" name="responsavel_id" required>
+                        <option value="">Selecione</option>
+
+                        {% for r in responsaveis %}
+                        <option value="{{ r.id }}"
+                            {% if atendimento and atendimento.responsavel_id|string == r.id|string %}selected{% endif %}>
+                            {{ r.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <div class="form-section-header">
+                <h3>Informações clínicas</h3>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-field form-field-full">
+                    <label for="motivo">Motivo *</label>
+                    <textarea id="motivo" name="motivo" required rows="3">{{ atendimento.motivo if atendimento else '' }}</textarea>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="avaliacao">Avaliação</label>
+                    <textarea id="avaliacao" name="avaliacao" rows="3">{{ atendimento.avaliacao if atendimento else '' }}</textarea>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="procedimento">Procedimento realizado</label>
+                    <textarea id="procedimento" name="procedimento" rows="3">{{ atendimento.procedimento if atendimento else '' }}</textarea>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="tratamento_informado">Tratamento informado</label>
+                    <textarea id="tratamento_informado" name="tratamento_informado" rows="3">{{ atendimento.tratamento_informado if atendimento else '' }}</textarea>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="recomendacao">Recomendações</label>
+                    <textarea id="recomendacao" name="recomendacao" rows="3">{{ atendimento.recomendacao if atendimento else '' }}</textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="data_retorno">Data de retorno</label>
+                    <input
+                        id="data_retorno"
+                        name="data_retorno"
+                        type="date"
+                        value="{{ atendimento.data_retorno.strftime('%Y-%m-%d') if atendimento and atendimento.data_retorno and atendimento.data_retorno.strftime is defined else (atendimento.data_retorno if atendimento and atendimento.data_retorno else '') }}"
+                    >
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes" rows="3">{{ atendimento.observacoes if atendimento else '' }}</textarea>
+                </div>
+
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
+                Cancelar
+            </a>
+
+            <button class="btn-primary" type="submit">
+                Salvar atendimento
+            </button>
+        </div>
+
+    </form>
 </section>
 {% endblock %}
