@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Saúde animal | SIAAG{% endblock %}
@@ -111,6 +112,7 @@
                             <strong>
                                 {{ atendimento.identificacao or atendimento.animal_id }}
                             </strong>
+
                             {% if atendimento.nome_animal %}
                                 <small>{{ atendimento.nome_animal }}</small>
                             {% endif %}
@@ -158,5 +160,4 @@
     </section>
 
 </section>
-<p><a class="btn-secondary" href="{{ url_for('veterinaria.ocorrencias') }}">Consultar ocorrências veterinárias</a></p>
 {% endblock %}

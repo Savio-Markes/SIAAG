@@ -1,138 +1,132 @@
 
 {% extends "base.html" %}
 
-{% block title %}Saúde Animal | SIAAG{% endblock %}
+{% block title %}Atividades agropecuárias | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
 {% endblock %}
 
 {% block content %}
-<section class="veterinary-page">
+<div class="activities-page">
 
-    <header class="veterinary-header">
+    <section class="page-header">
         <div>
-            <span class="veterinary-eyebrow">GESTÃO AGROPECUÁRIA</span>
-            <h2>Saúde animal</h2>
-            <p>Gerencie os atendimentos e acompanhe o histórico veterinário dos animais.</p>
+            <h1>Atividades agropecuárias</h1>
+            <p>Gerencie os registros de manejo, produção e atividades da Fazenda Escola.</p>
         </div>
 
-        <a href="{{ url_for('veterinaria.novo') }}" class="btn-primary">
-            + Novo atendimento
+        <a href="{{ url_for('atividades.nova') }}" class="btn btn-primary">
+            + Nova atividade
         </a>
-    </header>
-
-    <section class="veterinary-indicators">
-
-        <article class="veterinary-indicator">
-            <span>Total de atendimentos</span>
-            <strong>{{ total_atendimentos|default(0) }}</strong>
-            <small>Registros cadastrados</small>
-        </article>
-
-        <article class="veterinary-indicator">
-            <span>Retornos previstos</span>
-            <strong>{{ retornos_previstos|default(0) }}</strong>
-            <small>Atendimentos com data de retorno</small>
-        </article>
-
-        <article class="veterinary-indicator">
-            <span>Animais atendidos</span>
-            <strong>{{ animais_atendidos|default(0) }}</strong>
-            <small>Animais com registro veterinário</small>
-        </article>
-
     </section>
 
-    <section class="veterinary-card">
+    <section class="content-panel">
 
-        <div class="veterinary-card-header">
+        <div class="panel-header">
             <div>
-                <span class="veterinary-eyebrow">ACOMPANHAMENTO</span>
-                <h3>Atendimentos veterinários</h3>
-                <p>Consulte os registros realizados na Fazenda Escola.</p>
+                <h2>Registros de atividades</h2>
+                <p>Consulte e acompanhe as atividades cadastradas.</p>
             </div>
         </div>
 
-        <form
-            method="GET"
-            action="{{ url_for('veterinaria.index') }}"
-            class="veterinary-filters"
-        >
+        <form method="GET" action="{{ url_for('atividades.index') }}" class="form-grid">
 
-            <div class="form-field">
-                <label for="buscaAnimal">Animal</label>
+            <div class="form-group">
+                <label for="busca">Buscar atividade</label>
                 <input
                     type="search"
-                    id="buscaAnimal"
-                    name="animal"
-                    value="{{ request.args.get('animal', '') }}"
-                    placeholder="Buscar por identificação..."
+                    id="busca"
+                    name="busca"
+                    value="{{ request.args.get('busca', '') }}"
+                    placeholder="Título, tipo, área ou local..."
                 >
             </div>
 
-            <div class="form-field">
-                <label for="dataAtendimento">Data do atendimento</label>
-                <input
-                    type="date"
-                    id="dataAtendimento"
-                    name="data"
-                    value="{{ request.args.get('data', '') }}"
-                >
+            <div class="form-group">
+                <label for="situacao">Situação</label>
+                <select id="situacao" name="situacao">
+                    <option value="">Todas as situações</option>
+                    {% for status in ['Pendente', 'Em andamento', 'Concluída'] %}
+                    <option
+                        value="{{ status }}"
+                        {% if request.args.get('situacao') == status %}selected{% endif %}
+                    >
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
             </div>
 
-            <div class="veterinary-filter-action">
-                <button type="submit" class="btn-primary">
+            <div class="form-actions form-group-full">
+                <button type="submit" class="btn btn-primary">
                     Buscar
                 </button>
 
-                <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
-                    Limpar
+                <a href="{{ url_for('atividades.index') }}" class="btn btn-secondary">
+                    Limpar filtros
                 </a>
             </div>
 
         </form>
+    </section>
 
-        {% if atendimentos %}
+    <section class="content-panel">
 
-        <div class="veterinary-table-wrapper">
-            <table class="veterinary-table">
+        <div class="panel-header">
+            <div>
+                <h2>Atividades cadastradas</h2>
+                <p>{{ atividades|length }} registro(s) encontrado(s).</p>
+            </div>
+        </div>
+
+        {% if atividades %}
+
+        <div class="table-responsive">
+            <table>
                 <thead>
                     <tr>
-                        <th>Animal</th>
-                        <th>Data e hora</th>
-                        <th>Motivo</th>
+                        <th>Atividade</th>
+                        <th>Tipo</th>
+                        <th>Data de início</th>
                         <th>Responsável</th>
-                        <th>Retorno</th>
+                        <th>Local / Área</th>
+                        <th>Situação</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    {% for atendimento in atendimentos %}
+                    {% for atividade in atividades %}
                     <tr>
                         <td>
-                            <strong>
-                                {{ atendimento.identificacao or atendimento.animal_id }}
-                            </strong>
+                            <strong>{{ atividade.titulo }}</strong>
+                        </td>
 
-                            {% if atendimento.nome_animal %}
-                            <small>{{ atendimento.nome_animal }}</small>
+                        <td>{{ atividade.tipo or 'Não informado' }}</td>
+
+                        <td>
+                            {% if atividade.inicio_em %}
+                                {{ atividade.inicio_em.strftime('%d/%m/%Y %H:%M') if atividade.inicio_em.strftime is defined else atividade.inicio_em }}
+                            {% else %}
+                                Não informada
                             {% endif %}
                         </td>
 
-                        <td>{{ atendimento.data_hora or '—' }}</td>
-                        <td>{{ atendimento.motivo or 'Não informado' }}</td>
-                        <td>{{ atendimento.responsavel_nome or '—' }}</td>
-                        <td>{{ atendimento.data_retorno or '—' }}</td>
+                        <td>{{ atividade.responsavel_nome or 'Não informado' }}</td>
+
+                        <td>
+                            {{ atividade.local or atividade.area_cultura_local or 'Não informado' }}
+                        </td>
+
+                        <td>{{ atividade.situacao or 'Não informada' }}</td>
 
                         <td>
                             <a
-                                href="{{ url_for('veterinaria.detalhe', atendimento_id=atendimento.id) }}"
-                                class="veterinary-action-link"
+                                href="{{ url_for('atividades.detalhe', id=atividade.id) }}"
+                                class="btn btn-secondary"
                             >
-                                Ver detalhes
+                                Detalhes
                             </a>
                         </td>
                     </tr>
@@ -144,14 +138,11 @@
         {% else %}
 
         <div class="empty-state">
-            <span class="empty-state-icon">🩺</span>
-            <h3>Nenhum atendimento encontrado</h3>
-            <p>
-                Os atendimentos veterinários cadastrados aparecerão nesta área.
-            </p>
+            <h3>Nenhuma atividade encontrada</h3>
+            <p>Cadastre uma atividade ou altere os filtros da consulta.</p>
 
-            <a href="{{ url_for('veterinaria.novo') }}" class="btn-primary">
-                Registrar atendimento
+            <a href="{{ url_for('atividades.nova') }}" class="btn btn-primary">
+                Cadastrar atividade
             </a>
         </div>
 
@@ -159,11 +150,5 @@
 
     </section>
 
-    <div class="form-actions">
-        <a href="{{ url_for('veterinaria.ocorrencias') }}" class="btn-secondary">
-            Consultar ocorrências veterinárias
-        </a>
-    </div>
-
-</section>
+</div>
 {% endblock %}

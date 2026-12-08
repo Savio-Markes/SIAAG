@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-    {{ 'Editar ocorrência' if ocorrencia else 'Registrar ocorrência' }} | SIAAG
+    {{ 'Editar intercorrência' if ocorrencia else 'Registrar intercorrência' }} | SIAAG
 {% endblock %}
 
 {% block page_css %}
@@ -16,8 +16,8 @@
     <header class="veterinary-header">
         <div>
             <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
-            <h2>{{ 'Editar ocorrência' if ocorrencia else 'Registrar ocorrência' }}</h2>
-            <p>Registre e acompanhe ocorrências relacionadas aos animais.</p>
+            <h2>{{ 'Editar intercorrência' if ocorrencia else 'Registrar intercorrência' }}</h2>
+            <p>Registre alterações clínicas e sanitárias observadas nos animais.</p>
         </div>
 
         <a href="{{ url_for('veterinaria.ocorrencias') }}" class="btn-secondary">
@@ -25,11 +25,13 @@
         </a>
     </header>
 
-    <form method="POST" class="veterinary-form">
+    <form method="POST" class="veterinary-form" id="intercorrencia-form">
+
+        <input type="hidden" name="data_hora" id="data_hora">
 
         <fieldset class="form-section">
             <div class="form-section-header">
-                <h3>Identificação</h3>
+                <h3>Identificação do animal</h3>
             </div>
 
             <div class="form-grid">
@@ -37,7 +39,7 @@
                 <div class="form-field">
                     <label for="animal_id">Animal *</label>
                     <select id="animal_id" name="animal_id" required>
-                        <option value="">Selecione</option>
+                        <option value="">Selecione o animal</option>
 
                         {% for animal in animais %}
                         <option value="{{ animal.id }}"
@@ -50,20 +52,29 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="data_hora">Data e hora *</label>
+                    <label for="data">Data *</label>
                     <input
-                        id="data_hora"
-                        type="datetime-local"
-                        name="data_hora"
+                        id="data"
+                        type="date"
                         required
-                        value="{{ ocorrencia.data_hora.strftime('%Y-%m-%dT%H:%M') if ocorrencia and ocorrencia.data_hora and ocorrencia.data_hora.strftime is defined else ((ocorrencia.data_hora|string)[:16]|replace(' ', 'T') if ocorrencia and ocorrencia.data_hora else '') }}"
+                        value="{{ ocorrencia.data_hora.strftime('%Y-%m-%d') if ocorrencia and ocorrencia.data_hora and ocorrencia.data_hora.strftime is defined else ((ocorrencia.data_hora|string)[:10] if ocorrencia and ocorrencia.data_hora else '') }}"
                     >
                 </div>
 
                 <div class="form-field">
-                    <label for="responsavel_id">Responsável *</label>
+                    <label for="hora">Hora *</label>
+                    <input
+                        id="hora"
+                        type="time"
+                        required
+                        value="{{ ocorrencia.data_hora.strftime('%H:%M') if ocorrencia and ocorrencia.data_hora and ocorrencia.data_hora.strftime is defined else ((ocorrencia.data_hora|string)[11:16] if ocorrencia and ocorrencia.data_hora else '') }}"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="responsavel_id">Profissional responsável *</label>
                     <select id="responsavel_id" name="responsavel_id" required>
-                        <option value="">Selecione</option>
+                        <option value="">Selecione o responsável</option>
 
                         {% for responsavel in responsaveis %}
                         <option value="{{ responsavel.id }}"
@@ -79,36 +90,50 @@
 
         <fieldset class="form-section">
             <div class="form-section-header">
-                <h3>Detalhes da ocorrência</h3>
+                <h3>Avaliação da intercorrência</h3>
             </div>
 
             <div class="form-grid">
 
                 <div class="form-field">
-                    <label for="tipo">Tipo *</label>
+                    <label for="tipo">Natureza da intercorrência *</label>
                     <input
                         id="tipo"
                         name="tipo"
                         type="text"
                         maxlength="100"
                         required
+                        list="tipos-intercorrencia"
+                        placeholder="Informe a natureza da ocorrência"
                         value="{{ ocorrencia.tipo if ocorrencia else '' }}"
                     >
+
+                    <datalist id="tipos-intercorrencia">
+                        <option value="Alteração clínica">
+                        <option value="Suspeita de enfermidade">
+                        <option value="Lesão ou trauma">
+                        <option value="Alteração comportamental">
+                        <option value="Alteração alimentar">
+                        <option value="Problema reprodutivo">
+                        <option value="Ocorrência sanitária">
+                        <option value="Outra intercorrência">
+                    </datalist>
                 </div>
 
                 <div class="form-field">
-                    <label for="situacao">Situação</label>
+                    <label for="situacao">Status do acompanhamento</label>
                     <input
                         id="situacao"
                         name="situacao"
                         type="text"
                         maxlength="50"
+                        placeholder="Ex.: Em observação, em tratamento, resolvida"
                         value="{{ ocorrencia.situacao if ocorrencia else '' }}"
                     >
                 </div>
 
                 <div class="form-field">
-                    <label for="proximo_acompanhamento">Próximo acompanhamento</label>
+                    <label for="proximo_acompanhamento">Data prevista para reavaliação</label>
                     <input
                         id="proximo_acompanhamento"
                         type="date"
@@ -118,21 +143,23 @@
                 </div>
 
                 <div class="form-field form-field-full">
-                    <label for="descricao">Descrição *</label>
+                    <label for="descricao">Relato clínico *</label>
                     <textarea
                         id="descricao"
                         name="descricao"
-                        rows="4"
+                        rows="5"
                         required
+                        placeholder="Descreva os sinais observados, alterações identificadas e circunstâncias da intercorrência."
                     >{{ ocorrencia.descricao if ocorrencia else '' }}</textarea>
                 </div>
 
                 <div class="form-field form-field-full">
-                    <label for="observacoes">Observações</label>
+                    <label for="observacoes">Observações complementares</label>
                     <textarea
                         id="observacoes"
                         name="observacoes"
                         rows="3"
+                        placeholder="Registre informações adicionais relevantes."
                     >{{ ocorrencia.observacoes if ocorrencia else '' }}</textarea>
                 </div>
 
@@ -145,10 +172,24 @@
             </a>
 
             <button class="btn-primary" type="submit">
-                Salvar ocorrência
+                Salvar intercorrência
             </button>
         </div>
 
     </form>
 </section>
+
+<script>
+document.getElementById('intercorrencia-form').addEventListener('submit', function (event) {
+    const data = document.getElementById('data').value;
+    const hora = document.getElementById('hora').value;
+
+    if (!data || !hora) {
+        event.preventDefault();
+        return;
+    }
+
+    document.getElementById('data_hora').value = `${data}T${hora}`;
+});
+</script>
 {% endblock %}
