@@ -108,13 +108,26 @@
                     <li>
                         <a
                             href="{{ url_for('veterinaria.index') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria') %}active{% endif %}"
-                            {% if request.path.startswith('/veterinaria') %}aria-current="page"{% endif %}
+                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}"
+                            {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}aria-current="page"{% endif %}
                         >
                             <span class="navigation-icon">
                                 <i class="icon-veterinary"></i>
                             </span>
                             <span>Veterinária</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                            href="{{ url_for('veterinaria.ocorrencias') }}"
+                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}"
+                            {% if request.path.startswith('/veterinaria/ocorrencias') %}aria-current="page"{% endif %}
+                        >
+                            <span class="navigation-icon">
+                                <i class="icon-veterinary"></i>
+                            </span>
+                            <span>Intercorrências clínicas e sanitárias</span>
                         </a>
                     </li>
 

@@ -162,18 +162,101 @@
             <div>
                 <span class="section-eyebrow">SAÚDE ANIMAL</span>
                 <h3>Histórico veterinário</h3>
-                <p>Registros de atendimentos e acompanhamento veterinário.</p>
+                <p>Registros de atendimentos e intercorrências clínicas e sanitárias.</p>
             </div>
         </div>
 
-        <div class="history-placeholder">
-            <span aria-hidden="true">🩺</span>
-            <h4>Histórico veterinário</h4>
-            <p>
-                Os registros veterinários serão apresentados aqui
-                quando o módulo estiver integrado.
-            </p>
-        </div>
+        {% if not pode_consultar_veterinaria %}
+            <div class="history-placeholder">
+                <span aria-hidden="true">🔒</span>
+                <h4>Acesso restrito</h4>
+                <p>
+                    Seu perfil não possui permissão para consultar
+                    o histórico veterinário deste animal.
+                </p>
+            </div>
+
+        {% elif historico_erro %}
+            <div class="history-placeholder">
+                <span aria-hidden="true">⚠️</span>
+                <h4>Histórico temporariamente indisponível</h4>
+                <p>
+                    Não foi possível carregar os registros veterinários.
+                    Tente consultar novamente mais tarde.
+                </p>
+            </div>
+
+        {% else %}
+
+            <div class="history-subsection">
+                <h4>Atendimentos veterinários</h4>
+
+                {% if atendimentos %}
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Data e hora</th>
+                                    <th>Motivo</th>
+                                    <th>Responsável</th>
+                                    <th>Procedimento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for atendimento in atendimentos %}
+                                    <tr>
+                                        <td>{{ atendimento.get('data_hora') or '—' }}</td>
+                                        <td>{{ atendimento.get('motivo') or '—' }}</td>
+                                        <td>
+                                            {{ atendimento.get('responsavel_nome') or atendimento.get('responsavel') or '—' }}
+                                        </td>
+                                        <td>{{ atendimento.get('procedimento') or '—' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="history-empty">
+                        Nenhum atendimento veterinário registrado.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="history-subsection">
+                <h4>Intercorrências clínicas e sanitárias</h4>
+
+                {% if ocorrencias %}
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Data e hora</th>
+                                    <th>Natureza</th>
+                                    <th>Relato clínico</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ocorrencia in ocorrencias %}
+                                    <tr>
+                                        <td>{{ ocorrencia.get('data_hora') or '—' }}</td>
+                                        <td>{{ ocorrencia.get('tipo') or '—' }}</td>
+                                        <td>{{ ocorrencia.get('descricao') or '—' }}</td>
+                                        <td>{{ ocorrencia.get('situacao') or '—' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="history-empty">
+                        Nenhuma intercorrência registrada.
+                    </p>
+                {% endif %}
+            </div>
+
+        {% endif %}
     </section>
 
     <section class="detail-section">
@@ -185,14 +268,48 @@
             </div>
         </div>
 
-        <div class="history-placeholder">
-            <span aria-hidden="true">⚖️</span>
-            <h4>Nenhuma pesagem disponível</h4>
-            <p>
-                Os registros de pesagem serão exibidos nesta seção
-                quando disponíveis.
-            </p>
-        </div>
+        {% if not pode_consultar_veterinaria %}
+            <div class="history-placeholder">
+                <span aria-hidden="true">🔒</span>
+                <h4>Acesso restrito</h4>
+                <p>Seu perfil não possui permissão para consultar os registros de pesagem.</p>
+            </div>
+        {% elif historico_erro %}
+            <div class="history-placeholder">
+                <span aria-hidden="true">⚠️</span>
+                <h4>Pesagens indisponíveis</h4>
+                <p>Não foi possível carregar os registros de pesagem.</p>
+            </div>
+        {% elif pesagens %}
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Peso</th>
+                            <th>Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pesagem in pesagens %}
+                            <tr>
+                                <td>{{ pesagem.get('data') or pesagem.get('data_pesagem') or '—' }}</td>
+                                <td>
+                                    {% if pesagem.get('peso') is not none %}
+                                        {{ pesagem.get('peso') }} kg
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ pesagem.get('observacoes') or '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="history-empty">Nenhuma pesagem registrada para este animal.</p>
+        {% endif %}
     </section>
 
     <section class="detail-section">
@@ -208,8 +325,9 @@
             <span aria-hidden="true">📋</span>
             <h4>Atividades relacionadas</h4>
             <p>
-                As atividades vinculadas ao animal serão apresentadas
-                quando o módulo estiver integrado.
+                A integração das atividades vinculadas ao animal
+                será realizada após a confirmação do relacionamento
+                entre os módulos.
             </p>
         </div>
     </section>

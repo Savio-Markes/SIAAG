@@ -1,3 +1,4 @@
+
 # Desenvolvido por: Fábio Barbosa
 
 from flask import (
@@ -9,8 +10,12 @@ from flask import (
     abort
 )
 
-from app.permissions import permission_required
+from app.permissions import (
+    permission_required,
+    possui_permissao
+)
 from app.animals import service as animal_service
+from app.veterinary import service as veterinary_service
 
 
 animals_bp = Blueprint("animals", __name__, url_prefix="/animais")
@@ -33,7 +38,38 @@ def novo():
 def ficha(animal_id):
     try:
         animal = animal_service.buscar_animal(animal_id)
-        return render_template("animals/detail.html", animal=animal)
+
+        pode_consultar_veterinaria = possui_permissao(
+            "veterinaria.consultar_historico"
+        )
+
+        atendimentos = []
+        ocorrencias = []
+        pesagens = []
+        historico_erro = False
+
+        if pode_consultar_veterinaria:
+            try:
+                (
+                    animal,
+                    atendimentos,
+                    ocorrencias,
+                    pesagens
+                ) = veterinary_service.historico_animal(animal_id)
+
+            except veterinary_service.VeterinaryServiceError:
+                historico_erro = True
+
+        return render_template(
+            "animals/detail.html",
+            animal=animal,
+            atendimentos=atendimentos,
+            ocorrencias=ocorrencias,
+            pesagens=pesagens,
+            pode_consultar_veterinaria=pode_consultar_veterinaria,
+            historico_erro=historico_erro
+        )
+
     except animal_service.AnimalServiceError:
         abort(404)
 
@@ -81,7 +117,6 @@ def listar():
 
         total = animal_service.contar_animais(filtros=filtros)
 
-        # Indicadores gerais, independentes dos filtros da tabela.
         indicadores = animal_service.obter_indicadores()
 
         return jsonify({
@@ -223,7 +258,7 @@ def reativar(animal_id):
         )
 
         return jsonify({
-            "sucesso": False,
+            "sucesso": True,
             "mensagem": str(erro)
         }), status
 
