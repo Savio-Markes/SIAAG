@@ -1,16 +1,21 @@
 
 {% extends "base.html" %}
 
-{% block title %}Cadastrar Aula Prática | SIAAG{% endblock %}
+{% block title %}
+    {{ 'Editar Aula Prática' if aula else 'Cadastrar Aula Prática' }} | SIAAG
+{% endblock %}
 
 {% block content %}
+
 <section class="page-header">
     <div>
-        <h1>Cadastrar aula prática</h1>
-        <p>Registre uma nova atividade de ensino na Fazenda Escola.</p>
+        <h1>{{ 'Editar aula prática' if aula else 'Cadastrar aula prática' }}</h1>
+        <p>
+            {{ 'Atualize as informações da atividade.' if aula else 'Registre uma nova atividade de ensino na Fazenda Escola.' }}
+        </p>
     </div>
 
-    <a href="/aulas-praticas" class="button-secondary">
+    <a href="{{ url_for('classes.index') }}" class="button-secondary">
         Voltar
     </a>
 </section>
@@ -20,23 +25,21 @@
     <div class="panel-header">
         <div>
             <h2>Informações da aula</h2>
-            <p>Preencha os dados para registrar a aula prática.</p>
+            <p>Preencha os dados para registrar a atividade prática.</p>
         </div>
     </div>
 
-    <div
-        id="aulaFeedback"
-        class="form-feedback"
-        role="status"
-        aria-live="polite"
-    ></div>
-
     <form
-        id="aulaForm"
         class="data-form"
         method="POST"
         action=""
     >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token }}"
+        >
 
         <fieldset class="form-section">
             <legend>1. Identificação</legend>
@@ -48,8 +51,29 @@
                     id="titulo"
                     name="titulo"
                     maxlength="150"
+                    value="{{ aula.titulo if aula else '' }}"
                     required
                 >
+            </div>
+
+            <div class="form-field">
+                <label for="professor_id">Professor responsável</label>
+                <select
+                    id="professor_id"
+                    name="professor_id"
+                    required
+                >
+                    <option value="">Selecione o professor</option>
+
+                    {% for professor in professores %}
+                    <option
+                        value="{{ professor.id }}"
+                        {% if aula and aula.professor_id|string == professor.id|string %}selected{% endif %}
+                    >
+                        {{ professor.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-field">
@@ -58,7 +82,8 @@
                     type="text"
                     id="disciplina"
                     name="disciplina"
-                    maxlength="100"
+                    maxlength="120"
+                    value="{{ aula.disciplina if aula else '' }}"
                     required
                 >
             </div>
@@ -69,18 +94,8 @@
                     type="text"
                     id="turma"
                     name="turma"
-                    maxlength="100"
-                    required
-                >
-            </div>
-
-            <div class="form-field">
-                <label for="professor">Professor responsável</label>
-                <input
-                    type="text"
-                    id="professor"
-                    name="professor"
-                    maxlength="150"
+                    maxlength="80"
+                    value="{{ aula.turma if aula else '' }}"
                     required
                 >
             </div>
@@ -95,6 +110,7 @@
                     type="date"
                     id="data_aula"
                     name="data_aula"
+                    value="{{ aula.data_aula.strftime('%Y-%m-%d') if aula and aula.data_aula else '' }}"
                     required
                 >
             </div>
@@ -105,6 +121,7 @@
                     type="time"
                     id="hora_inicio"
                     name="hora_inicio"
+                    value="{{ aula.hora_inicio.strftime('%H:%M') if aula and aula.hora_inicio else '' }}"
                     required
                 >
             </div>
@@ -115,34 +132,73 @@
                     type="time"
                     id="hora_fim"
                     name="hora_fim"
+                    value="{{ aula.hora_fim.strftime('%H:%M') if aula and aula.hora_fim else '' }}"
                     required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="local">Local da atividade</label>
+                <input
+                    type="text"
+                    id="local"
+                    name="local"
+                    maxlength="150"
+                    value="{{ aula.local if aula else '' }}"
                 >
             </div>
         </fieldset>
 
         <fieldset class="form-section">
-            <legend>3. Descrição</legend>
+            <legend>3. Descrição e planejamento</legend>
 
             <div class="form-field">
-                <label for="descricao">Descrição da aula prática</label>
+                <label for="conteudo_objetivo">Conteúdo e objetivo</label>
                 <textarea
-                    id="descricao"
-                    name="descricao"
+                    id="conteudo_objetivo"
+                    name="conteudo_objetivo"
                     rows="5"
-                ></textarea>
+                >{{ aula.conteudo_objetivo if aula else '' }}</textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="situacao">Situação da aula</label>
+                <select id="situacao" name="situacao" required>
+                    {% for situacao in ['Planejada', 'Em andamento', 'Realizada', 'Cancelada'] %}
+                    <option
+                        value="{{ situacao }}"
+                        {% if aula and aula.situacao == situacao %}selected{% elif not aula and situacao == 'Planejada' %}selected{% endif %}
+                    >
+                        {{ situacao }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="observacoes">Observações</label>
+                <textarea
+                    id="observacoes"
+                    name="observacoes"
+                    rows="4"
+                >{{ aula.observacoes if aula else '' }}</textarea>
             </div>
         </fieldset>
 
         <div class="form-actions">
-            <a href="/aulas-praticas" class="button-secondary">
+
+            <a href="{{ url_for('classes.index') }}" class="button-secondary">
                 Cancelar
             </a>
 
             <button type="submit" class="button-primary">
-                Salvar aula
+                {{ 'Salvar alterações' if aula else 'Cadastrar aula' }}
             </button>
+
         </div>
 
     </form>
+
 </section>
+
 {% endblock %}

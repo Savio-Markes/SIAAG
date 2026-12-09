@@ -1,28 +1,231 @@
+
 {% extends "base.html" %}
+
 {% block title %}Aulas práticas | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+{% endblock %}
+
 {% block content %}
+
 <section class="mod-page">
-  <header class="mod-header">
-    <div><span class="mod-eyebrow">ENSINO • FAZENDA ESCOLA</span><h1>Aulas práticas</h1><p>Planeje as atividades práticas e acompanhe os registros das turmas.</p></div>
-    <a class="mod-btn mod-btn-primary" href="/aulas-praticas/nova">＋ Cadastrar aula</a>
-  </header>
-  <div class="mod-stats">
-    <article class="mod-stat"><span class="mod-stat-label">Aulas cadastradas</span><strong>{{ aulas|length if aulas is defined else 0 }}</strong><small>Registros disponíveis</small></article>
-    <article class="mod-stat"><span class="mod-stat-label">Organização</span><strong>Turmas</strong><small>Consulte por disciplina e turma</small></article>
-    <article class="mod-stat"><span class="mod-stat-label">Planejamento</span><strong>Agenda</strong><small>Data e horário das atividades</small></article>
-  </div>
-  <section class="mod-panel">
-    <div class="mod-panel-head"><div><h2>Registro de aulas</h2><p>Use os filtros para localizar uma atividade.</p></div><span class="mod-count">{{ aulas|length if aulas is defined else 0 }} registro(s)</span></div>
-    <div class="mod-filters">
-      <label>Pesquisar aula<input type="search" data-filter-table="aulasTable" data-filter-column="0,1" placeholder="Título ou disciplina"></label>
-      <label>Turma<input type="search" data-filter-table="aulasTable" data-filter-column="2" placeholder="Nome da turma"></label>
+
+    <header class="mod-header">
+        <div>
+            <span class="mod-eyebrow">ENSINO • FAZENDA ESCOLA</span>
+            <h1>Aulas práticas</h1>
+            <p>Planeje as atividades práticas e acompanhe os registros das turmas.</p>
+        </div>
+
+        {% if pode_registrar %}
+        <a class="mod-btn mod-btn-primary"
+           href="{{ url_for('classes.nova') }}">
+            ＋ Cadastrar aula
+        </a>
+        {% endif %}
+    </header>
+
+    <div class="mod-stats">
+
+        <article class="mod-stat">
+            <span class="mod-stat-label">Aulas cadastradas</span>
+            <strong>{{ aulas|length }}</strong>
+            <small>Registros encontrados</small>
+        </article>
+
+        <article class="mod-stat">
+            <span class="mod-stat-label">Organização</span>
+            <strong>Turmas</strong>
+            <small>Consulte por disciplina e turma</small>
+        </article>
+
+        <article class="mod-stat">
+            <span class="mod-stat-label">Planejamento</span>
+            <strong>Agenda</strong>
+            <small>Data e horário das atividades</small>
+        </article>
+
     </div>
-    <div class="mod-table-wrap"><table class="mod-table" id="aulasTable"><thead><tr><th>Título</th><th>Disciplina</th><th>Turma</th><th>Professor</th><th>Data</th><th>Horário</th></tr></thead><tbody>
-    {% for aula in aulas|default([]) %}<tr><td class="mod-primary-cell">{{ aula.titulo|default('—') }}</td><td>{{ aula.disciplina|default('—') }}</td><td>{{ aula.turma|default('—') }}</td><td>{{ aula.professor_nome|default('—') }}</td><td>{{ aula.data_aula|default('—') }}</td><td>{{ aula.hora_inicio|default('—') }}{% if aula.hora_fim %} – {{ aula.hora_fim }}{% endif %}</td></tr>
-    {% else %}<tr><td colspan="6" class="mod-empty">Nenhuma aula prática cadastrada.</td></tr>{% endfor %}
-    </tbody></table></div><p class="mod-no-results" hidden>Nenhum registro corresponde aos filtros.</p>
-  </section>
+
+    <section class="mod-panel">
+
+        <div class="mod-panel-head">
+            <div>
+                <h2>Registro de aulas</h2>
+                <p>Utilize os filtros para localizar uma atividade.</p>
+            </div>
+
+            <span class="mod-count">
+                {{ aulas|length }} registro(s)
+            </span>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('classes.index') }}"
+              class="mod-filters">
+
+            <label>
+                Pesquisar aula
+                <input
+                    type="search"
+                    name="busca"
+                    value="{{ request.args.get('busca', '') }}"
+                    placeholder="Título, disciplina ou professor"
+                >
+            </label>
+
+            <label>
+                Turma
+                <input
+                    type="text"
+                    name="turma"
+                    value="{{ request.args.get('turma', '') }}"
+                    placeholder="Nome da turma"
+                >
+            </label>
+
+            <label>
+                Professor
+                <select name="professor_id">
+                    <option value="">Todos os professores</option>
+
+                    {% for professor in professores %}
+                    <option
+                        value="{{ professor.id }}"
+                        {% if request.args.get('professor_id')|string == professor.id|string %}selected{% endif %}
+                    >
+                        {{ professor.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Data inicial
+                <input
+                    type="date"
+                    name="data_inicio"
+                    value="{{ request.args.get('data_inicio', '') }}"
+                >
+            </label>
+
+            <label>
+                Data final
+                <input
+                    type="date"
+                    name="data_fim"
+                    value="{{ request.args.get('data_fim', '') }}"
+                >
+            </label>
+
+            <label>
+                Situação
+                <select name="situacao">
+                    <option value="">Todas</option>
+
+                    {% for situacao in ['Planejada', 'Em andamento', 'Realizada', 'Cancelada'] %}
+                    <option
+                        value="{{ situacao }}"
+                        {% if request.args.get('situacao') == situacao %}selected{% endif %}
+                    >
+                        {{ situacao }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="button-primary">
+                    Filtrar
+                </button>
+
+                <a href="{{ url_for('classes.index') }}"
+                   class="button-secondary">
+                    Limpar filtros
+                </a>
+            </div>
+
+        </form>
+
+        <div class="mod-table-wrap">
+
+            <table class="mod-table">
+
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Disciplina</th>
+                        <th>Turma</th>
+                        <th>Professor</th>
+                        <th>Data</th>
+                        <th>Horário</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for aula in aulas %}
+
+                    <tr>
+
+                        <td class="mod-primary-cell">
+                            {{ aula.titulo or '—' }}
+                        </td>
+
+                        <td>{{ aula.disciplina or '—' }}</td>
+
+                        <td>{{ aula.turma or '—' }}</td>
+
+                        <td>{{ aula.professor_nome or '—' }}</td>
+
+                        <td>
+                            {{ aula.data_aula.strftime('%d/%m/%Y') if aula.data_aula else '—' }}
+                        </td>
+
+                        <td>
+                            {{ aula.hora_inicio.strftime('%H:%M') if aula.hora_inicio else '—' }}
+                            –
+                            {{ aula.hora_fim.strftime('%H:%M') if aula.hora_fim else '—' }}
+                        </td>
+
+                        <td>{{ aula.situacao or '—' }}</td>
+
+                        <td>
+                            <a href="{{ url_for('classes.detalhe', id=aula.id) }}">
+                                Visualizar
+                            </a>
+
+                            {% if pode_registrar %}
+                            |
+                            <a href="{{ url_for('classes.editar', id=aula.id) }}">
+                                Editar
+                            </a>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="mod-empty">
+                            Nenhuma aula prática encontrada.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
 </section>
+
 {% endblock %}

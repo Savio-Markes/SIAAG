@@ -35,7 +35,7 @@ def create_app():
     # Filtro global para formatação de quantidades.
     app.add_template_filter(formatar_quantidade, "quantidade")
 
-    # Registro dos módulos
+    # Importação dos módulos.
     from app.auth.routes import auth_bp
     from app.dashboard.routes import dashboard_bp
     from app.users.routes import users_bp
@@ -43,7 +43,9 @@ def create_app():
     from app.inventory.routes import inventory_bp
     from app.activities.routes import activities_bp
     from app.veterinary.routes import veterinary_bp
+    from app.classes.routes import class_bp
 
+    # Registro dos módulos.
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(users_bp)
@@ -51,8 +53,9 @@ def create_app():
     app.register_blueprint(inventory_bp)
     app.register_blueprint(activities_bp)
     app.register_blueprint(veterinary_bp)
+    app.register_blueprint(class_bp)
 
-    # ROTA TEMPORÁRIA PARA TESTE DO FORMULÁRIO DE PATRIMÔNIO
+    # ROTA TEMPORÁRIA PARA TESTE DO FORMULÁRIO DE PATRIMÔNIO.
     @app.route("/patrimonio/novo", methods=["GET"])
     def formulario_patrimonio():
         return render_template("assets/form.html")

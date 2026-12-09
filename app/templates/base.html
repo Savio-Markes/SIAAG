@@ -136,12 +136,16 @@
                     </li>
 
                     <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
+                        <a
+                            href="{{ url_for('classes.index') }}"
+                            class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}"
+                            {% if request.path.startswith('/aulas-praticas') %}aria-current="page"{% endif %}
+                        >
                             <span class="navigation-icon">
                                 <i class="icon-classes"></i>
                             </span>
                             <span>Aulas práticas</span>
-                        </span>
+                        </a>
                     </li>
 
                     <li>
