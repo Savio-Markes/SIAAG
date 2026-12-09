@@ -1,3 +1,4 @@
+
 /* ==========================================
    SIAAG — MÓDULO SAÚDE ANIMAL
    IFPI — Campus Paulistana
@@ -198,6 +199,30 @@
     margin-top: 4px;
     color: #89948c;
     font-size: 0.74rem;
+}
+
+/* AÇÕES DA TABELA */
+
+.veterinary-table .table-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.veterinary-table .table-actions form {
+    display: flex;
+    margin: 0;
+}
+
+.veterinary-table .table-actions .btn-primary,
+.veterinary-table .table-actions .btn-secondary,
+.veterinary-table .table-actions .btn-danger {
+    min-height: 34px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    white-space: nowrap;
 }
 
 /* LINK DE AÇÃO */

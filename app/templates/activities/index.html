@@ -1,51 +1,64 @@
 
 {% extends "base.html" %}
 
-{% block title %}Atividades Agropecuárias | SIAAG{% endblock %}
+{% block title %}Veterinária | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/veterinary.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div>
-        <h1>Atividades Agropecuárias</h1>
-        <p>Organização e acompanhamento das atividades da Fazenda Escola.</p>
-    </div>
-</section>
+<section class="veterinary-page">
 
-<section class="content-panel">
-    <div class="panel-header">
+    <header class="veterinary-header">
         <div>
-            <h2>Atividades cadastradas</h2>
-            <p>Consulte as atividades registradas no sistema.</p>
+            <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
+            <h2>Atendimentos veterinários</h2>
+            <p>Registro e acompanhamento dos atendimentos dos animais.</p>
         </div>
-    </div>
+    </header>
 
-    {% if atividades %}
-    <div class="table-responsive">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    {% for campo in campos_atividades %}
-                    <th>{{ campo.label }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
+    <section class="veterinary-card">
 
-            <tbody>
-                {% for atividade in atividades %}
-                <tr>
-                    {% for campo in campos_atividades %}
-                    <td>{{ atividade[campo.key] }}</td>
+        <div class="veterinary-card-header">
+            <h3>Atendimentos registrados</h3>
+            <p>Consulte os atendimentos veterinários cadastrados no sistema.</p>
+        </div>
+
+        {% if atendimentos %}
+
+        <div class="veterinary-table-wrapper">
+            <table class="veterinary-table">
+                <thead>
+                    <tr>
+                        {% for campo in campos_atendimentos %}
+                        <th>{{ campo.label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for atendimento in atendimentos %}
+                    <tr>
+                        {% for campo in campos_atendimentos %}
+                        <td>{{ atendimento[campo.key] }}</td>
+                        {% endfor %}
+                    </tr>
                     {% endfor %}
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <h3>Nenhuma atividade cadastrada</h3>
-        <p>As atividades aparecerão aqui quando forem disponibilizadas pelo sistema.</p>
-    </div>
-    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>Nenhum atendimento registrado</h3>
+            <p>Os atendimentos aparecerão aqui quando forem cadastrados no sistema.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
 </section>
 {% endblock %}
