@@ -1,7 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Histórico Veterinário | SIAAG{% endblock %}
+{% block title %}Histórico de Saúde Animal | SIAAG{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
@@ -14,8 +14,8 @@
     <header class="veterinary-header">
         <div>
             <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
-            <h2>Histórico veterinário</h2>
-            <p>Acompanhe os registros de saúde e a evolução do animal.</p>
+            <h2>Histórico de saúde animal</h2>
+            <p>Acompanhe os registros clínicos e a evolução do animal.</p>
         </div>
 
         <a href="{{ url_for('animals.index') }}" class="btn-secondary">
@@ -60,7 +60,7 @@
     <section class="veterinary-card">
 
         <div class="veterinary-card-header">
-            <span class="veterinary-eyebrow">ACOMPANHAMENTO CLÍNICO</span>
+            <span class="veterinary-eyebrow">ATENDIMENTO CLÍNICO</span>
             <h3>Atendimentos veterinários</h3>
             <p>Registros de avaliações e procedimentos realizados.</p>
         </div>
@@ -110,9 +110,9 @@
     <section class="veterinary-card">
 
         <div class="veterinary-card-header">
-            <span class="veterinary-eyebrow">OCORRÊNCIAS</span>
-            <h3>Histórico de ocorrências</h3>
-            <p>Registros de ocorrências e acompanhamentos do animal.</p>
+            <span class="veterinary-eyebrow">ACOMPANHAMENTO CLÍNICO E SANITÁRIO</span>
+            <h3>Intercorrências clínicas e sanitárias</h3>
+            <p>Histórico de alterações clínicas e sanitárias identificadas no animal.</p>
         </div>
 
         {% if ocorrencias %}
@@ -121,11 +121,11 @@
             <table class="veterinary-table">
                 <thead>
                     <tr>
-                        <th>Data</th>
-                        <th>Tipo</th>
-                        <th>Descrição</th>
-                        <th>Situação</th>
-                        <th>Próximo acompanhamento</th>
+                        <th>Data e hora</th>
+                        <th>Natureza da intercorrência</th>
+                        <th>Relato clínico</th>
+                        <th>Status do acompanhamento</th>
+                        <th>Reavaliação prevista</th>
                     </tr>
                 </thead>
 
@@ -146,8 +146,8 @@
         {% else %}
 
         <div class="empty-state">
-            <h3>Nenhuma ocorrência registrada</h3>
-            <p>As ocorrências deste animal aparecerão aqui.</p>
+            <h3>Nenhuma intercorrência registrada</h3>
+            <p>As intercorrências deste animal aparecerão aqui.</p>
         </div>
 
         {% endif %}

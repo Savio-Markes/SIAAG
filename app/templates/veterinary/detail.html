@@ -15,7 +15,7 @@
         <div>
             <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
             <h2>Detalhes do atendimento</h2>
-            <p>Consulte todas as informações do registro veterinário.</p>
+            <p>Consulte as informações clínicas e os procedimentos registrados.</p>
         </div>
 
         <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
@@ -67,17 +67,17 @@
             </div>
 
             <div class="detail-item">
-                <span class="detail-label">Data e hora</span>
+                <span class="detail-label">Data e hora do atendimento</span>
                 <strong>{{ atendimento.data_hora or 'Não informado' }}</strong>
             </div>
 
             <div class="detail-item">
-                <span class="detail-label">Responsável</span>
+                <span class="detail-label">Profissional responsável</span>
                 <strong>{{ responsavel.nome if responsavel else 'Não informado' }}</strong>
             </div>
 
             <div class="detail-item">
-                <span class="detail-label">Data de retorno</span>
+                <span class="detail-label">Data prevista para retorno</span>
                 <strong>{{ atendimento.data_retorno or 'Não informado' }}</strong>
             </div>
 
@@ -87,8 +87,8 @@
     <section class="veterinary-card">
 
         <div class="veterinary-card-header">
-            <h3>Informações clínicas</h3>
-            <p>Dados do atendimento e acompanhamento realizado.</p>
+            <h3>Registro clínico</h3>
+            <p>Dados da avaliação e do atendimento realizado.</p>
         </div>
 
         <div class="details-section">
@@ -97,27 +97,27 @@
         </div>
 
         <div class="details-section">
-            <h3>Avaliação</h3>
+            <h3>Avaliação clínica</h3>
             <p>{{ atendimento.avaliacao or 'Não informado' }}</p>
         </div>
 
         <div class="details-section">
-            <h3>Procedimento realizado</h3>
+            <h3>Procedimentos realizados</h3>
             <p>{{ atendimento.procedimento or 'Não informado' }}</p>
         </div>
 
         <div class="details-section">
-            <h3>Tratamento informado</h3>
+            <h3>Tratamento instituído ou informado</h3>
             <p>{{ atendimento.tratamento_informado or 'Não informado' }}</p>
         </div>
 
         <div class="details-section">
-            <h3>Recomendações</h3>
+            <h3>Orientações e recomendações</h3>
             <p>{{ atendimento.recomendacao or 'Não informado' }}</p>
         </div>
 
         <div class="details-section">
-            <h3>Observações</h3>
+            <h3>Observações complementares</h3>
             <p>{{ atendimento.observacoes or 'Não informado' }}</p>
         </div>
 

@@ -1,7 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Ocorrências Veterinárias | SIAAG{% endblock %}
+{% block title %}Intercorrências Clínicas e Sanitárias | SIAAG{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
@@ -14,20 +14,20 @@
     <header class="veterinary-header">
         <div>
             <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
-            <h2>Ocorrências veterinárias</h2>
-            <p>Registros e acompanhamentos associados aos animais.</p>
+            <h2>Intercorrências clínicas e sanitárias</h2>
+            <p>Registros e acompanhamentos clínicos associados aos animais.</p>
         </div>
 
         <a class="btn-primary" href="{{ url_for('veterinaria.nova_ocorrencia') }}">
-            Nova ocorrência
+            Registrar intercorrência
         </a>
     </header>
 
     <section class="veterinary-card">
 
         <div class="veterinary-card-header">
-            <h3>Registros de ocorrências</h3>
-            <p>Consulte, edite ou exclua ocorrências cadastradas.</p>
+            <h3>Registros de intercorrências</h3>
+            <p>Consulte, edite ou exclua intercorrências cadastradas.</p>
         </div>
 
         {% if ocorrencias %}
@@ -38,9 +38,9 @@
                     <tr>
                         <th>Animal</th>
                         <th>Data e hora</th>
-                        <th>Tipo</th>
-                        <th>Descrição</th>
-                        <th>Situação</th>
+                        <th>Natureza da intercorrência</th>
+                        <th>Relato clínico</th>
+                        <th>Status do acompanhamento</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -74,7 +74,7 @@
                                 <form
                                     method="POST"
                                     action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
-                                    onsubmit="return confirm('Deseja realmente excluir esta ocorrência?');"
+                                    onsubmit="return confirm('Deseja realmente excluir esta intercorrência?');"
                                 >
                                     <button type="submit" class="btn-secondary">
                                         Excluir
@@ -91,11 +91,11 @@
         {% else %}
 
         <div class="empty-state">
-            <h3>Nenhuma ocorrência registrada</h3>
-            <p>As ocorrências cadastradas aparecerão nesta área.</p>
+            <h3>Nenhuma intercorrência registrada</h3>
+            <p>As intercorrências cadastradas aparecerão nesta área.</p>
 
             <a href="{{ url_for('veterinaria.nova_ocorrencia') }}" class="btn-primary">
-                Registrar ocorrência
+                Registrar intercorrência
             </a>
         </div>
 
