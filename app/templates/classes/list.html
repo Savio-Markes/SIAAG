@@ -1,97 +1,28 @@
-
 {% extends "base.html" %}
-
-{% block title %}Aulas Práticas | SIAAG{% endblock %}
-
+{% block title %}Aulas práticas | SIAAG{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="page-header">
-    <div>
-        <h1>Aulas práticas</h1>
-        <p>Organize e acompanhe as aulas práticas da Fazenda Escola.</p>
+<section class="mod-page">
+  <header class="mod-header">
+    <div><span class="mod-eyebrow">ENSINO • FAZENDA ESCOLA</span><h1>Aulas práticas</h1><p>Planeje as atividades práticas e acompanhe os registros das turmas.</p></div>
+    <a class="mod-btn mod-btn-primary" href="/aulas-praticas/nova">＋ Cadastrar aula</a>
+  </header>
+  <div class="mod-stats">
+    <article class="mod-stat"><span class="mod-stat-label">Aulas cadastradas</span><strong>{{ aulas|length if aulas is defined else 0 }}</strong><small>Registros disponíveis</small></article>
+    <article class="mod-stat"><span class="mod-stat-label">Organização</span><strong>Turmas</strong><small>Consulte por disciplina e turma</small></article>
+    <article class="mod-stat"><span class="mod-stat-label">Planejamento</span><strong>Agenda</strong><small>Data e horário das atividades</small></article>
+  </div>
+  <section class="mod-panel">
+    <div class="mod-panel-head"><div><h2>Registro de aulas</h2><p>Use os filtros para localizar uma atividade.</p></div><span class="mod-count">{{ aulas|length if aulas is defined else 0 }} registro(s)</span></div>
+    <div class="mod-filters">
+      <label>Pesquisar aula<input type="search" data-filter-table="aulasTable" data-filter-column="0,1" placeholder="Título ou disciplina"></label>
+      <label>Turma<input type="search" data-filter-table="aulasTable" data-filter-column="2" placeholder="Nome da turma"></label>
     </div>
-
-    <div class="header-actions">
-        <a href="/aulas-praticas/nova" class="button-primary">
-            + Cadastrar aula
-        </a>
-    </div>
-</section>
-
-<section class="content-panel">
-
-    <div class="panel-header">
-        <div>
-            <h2>Aulas cadastradas</h2>
-            <p>Consulte as aulas práticas registradas no sistema.</p>
-        </div>
-    </div>
-
-    <div class="filters-container">
-        <div class="form-field">
-            <label for="filtroAula">Pesquisar aula</label>
-            <input
-                type="search"
-                id="filtroAula"
-                placeholder="Digite o título da aula..."
-            >
-        </div>
-
-        <div class="form-field">
-            <label for="filtroTurma">Turma</label>
-            <input
-                type="search"
-                id="filtroTurma"
-                placeholder="Pesquisar turma..."
-            >
-        </div>
-    </div>
-
-    <div class="table-responsive">
-        <table class="data-table" id="tabelaAulas">
-            <thead>
-                <tr>
-                    <th>Título</th>
-                    <th>Disciplina</th>
-                    <th>Turma</th>
-                    <th>Professor</th>
-                    <th>Data</th>
-                    <th>Horário</th>
-                </tr>
-            </thead>
-
-            <tbody id="listaAulas">
-                {% if aulas %}
-                    {% for aula in aulas %}
-                    <tr>
-                        <td>{{ aula.titulo }}</td>
-                        <td>{{ aula.disciplina }}</td>
-                        <td>{{ aula.turma }}</td>
-                        <td>{{ aula.professor_nome|default('—') }}</td>
-                        <td>
-                            {% if aula.data_aula %}
-                                {{ aula.data_aula }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                        <td>
-                            {{ aula.hora_inicio or '—' }}
-                            {% if aula.hora_fim %}
-                                até {{ aula.hora_fim }}
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                {% else %}
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Nenhuma aula prática cadastrada.
-                        </td>
-                    </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
-
+    <div class="mod-table-wrap"><table class="mod-table" id="aulasTable"><thead><tr><th>Título</th><th>Disciplina</th><th>Turma</th><th>Professor</th><th>Data</th><th>Horário</th></tr></thead><tbody>
+    {% for aula in aulas|default([]) %}<tr><td class="mod-primary-cell">{{ aula.titulo|default('—') }}</td><td>{{ aula.disciplina|default('—') }}</td><td>{{ aula.turma|default('—') }}</td><td>{{ aula.professor_nome|default('—') }}</td><td>{{ aula.data_aula|default('—') }}</td><td>{{ aula.hora_inicio|default('—') }}{% if aula.hora_fim %} – {{ aula.hora_fim }}{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="mod-empty">Nenhuma aula prática cadastrada.</td></tr>{% endfor %}
+    </tbody></table></div><p class="mod-no-results" hidden>Nenhum registro corresponde aos filtros.</p>
+  </section>
 </section>
 {% endblock %}

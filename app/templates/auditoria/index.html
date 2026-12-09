@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Auditoria | SIAAG{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="mod-page">
+  <header class="mod-header"><div><span class="mod-eyebrow">SEGURANÇA E RASTREABILIDADE</span><h1>Auditoria</h1><p>Consulte o histórico de ações registradas pelos usuários no sistema.</p></div></header>
+  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Eventos de auditoria</h2><p>Filtre por usuário, módulo, ação ou resultado.</p></div><span class="mod-count">{{ logs|length if logs is defined else 0 }} evento(s)</span></div>
+    <div class="mod-filters"><label>Pesquisar evento<input type="search" data-filter-table="auditTable" data-filter-column="0,2,3,5" placeholder="Usuário, módulo, ação ou detalhe"></label><label>Resultado<select data-filter-table="auditTable" data-filter-column="4"><option value="">Todos os resultados</option><option>Sucesso</option><option>Falha</option><option>Negado</option></select></label></div>
+    <div class="mod-table-wrap"><table class="mod-table" id="auditTable"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Módulo</th><th>Ação</th><th>Resultado</th><th>Detalhes</th></tr></thead><tbody>
+    {% for log in logs|default([]) %}<tr><td>{{ log.data_hora|default('—') }}</td><td class="mod-primary-cell">{{ log.usuario_nome|default('Usuário não identificado') }}</td><td>{{ log.modulo|default('—') }}</td><td>{{ log.acao|default('—') }}</td><td><span class="mod-status">{{ log.resultado|default('—') }}</span></td><td>{{ log.detalhes_resumidos|default('—') }}</td></tr>
+    {% else %}<tr><td colspan="6" class="mod-empty">Nenhum evento de auditoria foi disponibilizado pela rota.</td></tr>{% endfor %}
+    </tbody></table></div><p class="mod-note">Esta tela não cria logs. Os eventos precisam ser gravados pelo servidor na tabela <code>logs_auditoria</code>.</p>
+  </section>
+</section>
+{% endblock %}

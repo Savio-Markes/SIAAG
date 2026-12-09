@@ -1,132 +1,52 @@
-
 {% extends "base.html" %}
-
-{% block title %}Gerenciamento de Usuários | SIAAG{% endblock %}
-
-{% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">
-{% endblock %}
-
+{% block title %}Usuários | SIAAG{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
 {% block content %}
-
-<div class="users-page">
-
-    <header class="users-header">
-        <div class="users-header__text">
-            <h1>Gerenciamento de Usuários</h1>
-            <p>
-                Gerencie os usuários do SIAAG, consulte suas situações
-                e organize o acesso ao sistema.
-            </p>
-        </div>
-
-        <button
-            type="button"
-            class="users-button users-button--primary"
-            id="btnNovoUsuario"
-            disabled
-            title="Aguardando a implementação da rota de cadastro"
-        >
-            <span aria-hidden="true">+</span>
-            Novo usuário
-        </button>
-    </header>
-
-    <section class="users-panel" aria-labelledby="users-list-title">
-
-        <div class="users-panel__header">
-            <div>
-                <h2 id="users-list-title">Usuários cadastrados</h2>
-                <p>Consulte e gerencie os acessos ao sistema.</p>
-            </div>
-        </div>
-
-        <div class="users-toolbar">
-            <div class="users-search">
-                <label for="campoPesquisa">Pesquisar usuário</label>
-
-                <div class="users-search__input">
-                    <span aria-hidden="true">⌕</span>
-
-                    <input
-                        type="search"
-                        id="campoPesquisa"
-                        name="pesquisa"
-                        placeholder="Buscar por nome ou login..."
-                        autocomplete="off"
-                        aria-label="Buscar usuário por nome ou login"
-                    >
-                </div>
-            </div>
-        </div>
-
-        <div
-            class="users-feedback users-feedback--loading"
-            id="usersLoading"
-            role="status"
-            hidden
-        >
-            <span class="users-spinner" aria-hidden="true"></span>
-            <p>Carregando usuários...</p>
-        </div>
-
-        <div
-            class="users-feedback users-feedback--error"
-            id="usersError"
-            role="alert"
-            hidden
-        >
-            <strong>Não foi possível carregar os usuários.</strong>
-            <p>Verifique a conexão com o servidor e tente novamente.</p>
-
-            <button
-                type="button"
-                id="btnTentarNovamente"
-                class="users-button users-button--secondary"
-            >
-                Tentar novamente
-            </button>
-        </div>
-
-        <div class="users-table-container" id="usersTableContainer">
-            <table class="users-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Nome</th>
-                        <th scope="col">Login</th>
-                        <th scope="col">Função</th>
-                        <th scope="col">Situação</th>
-                        <th scope="col">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody id="usersTableBody">
-                    <!-- Os usuários serão inseridos pelo JavaScript. -->
-                </tbody>
-            </table>
-        </div>
-
-        <div class="users-empty" id="usersEmpty">
-            <div class="users-empty__icon" aria-hidden="true">♙</div>
-            <h3>Nenhum usuário carregado</h3>
-            <p>
-                A listagem será exibida aqui quando houver usuários
-                cadastrados no sistema.
-            </p>
-        </div>
-
-        <div class="users-empty" id="usersSearchEmpty" hidden>
-            <div class="users-empty__icon" aria-hidden="true">⌕</div>
-            <h3>Nenhum resultado encontrado</h3>
-            <p>Não encontramos usuários com esse nome ou login.</p>
-        </div>
-
-    </section>
-
-</div>
-
-{% endblock %}
-
-{% block page_js %}
-<script src="{{ url_for('static', filename='js/users.js') }}" defer></script>
+<section class="mod-page">
+  <header class="mod-header"><div><span class="mod-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span><h1>Usuários e permissões</h1><p>Consulte as contas e acompanhe a situação de acesso ao SIAAG.</p></div></header>
+  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Usuários cadastrados</h2><p>Os dados abaixo são carregados pela rota de listagem existente.</p></div><span class="mod-count">Acesso restrito</span></div>
+    <div class="mod-filters"><label>Pesquisar usuário<input type="search" id="usersSearch" placeholder="Nome ou login"></label></div>
+    <div class="mod-table-wrap"><table class="mod-table" id="usersTable"><thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="4" class="mod-empty">Carregando usuários…</td></tr></tbody></table></div>
+    <p id="usersFeedback" class="mod-note" role="status"></p>
+  </section>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const body = document.getElementById("usersTableBody");
+  const feedback = document.getElementById("usersFeedback");
+  const search = document.getElementById("usersSearch");
+  let users = [];
+  const norm = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  function render() {
+    const term = norm(search.value);
+    const filtered = users.filter(u => norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
+    body.replaceChildren();
+    if (!filtered.length) {
+      const tr = document.createElement("tr"), td = document.createElement("td");
+      td.colSpan = 4; td.className = "mod-empty"; td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
+      tr.appendChild(td); body.appendChild(tr); return;
+    }
+    filtered.forEach(u => {
+      const tr = document.createElement("tr");
+      [u.nome, u.login, u.funcao_referencia || "—", Number(u.ativo) ? "Ativo" : "Inativo"].forEach((value, i) => {
+        const td = document.createElement("td"); td.textContent = value ?? "—";
+        if (i === 0) td.className = "mod-primary-cell";
+        if (i === 3) { const s = document.createElement("span"); s.className = "mod-status"; s.textContent = value; td.replaceChildren(s); }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+  search.addEventListener("input", render);
+  try {
+    const response = await fetch("/usuarios/", {headers: {"Accept":"application/json"}});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const payload = await response.json(); users = payload.usuarios || []; render();
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="4" class="mod-empty">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
+    feedback.textContent = "A listagem depende de uma sessão válida e da permissão usuarios.visualizar.";
+  }
+});
+</script>
 {% endblock %}
