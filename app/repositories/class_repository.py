@@ -68,15 +68,8 @@ def listar_aulas(filtros=None, professor_id=None):
     """
     Lista aulas práticas.
 
-    Filtros disponíveis:
-        busca
-        data_inicio
-        data_fim
-        turma
-        professor_id
-        situacao
-
-    professor_id pode restringir a consulta ao responsável.
+    Quando professor_id é informado, a consulta fica
+    restrita às aulas sob responsabilidade desse professor.
     """
 
     filtros = filtros or {}
@@ -235,9 +228,6 @@ def buscar_aula_por_id(aula_id, professor_id=None):
 def criar_aula(dados, criado_por):
     """
     Cadastra uma aula prática e registra a operação na auditoria.
-
-    O professor responsável pela aula pode ser diferente
-    do usuário que realizou o cadastro.
     """
 
     conexao = None
@@ -327,8 +317,18 @@ def criar_aula(dados, criado_por):
 # EDIÇÃO
 # ============================================================
 
-def atualizar_aula(aula_id, dados, atualizado_por):
-    """Atualiza uma aula e registra a alteração na auditoria."""
+def atualizar_aula(
+    aula_id,
+    dados,
+    atualizado_por,
+    professor_id=None
+):
+    """
+    Atualiza uma aula e registra a alteração na auditoria.
+
+    Quando professor_id é informado, somente permite atualizar
+    uma aula sob responsabilidade desse professor.
+    """
 
     conexao = None
 
@@ -337,26 +337,32 @@ def atualizar_aula(aula_id, dados, atualizado_por):
 
         with conexao.cursor() as cursor:
 
-            # Bloqueia o registro durante a atualização.
-            cursor.execute(
-                """
+            # Bloqueia o registro e verifica sua responsabilidade.
+            consulta = """
                 SELECT id
                 FROM aulas_praticas
                 WHERE id = %s
-                FOR UPDATE
-                """,
-                (aula_id,)
-            )
+            """
+
+            parametros = [aula_id]
+
+            if professor_id is not None:
+                consulta += " AND professor_id = %s"
+                parametros.append(professor_id)
+
+            consulta += " FOR UPDATE"
+
+            cursor.execute(consulta, parametros)
 
             aula = cursor.fetchone()
 
             if not aula:
                 raise ClassRepositoryError(
-                    "Aula prática não encontrada."
+                    "Aula prática não encontrada ou sem autorização para edição."
                 )
 
-            cursor.execute(
-                """
+            # Atualização com restrição adicional no próprio SQL.
+            consulta_update = """
                 UPDATE aulas_praticas
                 SET
                     titulo = %s,
@@ -372,22 +378,36 @@ def atualizar_aula(aula_id, dados, atualizado_por):
                     observacoes = %s,
                     atualizado_em = NOW()
                 WHERE id = %s
-                """,
-                (
-                    dados["titulo"],
-                    dados["professor_id"],
-                    dados["disciplina"],
-                    dados["turma"],
-                    dados["data_aula"],
-                    dados["hora_inicio"],
-                    dados["hora_fim"],
-                    dados.get("conteudo_objetivo"),
-                    dados.get("local"),
-                    dados.get("situacao"),
-                    dados.get("observacoes"),
-                    aula_id
-                )
+            """
+
+            parametros_update = [
+                dados["titulo"],
+                dados["professor_id"],
+                dados["disciplina"],
+                dados["turma"],
+                dados["data_aula"],
+                dados["hora_inicio"],
+                dados["hora_fim"],
+                dados.get("conteudo_objetivo"),
+                dados.get("local"),
+                dados.get("situacao"),
+                dados.get("observacoes"),
+                aula_id
+            ]
+
+            if professor_id is not None:
+                consulta_update += " AND professor_id = %s"
+                parametros_update.append(professor_id)
+
+            cursor.execute(
+                consulta_update,
+                parametros_update
             )
+
+            if cursor.rowcount != 1:
+                raise ClassRepositoryError(
+                    "A aula não foi atualizada. Verifique a responsabilidade pelo registro."
+                )
 
             cursor.execute(
                 """

@@ -53,6 +53,24 @@ def _validar_token_csrf():
 
 
 # ============================================================
+# CONTROLE DE ESCOPO
+# ============================================================
+
+def _obter_professor_id():
+    """
+    Retorna o identificador do professor quando o usuário
+    autenticado possui a função de referência Professor.
+
+    Outros usuários continuam sujeitos às permissões individuais.
+    """
+
+    if session.get("funcao_referencia") == "Professor":
+        return session.get("usuario_id")
+
+    return None
+
+
+# ============================================================
 # FUNÇÕES AUXILIARES
 # ============================================================
 
@@ -103,8 +121,14 @@ def index():
         "situacao": request.args.get("situacao", "").strip()
     }
 
+    professor_id = _obter_professor_id()
+
     try:
-        aulas = service.listar_aulas(filtros=filtros)
+        aulas = service.listar_aulas(
+            filtros=filtros,
+            professor_id=professor_id
+        )
+
         professores = service.listar_professores()
 
     except service.ClassServiceError as erro:
@@ -181,7 +205,10 @@ def nova():
 def detalhe(id):
 
     try:
-        aula = service.buscar_aula(id)
+        aula = service.buscar_aula(
+            id,
+            professor_id=_obter_professor_id()
+        )
 
         return render_template(
             "classes/detail.html",
@@ -203,8 +230,13 @@ def detalhe(id):
 @permission_required("aulas.registrar")
 def editar(id):
 
+    professor_id = _obter_professor_id()
+
     try:
-        aula = service.buscar_aula(id)
+        aula = service.buscar_aula(
+            id,
+            professor_id=professor_id
+        )
 
         if request.method == "POST":
 
@@ -214,7 +246,8 @@ def editar(id):
             service.editar_aula(
                 aula_id=id,
                 dados=dados,
-                atualizado_por=session.get("usuario_id")
+                atualizado_por=session.get("usuario_id"),
+                professor_id=professor_id
             )
 
             flash(

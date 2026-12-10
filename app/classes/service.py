@@ -340,13 +340,17 @@ def listar_professores():
 
 def listar_aulas(filtros=None, professor_id=None):
     try:
-        filtros_validados = _validar_filtros(filtros)
-
         if professor_id is not None:
             professor_id = _validar_identificador(
                 professor_id,
                 "professor"
             )
+
+            if isinstance(filtros, dict):
+                filtros = dict(filtros)
+                filtros.pop("professor_id", None)
+
+        filtros_validados = _validar_filtros(filtros)
 
         return class_repository.listar_aulas(
             filtros=filtros_validados,
@@ -409,14 +413,28 @@ def cadastrar_aula(dados, criado_por):
 # EDIÇÃO
 # ============================================================
 
-def editar_aula(aula_id, dados, atualizado_por):
+def editar_aula(
+    aula_id,
+    dados,
+    atualizado_por,
+    professor_id=None
+):
     aula_id = _validar_identificador(
         aula_id,
         "aula"
     )
 
+    if professor_id is not None:
+        professor_id = _validar_identificador(
+            professor_id,
+            "professor"
+        )
+
     try:
-        aula = class_repository.buscar_aula_por_id(aula_id)
+        aula = class_repository.buscar_aula_por_id(
+            aula_id,
+            professor_id=professor_id
+        )
 
         if not aula:
             raise ClassServiceError(
@@ -425,12 +443,21 @@ def editar_aula(aula_id, dados, atualizado_por):
 
         dados_validados = _validar_dados(dados)
 
+        if (
+            professor_id is not None
+            and dados_validados["professor_id"] != professor_id
+        ):
+            raise ClassServiceError(
+                "Você não pode alterar o professor responsável por esta aula."
+            )
+
         atualizado_por = _validar_usuario(atualizado_por)
 
         return class_repository.atualizar_aula(
             aula_id=aula_id,
             dados=dados_validados,
-            atualizado_por=atualizado_por
+            atualizado_por=atualizado_por,
+            professor_id=professor_id
         )
 
     except Exception as erro:

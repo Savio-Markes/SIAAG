@@ -4,17 +4,25 @@
 from app.extensions import get_db
 
 
-# Acesso aos dados dos usuários no banco MySQL.
+# ============================================================
+# ACESSO AOS DADOS DOS USUÁRIOS
+# ============================================================
 
 def buscar_por_login(login):
-    """Busca um usuário pelo seu login."""
+    """Busca um usuário pelo login, incluindo sua função de referência."""
 
     conexao = get_db()
 
     with conexao.cursor() as cursor:
         cursor.execute(
             """
-            SELECT id, nome, login, senha_hash, ativo
+            SELECT
+                id,
+                nome,
+                login,
+                senha_hash,
+                funcao_referencia,
+                ativo
             FROM usuarios
             WHERE login = %s
             LIMIT 1
@@ -26,14 +34,19 @@ def buscar_por_login(login):
 
 
 def listar_usuarios():
-    """Lista os usuários cadastrados, sem expor suas senhas."""
+    """Lista usuários sem expor suas senhas."""
 
     conexao = get_db()
 
     with conexao.cursor() as cursor:
         cursor.execute(
             """
-            SELECT id, nome, login, funcao_referencia, ativo
+            SELECT
+                id,
+                nome,
+                login,
+                funcao_referencia,
+                ativo
             FROM usuarios
             ORDER BY nome ASC
             """

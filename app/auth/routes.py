@@ -33,6 +33,7 @@ def login():
             session.clear()
             session["usuario_id"] = usuario["id"]
             session["usuario_nome"] = usuario["nome"]
+            session["funcao_referencia"] = usuario["funcao_referencia"]
 
             return redirect(url_for("dashboard.index"))
 
