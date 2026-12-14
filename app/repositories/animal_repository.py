@@ -10,7 +10,7 @@ def _montar_condicoes(filtros=None):
     parametros = []
 
     if filtros.get("identificacao"):
-        condicoes.append("identificacao LIKE %s")
+        condicoes.append("identificacao ILIKE %s")
         parametros.append(f"%{filtros['identificacao']}%")
 
     if filtros.get("especie"):
@@ -21,9 +21,10 @@ def _montar_condicoes(filtros=None):
         condicoes.append("situacao = %s")
         parametros.append(filtros["situacao"])
 
-    if filtros.get("ativo") in (0, 1, "0", "1"):
+    if filtros.get("ativo") in (0, 1, "0", "1", True, False):
+        valor = filtros["ativo"] in (1, "1", True)
         condicoes.append("ativo = %s")
-        parametros.append(int(filtros["ativo"]))
+        parametros.append(valor)
 
     return " AND ".join(condicoes), parametros
 
@@ -43,10 +44,12 @@ def listar_animais(filtros=None, limite=50, deslocamento=0):
         LIMIT %s OFFSET %s
     """
 
-    parametros.extend([limite, deslocamento])
-    conexao = get_db()
+    parametros.extend([
+        max(1, min(int(limite), 500)),
+        max(0, int(deslocamento))
+    ])
 
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta, parametros)
         return cursor.fetchall()
 
@@ -60,20 +63,17 @@ def contar_animais(filtros=None):
         WHERE {condicoes}
     """
 
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta, parametros)
-        resultado = cursor.fetchone()
-        return resultado["total"]
+        return cursor.fetchone()["total"]
 
 
 def buscar_animal_por_id(animal_id):
-    consulta = "SELECT * FROM animais WHERE id = %s"
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
-        cursor.execute(consulta, (animal_id,))
+    with get_db().cursor() as cursor:
+        cursor.execute(
+            "SELECT * FROM animais WHERE id = %s",
+            (animal_id,)
+        )
         return cursor.fetchone()
 
 
@@ -85,9 +85,7 @@ def buscar_animal_por_identificacao(identificacao):
         LIMIT 1
     """
 
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta, (identificacao,))
         return cursor.fetchone()
 
@@ -103,6 +101,7 @@ def criar_animal(dados, criado_por):
             %s, %s, %s, %s, %s, %s, %s,
             %s, %s, %s, %s, %s, NOW(), NOW()
         )
+        RETURNING id
     """
 
     parametros = (
@@ -125,7 +124,7 @@ def criar_animal(dados, criado_por):
     try:
         with conexao.cursor() as cursor:
             cursor.execute(consulta, parametros)
-            animal_id = cursor.lastrowid
+            animal_id = cursor.fetchone()["id"]
 
         conexao.commit()
         return animal_id
@@ -180,9 +179,9 @@ def atualizar_animal(animal_id, dados):
 def inativar_animal(animal_id):
     consulta = """
         UPDATE animais
-        SET ativo = 0,
+        SET ativo = FALSE,
             atualizado_em = NOW()
-        WHERE id = %s AND ativo = 1
+        WHERE id = %s AND ativo IS TRUE
     """
 
     conexao = get_db()
@@ -203,9 +202,9 @@ def inativar_animal(animal_id):
 def reativar_animal(animal_id):
     consulta = """
         UPDATE animais
-        SET ativo = 1,
+        SET ativo = TRUE,
             atualizado_em = NOW()
-        WHERE id = %s AND ativo = 0
+        WHERE id = %s AND ativo IS FALSE
     """
 
     conexao = get_db()
@@ -224,11 +223,6 @@ def reativar_animal(animal_id):
 
 
 def excluir_animal(animal_id, excluido_por):
-    """
-    Exclui definitivamente um animal somente se não houver
-    registros vinculados. Registra a operação na auditoria.
-    """
-
     tabelas_vinculadas = {
         "pesagens": "pesagens_animal",
         "atendimentos": "atendimentos_veterinarios",
@@ -240,16 +234,12 @@ def excluir_animal(animal_id, excluido_por):
 
     try:
         with conexao.cursor() as cursor:
-
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT id, identificacao
                 FROM animais
                 WHERE id = %s
                 FOR UPDATE
-                """,
-                (animal_id,)
-            )
+            """, (animal_id,))
 
             animal = cursor.fetchone()
 
@@ -281,38 +271,24 @@ def excluir_animal(animal_id, excluido_por):
                     "vinculos": vinculos
                 }
 
-            cursor.execute(
-                """
+            cursor.execute("""
                 INSERT INTO logs_auditoria (
-                    usuario_id,
-                    data_hora,
-                    modulo,
-                    acao,
-                    entidade,
-                    registro_id,
-                    resultado,
+                    usuario_id, data_hora, modulo, acao,
+                    entidade, registro_id, resultado,
                     detalhes_resumidos
                 ) VALUES (
-                    %s,
-                    NOW(),
-                    'animais',
-                    'excluir_animal',
-                    'animais',
-                    %s,
-                    'sucesso',
-                    %s
+                    %s, NOW(), 'animais', 'excluir_animal',
+                    'animais', %s, 'sucesso', %s
                 )
-                """,
+            """, (
+                excluido_por,
+                animal_id,
                 (
-                    excluido_por,
-                    animal_id,
-                    (
-                        "Exclusão definitiva do animal "
-                        f"{animal['identificacao']} (ID {animal_id}), "
-                        "sem registros vinculados."
-                    )
+                    "Exclusão definitiva do animal "
+                    f"{animal['identificacao']} (ID {animal_id}), "
+                    "sem registros vinculados."
                 )
-            )
+            ))
 
             cursor.execute(
                 "DELETE FROM animais WHERE id = %s",
@@ -325,7 +301,6 @@ def excluir_animal(animal_id, excluido_por):
                 )
 
         conexao.commit()
-
         return {"status": "excluido"}
 
     except Exception:
@@ -337,22 +312,15 @@ def contar_animais_ativos():
     consulta = """
         SELECT COUNT(*) AS total
         FROM animais
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
     """
 
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta)
         return cursor.fetchone()["total"]
 
 
 def contar_animais_por_especie():
-    """
-    Conta todas as espécies cadastradas,
-    incluindo animais ativos e inativos.
-    """
-
     consulta = """
         SELECT especie, COUNT(*) AS total
         FROM animais
@@ -360,9 +328,7 @@ def contar_animais_por_especie():
         ORDER BY especie
     """
 
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta)
         return cursor.fetchall()
 
@@ -371,13 +337,11 @@ def contar_animais_por_situacao():
     consulta = """
         SELECT situacao, COUNT(*) AS total
         FROM animais
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
         GROUP BY situacao
         ORDER BY situacao
     """
 
-    conexao = get_db()
-
-    with conexao.cursor() as cursor:
+    with get_db().cursor() as cursor:
         cursor.execute(consulta)
         return cursor.fetchall()

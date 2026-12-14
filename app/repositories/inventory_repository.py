@@ -10,6 +10,13 @@ class InventoryRepositoryError(Exception):
     pass
 
 
+def _para_bool(valor):
+    """Converte valores de formulários e banco para booleano Python."""
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("1", "true", "on", "sim", "yes")
+    return bool(valor)
+
+
 # ============================================================
 # CATEGORIAS
 # ============================================================
@@ -21,7 +28,7 @@ def listar_categorias(apenas_ativas=True):
     """
 
     if apenas_ativas:
-        consulta += " WHERE ativa = 1"
+        consulta += " WHERE ativa IS TRUE"
 
     consulta += " ORDER BY nome ASC"
 
@@ -70,7 +77,7 @@ def _resolver_categoria_id(cursor, dados):
         categoria = cursor.fetchone()
 
         if categoria:
-            if int(categoria["ativa"]) != 1:
+            if not categoria["ativa"]:
                 raise InventoryRepositoryError(
                     "A categoria informada está inativa."
                 )
@@ -80,12 +87,13 @@ def _resolver_categoria_id(cursor, dados):
         cursor.execute(
             """
             INSERT INTO categorias_produto (nome, ativa)
-            VALUES (%s, 1)
+            VALUES (%s, TRUE)
+            RETURNING id
             """,
             (nome,)
         )
 
-        return cursor.lastrowid
+        return cursor.fetchone()["id"]
 
     categoria_id = dados.get("categoria_id")
 
@@ -109,7 +117,7 @@ def _resolver_categoria_id(cursor, dados):
             "A categoria informada não existe."
         )
 
-    if int(categoria["ativa"]) != 1:
+    if not categoria["ativa"]:
         raise InventoryRepositoryError(
             "A categoria selecionada está inativa."
         )
@@ -128,7 +136,7 @@ def _montar_condicoes(filtros=None):
     parametros = []
 
     if filtros.get("busca"):
-        condicoes.append("p.nome LIKE %s")
+        condicoes.append("p.nome ILIKE %s")
         parametros.append(f"%{filtros['busca']}%")
 
     if filtros.get("categoria_id"):
@@ -137,7 +145,7 @@ def _montar_condicoes(filtros=None):
 
     if filtros.get("ativo") in (0, 1, "0", "1"):
         condicoes.append("p.ativo = %s")
-        parametros.append(int(filtros["ativo"]))
+        parametros.append(_para_bool(filtros["ativo"]))
 
     return " AND ".join(condicoes), parametros
 
@@ -153,7 +161,7 @@ def _consulta_saldo():
 
     return """
         CASE
-            WHEN p.controla_lote_validade = 1 THEN
+            WHEN p.controla_lote_validade IS TRUE THEN
                 COALESCE(
                     (
                         SELECT SUM(lp.saldo_atual)
@@ -296,8 +304,9 @@ def criar_produto(dados, criado_por):
                     atualizado_em
                 ) VALUES (
                     %s, %s, %s, %s, %s,
-                    %s, 1, %s, NOW(), NOW()
+                    %s, TRUE, %s, NOW(), NOW()
                 )
+                RETURNING id
                 """,
                 (
                     dados["nome"],
@@ -305,12 +314,12 @@ def criar_produto(dados, criado_por):
                     dados.get("descricao"),
                     dados["unidade"],
                     dados["estoque_minimo"],
-                    dados.get("controla_lote_validade", 0),
+                    _para_bool(dados.get("controla_lote_validade", False)),
                     criado_por
                 )
             )
 
-            produto_id = cursor.lastrowid
+            produto_id = cursor.fetchone()["id"]
 
         conexao.commit()
         return produto_id
@@ -366,7 +375,12 @@ def atualizar_produto(produto_id, dados):
             for campo in campos_permitidos:
                 if campo in dados:
                     campos.append(f"{campo} = %s")
-                    parametros.append(dados[campo])
+                    valor = dados[campo]
+
+                    if campo == "controla_lote_validade":
+                        valor = _para_bool(valor)
+
+                    parametros.append(valor)
 
             if campos:
                 campos.append("atualizado_em = NOW()")
@@ -400,7 +414,7 @@ def alterar_status_produto(produto_id, ativo):
                     atualizado_em = NOW()
                 WHERE id = %s
                 """,
-                (int(ativo), produto_id)
+                (_para_bool(ativo), produto_id)
             )
 
             atualizado = cursor.rowcount > 0
@@ -548,7 +562,7 @@ def excluir_produto(
             unidade = produto["unidade"]
 
             controla_lote = (
-                int(produto["controla_lote_validade"]) == 1
+                bool(produto["controla_lote_validade"])
             )
 
             vinculos = verificar_vinculos_produto(
@@ -601,99 +615,104 @@ def excluir_produto(
                 str(cursor.fetchone()["saldo"] or 0)
             )
 
-            # Preserva nome, unidade e lote das movimentações.
-            # Desvincula produto e lote antes de excluir os registros.
+            # Preserva os vínculos dos insumos de atividades antes de
+            # desvincular as movimentações históricas.
             cursor.execute(
                 """
-                UPDATE movimentacoes_estoque me
-                LEFT JOIN lotes_produto lp
-                    ON lp.id = me.lote_id
+                UPDATE atividade_insumos AS ai
                 SET
-                    me.produto_nome = COALESCE(
-                        me.produto_nome, %s
+                    produto_nome = COALESCE(ai.produto_nome, %s),
+                    unidade = COALESCE(
+                        ai.unidade,
+                        (
+                            SELECT me.unidade
+                            FROM movimentacoes_estoque AS me
+                            WHERE me.id = ai.movimentacao_id
+                        ),
+                        %s
                     ),
-                    me.unidade = COALESCE(
-                        me.unidade, %s
+                    produto_id = NULL,
+                    lote_id = NULL,
+                    movimentacao_id = NULL
+                WHERE ai.produto_id = %s
+                   OR ai.lote_id IN (
+                        SELECT lp.id FROM lotes_produto AS lp
+                        WHERE lp.produto_id = %s
+                   )
+                   OR ai.movimentacao_id IN (
+                        SELECT me.id FROM movimentacoes_estoque AS me
+                        WHERE me.produto_id = %s
+                   )
+                """,
+                (nome, unidade, produto_id, produto_id, produto_id)
+            )
+            atividades_desvinculadas = cursor.rowcount
+
+            # Preserva os recursos das aulas antes de desvincular movimentações.
+            cursor.execute(
+                """
+                UPDATE recursos_aula AS ra
+                SET
+                    produto_nome = COALESCE(
+                        ra.produto_nome,
+                        (
+                            SELECT me.produto_nome
+                            FROM movimentacoes_estoque AS me
+                            WHERE me.id = ra.movimentacao_id
+                        ),
+                        %s
                     ),
-                    me.lote_codigo = COALESCE(
-                        lp.codigo_lote,
-                        me.lote_codigo
+                    unidade = COALESCE(
+                        ra.unidade,
+                        (
+                            SELECT me.unidade
+                            FROM movimentacoes_estoque AS me
+                            WHERE me.id = ra.movimentacao_id
+                        ),
+                        %s
                     ),
-                    me.lote_id = NULL,
-                    me.produto_id = NULL
+                    produto_id = NULL,
+                    movimentacao_id = NULL
+                WHERE ra.produto_id = %s
+                   OR ra.movimentacao_id IN (
+                        SELECT me.id FROM movimentacoes_estoque AS me
+                        WHERE me.produto_id = %s
+                   )
+                """,
+                (nome, unidade, produto_id, produto_id)
+            )
+            recursos_aula_desvinculados = cursor.rowcount
+
+            # Preserva nome, unidade e código do lote nas movimentações.
+            cursor.execute(
+                """
+                UPDATE movimentacoes_estoque AS me
+                SET
+                    produto_nome = COALESCE(me.produto_nome, %s),
+                    unidade = COALESCE(me.unidade, %s),
+                    lote_codigo = COALESCE(me.lote_codigo, lp.codigo_lote),
+                    lote_id = NULL,
+                    produto_id = NULL
+                FROM lotes_produto AS lp
                 WHERE me.produto_id = %s
+                  AND lp.id = me.lote_id
                 """,
                 (nome, unidade, produto_id)
             )
 
-            # Preserva nome e unidade nos insumos das atividades.
+            # Movimentações sem lote também precisam ser desvinculadas.
             cursor.execute(
                 """
-                UPDATE atividade_insumos ai
-                LEFT JOIN lotes_produto lp
-                    ON lp.id = ai.lote_id
-                LEFT JOIN movimentacoes_estoque me
-                    ON me.id = ai.movimentacao_id
+                UPDATE movimentacoes_estoque
                 SET
-                    ai.produto_nome = COALESCE(
-                        ai.produto_nome,
-                        me.produto_nome,
-                        %s
-                    ),
-                    ai.unidade = COALESCE(
-                        ai.unidade,
-                        me.unidade,
-                        %s
-                    ),
-                    ai.produto_id = NULL,
-                    ai.lote_id = NULL,
-                    ai.movimentacao_id = NULL
-                WHERE ai.produto_id = %s
-                   OR lp.produto_id = %s
-                   OR me.produto_id = %s
+                    produto_nome = COALESCE(produto_nome, %s),
+                    unidade = COALESCE(unidade, %s),
+                    lote_id = NULL,
+                    produto_id = NULL
+                WHERE produto_id = %s
                 """,
-                (
-                    nome,
-                    unidade,
-                    produto_id,
-                    produto_id,
-                    produto_id
-                )
+                (nome, unidade, produto_id)
             )
-
-            atividades_desvinculadas = cursor.rowcount
-
-            # Preserva nome e unidade nos recursos das aulas.
-            cursor.execute(
-                """
-                UPDATE recursos_aula ra
-                LEFT JOIN movimentacoes_estoque me
-                    ON me.id = ra.movimentacao_id
-                SET
-                    ra.produto_nome = COALESCE(
-                        ra.produto_nome,
-                        me.produto_nome,
-                        %s
-                    ),
-                    ra.unidade = COALESCE(
-                        ra.unidade,
-                        me.unidade,
-                        %s
-                    ),
-                    ra.produto_id = NULL,
-                    ra.movimentacao_id = NULL
-                WHERE ra.produto_id = %s
-                   OR me.produto_id = %s
-                """,
-                (
-                    nome,
-                    unidade,
-                    produto_id,
-                    produto_id
-                )
-            )
-
-            recursos_aula_desvinculados = cursor.rowcount
 
             # Registra o evento de exclusão.
             cursor.execute(
@@ -714,6 +733,7 @@ def excluir_produto(
                     NULL, NULL, %s, %s, NULL,
                     'exclusao', NULL, %s, NOW(), %s, %s
                 )
+                RETURNING id
                 """,
                 (
                     nome,
@@ -724,7 +744,7 @@ def excluir_produto(
                 )
             )
 
-            movimentacao_exclusao_id = cursor.lastrowid
+            movimentacao_exclusao_id = cursor.fetchone()["id"]
 
             # Remove os lotes após preservar os históricos.
             cursor.execute(
@@ -876,12 +896,12 @@ def criar_lote_com_entrada_atomica(dados, responsavel_id):
                     "Produto não encontrado."
                 )
 
-            if int(produto["ativo"]) != 1:
+            if not produto["ativo"]:
                 raise InventoryRepositoryError(
                     "Não é possível criar lote para produto inativo."
                 )
 
-            if int(produto["controla_lote_validade"]) != 1:
+            if not produto["controla_lote_validade"]:
                 raise InventoryRepositoryError(
                     "Este produto não utiliza controle de lote."
                 )
@@ -895,6 +915,7 @@ def criar_lote_com_entrada_atomica(dados, responsavel_id):
                     quantidade_inicial,
                     saldo_atual
                 ) VALUES (%s, %s, %s, %s, %s)
+                RETURNING id
                 """,
                 (
                     dados["produto_id"],
@@ -905,7 +926,7 @@ def criar_lote_com_entrada_atomica(dados, responsavel_id):
                 )
             )
 
-            lote_id = cursor.lastrowid
+            lote_id = cursor.fetchone()["id"]
 
             cursor.execute(
                 """
@@ -922,6 +943,7 @@ def criar_lote_com_entrada_atomica(dados, responsavel_id):
                     %s, %s, 'entrada', NULL,
                     %s, NOW(), %s, %s
                 )
+                RETURNING id
                 """,
                 (
                     dados["produto_id"],
@@ -932,7 +954,7 @@ def criar_lote_com_entrada_atomica(dados, responsavel_id):
                 )
             )
 
-            movimentacao_id = cursor.lastrowid
+            movimentacao_id = cursor.fetchone()["id"]
 
             cursor.execute(
                 """
@@ -1195,13 +1217,13 @@ def registrar_movimentacao_atomica(dados):
                     "Produto não encontrado."
                 )
 
-            if int(produto["ativo"]) != 1:
+            if not produto["ativo"]:
                 raise InventoryRepositoryError(
                     "Produto inativo."
                 )
 
             controla_lote = (
-                int(produto["controla_lote_validade"]) == 1
+                bool(produto["controla_lote_validade"])
             )
 
             lote_id = dados.get("lote_id")
@@ -1311,6 +1333,7 @@ def registrar_movimentacao_atomica(dados):
                     COALESCE(%s, NOW()),
                     %s, %s
                 )
+                RETURNING id
                 """,
                 (
                     dados["produto_id"],
@@ -1324,7 +1347,7 @@ def registrar_movimentacao_atomica(dados):
                 )
             )
 
-            movimentacao_id = cursor.lastrowid
+            movimentacao_id = cursor.fetchone()["id"]
 
             if controla_lote:
                 cursor.execute(
@@ -1393,8 +1416,8 @@ def obter_indicadores_dashboard():
         cursor.execute("""
             SELECT
                 COUNT(*) AS total,
-                COALESCE(SUM(ativo = 1), 0) AS ativos,
-                COALESCE(SUM(ativo = 0), 0) AS inativos
+                COUNT(*) FILTER (WHERE ativo IS TRUE) AS ativos,
+                COUNT(*) FILTER (WHERE ativo IS FALSE) AS inativos
             FROM produtos
         """)
 
@@ -1404,7 +1427,7 @@ def obter_indicadores_dashboard():
         cursor.execute(f"""
             SELECT COUNT(*) AS total
             FROM produtos p
-            WHERE p.ativo = 1
+            WHERE p.ativo IS TRUE
               AND ({saldo_sql}) <= p.estoque_minimo
         """)
 
