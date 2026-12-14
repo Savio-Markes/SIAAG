@@ -258,6 +258,7 @@ def criar_aula(dados, criado_por):
                     %s, %s, %s, %s, %s,
                     NOW(), NOW()
                 )
+                RETURNING id
                 """,
                 (
                     dados["titulo"],
@@ -274,7 +275,7 @@ def criar_aula(dados, criado_por):
                 )
             )
 
-            aula_id = cursor.lastrowid
+            aula_id = cursor.fetchone()["id"]
 
             cursor.execute(
                 """

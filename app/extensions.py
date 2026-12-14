@@ -1,30 +1,35 @@
-# Desenvolvido por: Fábio Barbosa
 
-import pymysql
+import psycopg
+from psycopg.rows import dict_row
 from flask import current_app, g
 
 
 def get_db():
-    """Obtém ou cria a conexão com o banco MySQL."""
+    """Obtém ou cria a conexão com o PostgreSQL."""
 
     if "db" not in g:
-        g.db = pymysql.connect(
-            host=current_app.config["MYSQL_HOST"],
-            port=current_app.config["MYSQL_PORT"],
-            user=current_app.config["MYSQL_USER"],
-            password=current_app.config["MYSQL_PASSWORD"],
-            database=current_app.config["MYSQL_DATABASE"],
-            charset="utf8mb4",
-            cursorclass=pymysql.cursors.DictCursor
+        database_url = current_app.config.get("DATABASE_URL")
+
+        if not database_url:
+            raise RuntimeError(
+                "A variável DATABASE_URL não foi configurada."
+            )
+
+        g.db = psycopg.connect(
+            database_url,
+            row_factory=dict_row,
+            connect_timeout=current_app.config.get(
+                "DATABASE_CONNECT_TIMEOUT", 10
+            )
         )
 
     return g.db
 
 
 def close_db(error=None):
-    """Encerra a conexão com o banco ao finalizar a requisição."""
+    """Encerra a conexão ao finalizar a requisição."""
 
     connection = g.pop("db", None)
 
-    if connection is not None and connection.open:
+    if connection is not None and not connection.closed:
         connection.close()

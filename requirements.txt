@@ -1,4 +1,5 @@
+
 Flask
-PyMySQL
+psycopg[binary]>=3.2,<4
 python-dotenv
 Werkzeug
