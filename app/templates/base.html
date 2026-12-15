@@ -128,15 +128,15 @@
                 <!-- PATRIMÔNIO -->
                 <li>
                     <a href="{{ url_for('assets.index') }}"
-                       class="navigation-link menu-link {% if request.path.startswith('/patrimonio') %}active{% endif %}">
+                       class="navigation-link menu-link {% if request.path.startswith('/patrimonio') and request.path != '/patrimonio/manutencoes' %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-property"></i></span>
                         <span>Patrimônio</span>
                     </a>
                 </li>
 
-                <!-- MANUTENÇÃO -->
+                <!-- MANUTENÇÕES -->
                 <li>
-                    <a href="{{ url_for('assets.index') }}"
+                    <a href="{{ url_for('assets.listar_manutencoes_geral') }}"
                        class="navigation-link menu-link {% if request.path == '/patrimonio/manutencoes' %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-maintenance"></i></span>
                         <span>Manutenções</span>

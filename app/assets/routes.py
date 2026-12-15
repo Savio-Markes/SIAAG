@@ -200,6 +200,26 @@ def editar(patrimonio_id):
 
 
 # =========================================================
+# LISTAGEM GERAL DE MANUTENÇÕES
+# =========================================================
+
+@assets_bp.route("/manutencoes", methods=["GET"])
+@permission_required("patrimonio.visualizar")
+def listar_manutencoes_geral():
+    try:
+        manutencoes = service.listar_todas_manutencoes()
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        manutencoes = []
+
+    return render_template(
+        "manutencao/index.html",
+        manutencoes=manutencoes
+    )
+
+
+# =========================================================
 # REGISTRO DE MANUTENÇÃO
 # =========================================================
 

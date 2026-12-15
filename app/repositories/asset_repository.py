@@ -2,6 +2,10 @@
 from app.extensions import get_db
 
 
+# =========================================================
+# CONSULTA DE PATRIMÔNIOS
+# =========================================================
+
 def listar_patrimonios():
     conexao = get_db()
 
@@ -44,85 +48,141 @@ def buscar_patrimonio(patrimonio_id):
         return cursor.fetchone()
 
 
-def cadastrar_patrimonio(dados):
+def codigo_tombamento_existe(codigo_tombamento, ignorar_id=None):
+    """Verifica se o código de tombamento já está cadastrado."""
+
     conexao = get_db()
 
     with conexao.cursor() as cursor:
-        cursor.execute("""
-            INSERT INTO patrimonios (
-                codigo_tombamento,
-                nome,
-                categoria,
-                modelo_descricao,
-                localizacao,
-                data_aquisicao,
-                estado_conservacao,
-                responsavel_id,
-                situacao,
-                observacoes,
-                criado_em
-            )
-            VALUES (
-                %s, %s, %s, %s, %s,
-                %s, %s, %s, %s, %s, NOW()
-            )
-            RETURNING id
-        """, (
-            dados.get("codigo_tombamento"),
-            dados.get("nome"),
-            dados.get("categoria"),
-            dados.get("modelo_descricao"),
-            dados.get("localizacao"),
-            dados.get("data_aquisicao") or None,
-            dados.get("estado_conservacao"),
-            dados.get("responsavel_id") or None,
-            dados.get("situacao") or "Ativo",
-            dados.get("observacoes")
-        ))
+        if ignorar_id is not None:
+            cursor.execute("""
+                SELECT 1
+                FROM patrimonios
+                WHERE codigo_tombamento = %s
+                  AND id <> %s
+                LIMIT 1
+            """, (codigo_tombamento, ignorar_id))
 
-        patrimonio = cursor.fetchone()
-        conexao.commit()
+        else:
+            cursor.execute("""
+                SELECT 1
+                FROM patrimonios
+                WHERE codigo_tombamento = %s
+                LIMIT 1
+            """, (codigo_tombamento,))
 
-        return patrimonio["id"]
+        return cursor.fetchone() is not None
 
+
+# =========================================================
+# CADASTRO DE PATRIMÔNIO
+# =========================================================
+
+def cadastrar_patrimonio(dados):
+    conexao = get_db()
+
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO patrimonios (
+                    codigo_tombamento,
+                    nome,
+                    categoria,
+                    modelo_descricao,
+                    localizacao,
+                    data_aquisicao,
+                    estado_conservacao,
+                    responsavel_id,
+                    situacao,
+                    observacoes,
+                    criado_em
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, NOW()
+                )
+                RETURNING id
+            """, (
+                dados.get("codigo_tombamento"),
+                dados.get("nome"),
+                dados.get("categoria"),
+                dados.get("modelo_descricao"),
+                dados.get("localizacao"),
+                dados.get("data_aquisicao"),
+                dados.get("estado_conservacao"),
+                dados.get("responsavel_id"),
+                dados.get("situacao") or "Ativo",
+                dados.get("observacoes")
+            ))
+
+            patrimonio = cursor.fetchone()
+
+            if not patrimonio:
+                raise RuntimeError(
+                    "O banco não retornou o ID do patrimônio cadastrado."
+                )
+
+            conexao.commit()
+
+            return patrimonio["id"]
+
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+# =========================================================
+# EDIÇÃO DE PATRIMÔNIO
+# =========================================================
 
 def atualizar_patrimonio(patrimonio_id, dados):
     conexao = get_db()
 
-    with conexao.cursor() as cursor:
-        cursor.execute("""
-            UPDATE patrimonios
-            SET
-                codigo_tombamento = %s,
-                nome = %s,
-                categoria = %s,
-                modelo_descricao = %s,
-                localizacao = %s,
-                data_aquisicao = %s,
-                estado_conservacao = %s,
-                responsavel_id = %s,
-                situacao = %s,
-                observacoes = %s,
-                atualizado_em = NOW()
-            WHERE id = %s
-        """, (
-            dados.get("codigo_tombamento"),
-            dados.get("nome"),
-            dados.get("categoria"),
-            dados.get("modelo_descricao"),
-            dados.get("localizacao"),
-            dados.get("data_aquisicao") or None,
-            dados.get("estado_conservacao"),
-            dados.get("responsavel_id") or None,
-            dados.get("situacao") or "Ativo",
-            dados.get("observacoes"),
-            patrimonio_id
-        ))
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                UPDATE patrimonios
+                SET
+                    codigo_tombamento = %s,
+                    nome = %s,
+                    categoria = %s,
+                    modelo_descricao = %s,
+                    localizacao = %s,
+                    data_aquisicao = %s,
+                    estado_conservacao = %s,
+                    responsavel_id = %s,
+                    situacao = %s,
+                    observacoes = %s,
+                    atualizado_em = NOW()
+                WHERE id = %s
+            """, (
+                dados.get("codigo_tombamento"),
+                dados.get("nome"),
+                dados.get("categoria"),
+                dados.get("modelo_descricao"),
+                dados.get("localizacao"),
+                dados.get("data_aquisicao"),
+                dados.get("estado_conservacao"),
+                dados.get("responsavel_id"),
+                dados.get("situacao") or "Ativo",
+                dados.get("observacoes"),
+                patrimonio_id
+            ))
 
-        atualizado = cursor.rowcount > 0
-        conexao.commit()
+            atualizado = cursor.rowcount > 0
 
-        return atualizado
+            conexao.commit()
+
+            return atualizado
+
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+# =========================================================
+# MANUTENÇÕES
+# =========================================================
 
 def listar_manutencoes(patrimonio_id):
     """Lista o histórico de manutenções de um patrimônio."""
@@ -194,6 +254,7 @@ def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
             ))
 
             manutencao = cursor.fetchone()
+
             conexao.commit()
 
             return manutencao["id"]
@@ -201,6 +262,8 @@ def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
     except Exception:
         conexao.rollback()
         raise
+
+
 def listar_todas_manutencoes():
     """Lista manutenções de todos os patrimônios."""
 

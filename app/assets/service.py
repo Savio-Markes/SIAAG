@@ -15,6 +15,83 @@ class AssetServiceError(Exception):
 
 
 # =========================================================
+# CONVERSÃO E VALIDAÇÃO DE DADOS
+# =========================================================
+
+def _converter_data(valor, campo):
+    if valor in (None, ""):
+        return None
+
+    if isinstance(valor, date):
+        return valor
+
+    try:
+        return date.fromisoformat(str(valor))
+
+    except (ValueError, TypeError):
+        raise AssetServiceError(
+            f"Informe uma data válida para {campo}."
+        )
+
+
+def _normalizar_dados_patrimonio(dados):
+    nome = (dados.get("nome") or "").strip()
+
+    if not nome:
+        raise AssetServiceError(
+            "Informe o nome do patrimônio."
+        )
+
+    codigo_tombamento = (
+        dados.get("codigo_tombamento") or ""
+    ).strip()
+
+    responsavel_id = dados.get("responsavel_id")
+
+    if responsavel_id in ("", None):
+        responsavel_id = None
+    else:
+        try:
+            responsavel_id = int(responsavel_id)
+
+            if responsavel_id <= 0:
+                raise ValueError
+
+        except (ValueError, TypeError):
+            raise AssetServiceError(
+                "Selecione um responsável válido."
+            )
+
+    data_aquisicao = _converter_data(
+        dados.get("data_aquisicao"),
+        "data de aquisição"
+    )
+
+    return {
+        "codigo_tombamento": codigo_tombamento or None,
+        "nome": nome,
+        "categoria": (dados.get("categoria") or "").strip() or None,
+        "modelo_descricao": (
+            dados.get("modelo_descricao") or ""
+        ).strip() or None,
+        "data_aquisicao": data_aquisicao,
+        "localizacao": (
+            dados.get("localizacao") or ""
+        ).strip() or None,
+        "responsavel_id": responsavel_id,
+        "estado_conservacao": (
+            dados.get("estado_conservacao") or ""
+        ).strip() or None,
+        "situacao": (
+            dados.get("situacao") or "Ativo"
+        ).strip() or "Ativo",
+        "observacoes": (
+            dados.get("observacoes") or ""
+        ).strip() or None,
+    }
+
+
+# =========================================================
 # PATRIMÔNIOS
 # =========================================================
 
@@ -58,18 +135,36 @@ def buscar_patrimonio(patrimonio_id):
 
 
 def cadastrar_patrimonio(dados):
-    if not dados.get("nome") or not dados["nome"].strip():
-        raise AssetServiceError(
-            "Informe o nome do patrimônio."
-        )
+    dados_validos = _normalizar_dados_patrimonio(dados)
 
     try:
-        return asset_repository.cadastrar_patrimonio(dados)
+        codigo = dados_validos["codigo_tombamento"]
+
+        if (
+            codigo
+            and asset_repository.codigo_tombamento_existe(codigo)
+        ):
+            raise AssetServiceError(
+                "Já existe um patrimônio com esse código de tombamento."
+            )
+
+        patrimonio_id = asset_repository.cadastrar_patrimonio(
+            dados_validos
+        )
+
+        if not patrimonio_id:
+            raise AssetServiceError(
+                "O patrimônio não foi confirmado pelo banco de dados."
+            )
+
+        return patrimonio_id
+
+    except AssetServiceError:
+        raise
 
     except Exception as erro:
         logger.exception(
-            "Erro ao cadastrar patrimônio. Dados recebidos: %s",
-            dados
+            "Erro ao cadastrar patrimônio."
         )
 
         raise AssetServiceError(
@@ -79,15 +174,25 @@ def cadastrar_patrimonio(dados):
 
 
 def atualizar_patrimonio(patrimonio_id, dados):
-    if not dados.get("nome") or not dados["nome"].strip():
-        raise AssetServiceError(
-            "Informe o nome do patrimônio."
-        )
+    dados_validos = _normalizar_dados_patrimonio(dados)
 
     try:
+        codigo = dados_validos["codigo_tombamento"]
+
+        if (
+            codigo
+            and asset_repository.codigo_tombamento_existe(
+                codigo,
+                ignorar_id=patrimonio_id
+            )
+        ):
+            raise AssetServiceError(
+                "Já existe outro patrimônio com esse código de tombamento."
+            )
+
         atualizado = asset_repository.atualizar_patrimonio(
             patrimonio_id,
-            dados
+            dados_validos
         )
 
         if not atualizado:
@@ -133,6 +238,22 @@ def listar_manutencoes(patrimonio_id):
 
         raise AssetServiceError(
             "Não foi possível consultar o histórico de manutenções."
+        ) from erro
+
+
+def listar_todas_manutencoes():
+    """Lista as manutenções vinculadas a todos os patrimônios."""
+
+    try:
+        return asset_repository.listar_todas_manutencoes()
+
+    except Exception as erro:
+        logger.exception(
+            "Erro ao listar todas as manutenções."
+        )
+
+        raise AssetServiceError(
+            "Não foi possível listar as manutenções."
         ) from erro
 
 
