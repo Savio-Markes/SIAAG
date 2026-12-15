@@ -1,9 +1,7 @@
-
 import os
+from dotenv import load_dotenv
 
-from config import Config
-
-__all__ = ["Config"]
+load_dotenv()
 
 
 class Config:
@@ -12,11 +10,8 @@ class Config:
         "chave-desenvolvimento-siaag"
     )
 
-    MYSQL_HOST = "localhost"
-    MYSQL_PORT = 3306
-    MYSQL_USER = "root"
-    MYSQL_PASSWORD = "12345678"
-    MYSQL_DATABASE = "SIAAG"
+    DATABASE_URL = os.environ.get("DATABASE_URL")
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = False
