@@ -1,65 +1,83 @@
+from decimal import Decimal, InvalidOperation
 
-# Desenvolvido por: Fábio Barbosa
-
-from datetime import date
-
-from app.repositories import report_repository
+from app.repositories import (
+    activity_repository,
+    inventory_repository,
+    report_repository
+)
 
 
 class ReportServiceError(Exception):
-    """Erros relacionados à geração de relatórios."""
     pass
 
 
-def listar_tipos_relatorios():
-    return report_repository.listar_tipos_relatorios()
-
-
-def gerar_relatorio(tipo, data_inicio=None, data_fim=None):
-    """Valida filtros e gera o relatório solicitado."""
-
-    tipos_validos = {
-        item["codigo"]
-        for item in listar_tipos_relatorios()
-    }
-
-    if tipo not in tipos_validos:
-        raise ReportServiceError(
-            "Selecione um tipo de relatório válido."
-        )
-
+def listar_atividades():
     try:
-        inicio = (
-            date.fromisoformat(data_inicio)
-            if data_inicio else None
+        return activity_repository.listar_atividades(
+            limite=500
         )
-
-        fim = (
-            date.fromisoformat(data_fim)
-            if data_fim else None
-        )
-
-    except (ValueError, TypeError):
-        raise ReportServiceError(
-            "Informe um período válido."
-        )
-
-    if inicio and fim and inicio > fim:
-        raise ReportServiceError(
-            "A data inicial não pode ser posterior à data final."
-        )
-
-    try:
-        return report_repository.gerar_relatorio(
-            tipo,
-            inicio,
-            fim
-        )
-
-    except ValueError as erro:
-        raise ReportServiceError(str(erro)) from erro
 
     except Exception as erro:
         raise ReportServiceError(
-            "Não foi possível gerar o relatório. Tente novamente."
+            "Não foi possível consultar as atividades."
+        ) from erro
+
+
+def obter_relatorio_estoque():
+
+    try:
+        produtos = inventory_repository.listar_produtos(
+            limite=500,
+            deslocamento=0
+        )
+
+        ativos = [
+            produto for produto in produtos
+            if produto["ativo"]
+        ]
+
+        produtos_baixo = 0
+        produtos_zerados = 0
+
+        for produto in ativos:
+
+            saldo = Decimal(
+                str(produto["quantidade_atual"] or 0)
+            )
+
+            minimo = Decimal(
+                str(produto["estoque_minimo"] or 0)
+            )
+
+            if saldo <= minimo:
+                produtos_baixo += 1
+
+            if saldo <= 0:
+                produtos_zerados += 1
+
+        return {
+            "produtos": produtos,
+            "produtos_baixo": produtos_baixo,
+            "produtos_zerados": produtos_zerados
+        }
+
+    except (InvalidOperation, TypeError, ValueError) as erro:
+        raise ReportServiceError(
+            "Erro ao calcular os indicadores do estoque."
+        ) from erro
+
+    except Exception as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar o estoque."
+        ) from erro
+
+
+def listar_historico_acessos():
+
+    try:
+        return report_repository.listar_historico_acessos()
+
+    except Exception as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar o histórico de acessos."
         ) from erro
