@@ -1,15 +1,148 @@
+
 {% extends "base.html" %}
+
 {% block title %}Pesquisas | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>
+{% endblock %}
+
 {% block content %}
 <section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">PRODUÇÃO CIENTÍFICA</span><h1>Projetos de pesquisa</h1><p>Organize os projetos, responsáveis, prazos e situação de andamento.</p></div><a class="mod-btn mod-btn-primary" href="/pesquisas/nova">＋ Cadastrar pesquisa</a></header>
-  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Pesquisas cadastradas</h2><p>Visão geral dos projetos registrados.</p></div><span class="mod-count">{{ pesquisas|length if pesquisas is defined else 0 }} projeto(s)</span></div>
-  <div class="mod-filters"><label>Pesquisar projeto<input type="search" data-filter-table="researchTable" data-filter-column="0,1,2" placeholder="Título, área ou responsável"></label><label>Situação<select data-filter-table="researchTable" data-filter-column="5"><option value="">Todas as situações</option><option>Planejamento</option><option>Em andamento</option><option>Concluída</option><option>Suspensa</option></select></label></div>
-  <div class="mod-table-wrap"><table class="mod-table" id="researchTable"><thead><tr><th>Projeto</th><th>Área / tema</th><th>Responsável</th><th>Início</th><th>Encerramento</th><th>Situação</th></tr></thead><tbody>
-  {% for pesquisa in pesquisas|default([]) %}<tr><td class="mod-primary-cell">{{ pesquisa.titulo|default('Sem título') }}</td><td>{{ pesquisa.area_tema|default('—') }}</td><td>{{ pesquisa.responsavel_nome|default('—') }}</td><td>{{ pesquisa.inicio_em|default('—') }}</td><td>{{ pesquisa.fim_em|default('—') }}</td><td><span class="mod-status">{{ pesquisa.situacao|default('Não informada') }}</span></td></tr>
-  {% else %}<tr><td colspan="6" class="mod-empty">Nenhum projeto de pesquisa cadastrado.</td></tr>{% endfor %}
-  </tbody></table></div><p class="mod-no-results" hidden>Nenhum projeto corresponde aos filtros.</p></section>
+
+    <header class="mod-header">
+        <div>
+            <span class="mod-eyebrow">PRODUÇÃO CIENTÍFICA</span>
+            <h1>Projetos de pesquisa</h1>
+            <p>Organize os projetos, responsáveis, prazos e situação de andamento.</p>
+        </div>
+
+        <a class="mod-btn mod-btn-primary"
+           href="{{ url_for('pesquisas.nova') }}">
+            ＋ Cadastrar pesquisa
+        </a>
+    </header>
+
+    <section class="mod-panel">
+
+        <div class="mod-panel-head">
+            <div>
+                <h2>Pesquisas cadastradas</h2>
+                <p>Visão geral dos projetos registrados.</p>
+            </div>
+
+            <span class="mod-count">
+                {{ pesquisas|length }} projeto(s)
+            </span>
+        </div>
+
+        <div class="mod-filters">
+
+            <label>
+                Pesquisar projeto
+                <input
+                    type="search"
+                    data-filter-table="researchTable"
+                    data-filter-column="0,1,2"
+                    placeholder="Título, área ou responsável">
+            </label>
+
+            <label>
+                Situação
+                <select
+                    data-filter-table="researchTable"
+                    data-filter-column="5">
+                    <option value="">Todas as situações</option>
+                    <option>Planejamento</option>
+                    <option>Em andamento</option>
+                    <option>Concluída</option>
+                    <option>Suspensa</option>
+                </select>
+            </label>
+
+        </div>
+
+        <div class="mod-table-wrap">
+
+            <table class="mod-table" id="researchTable">
+
+                <thead>
+                    <tr>
+                        <th>Projeto</th>
+                        <th>Área / tema</th>
+                        <th>Responsável</th>
+                        <th>Início</th>
+                        <th>Encerramento</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for pesquisa in pesquisas %}
+
+                    <tr>
+                        <td class="mod-primary-cell">
+                            {{ pesquisa.titulo|default('Sem título') }}
+                        </td>
+
+                        <td>
+                            {{ pesquisa.area_tema|default('—') }}
+                        </td>
+
+                        <td>
+                            {{ pesquisa.responsavel_nome|default('—') }}
+                        </td>
+
+                        <td>
+                            {{ pesquisa.inicio_em|default('—') }}
+                        </td>
+
+                        <td>
+                            {{ pesquisa.fim_em|default('—') }}
+                        </td>
+
+                        <td>
+                            <span class="mod-status">
+                                {{ pesquisa.situacao|default('Não informada') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                class="mod-btn mod-btn-secondary"
+                                href="{{ url_for('pesquisas.editar', id=pesquisa.id) }}">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="mod-empty">
+                            Nenhum projeto de pesquisa cadastrado.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="mod-no-results" hidden>
+            Nenhum projeto corresponde aos filtros.
+        </p>
+
+    </section>
+
 </section>
 {% endblock %}

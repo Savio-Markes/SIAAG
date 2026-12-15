@@ -42,6 +42,7 @@ def create_app():
     from app.veterinary.routes import veterinary_bp
     from app.classes.routes import class_bp
     from app.assets.routes import assets_bp
+    from app.research.routes import pesquisas_bp
 
     # Registro dos módulos
     app.register_blueprint(auth_bp)
@@ -53,5 +54,6 @@ def create_app():
     app.register_blueprint(veterinary_bp)
     app.register_blueprint(class_bp)
     app.register_blueprint(assets_bp)
+    app.register_blueprint(pesquisas_bp)
 
     return app
