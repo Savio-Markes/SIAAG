@@ -4,11 +4,13 @@ from zoneinfo import ZoneInfo
 from flask import (
     Blueprint,
     render_template,
-    flash
+    flash,
+    request
 )
 
 from app.permissions import permission_required
-from app.reports import service
+from app.reports import service, audit_service
+from app.repositories import user_repository, audit_repository
 
 
 reports_bp = Blueprint(
@@ -19,35 +21,20 @@ reports_bp = Blueprint(
 
 
 def _agora():
-    return datetime.now(
-        ZoneInfo("America/Sao_Paulo")
-    )
+    return datetime.now(ZoneInfo("America/Sao_Paulo"))
 
-
-# ==================================================
-# PAINEL DE RELATÓRIOS
-# ==================================================
 
 @reports_bp.route("/")
 @permission_required("relatorios.visualizar")
 def index():
+    return render_template("reports/index.html")
 
-    return render_template(
-        "reports/index.html"
-    )
-
-
-# ==================================================
-# RELATÓRIO DE ATIVIDADES
-# ==================================================
 
 @reports_bp.route("/atividades")
 @permission_required("relatorios.visualizar")
 def atividades():
-
     try:
         registros = service.listar_atividades()
-
     except service.ReportServiceError as erro:
         flash(str(erro), "erro")
         registros = []
@@ -69,20 +56,13 @@ def atividades():
     )
 
 
-# ==================================================
-# RELATÓRIO DE ESTOQUE
-# ==================================================
-
 @reports_bp.route("/estoque")
 @permission_required("relatorios.visualizar")
 def estoque():
-
     try:
         dados = service.obter_relatorio_estoque()
-
     except service.ReportServiceError as erro:
         flash(str(erro), "erro")
-
         dados = {
             "produtos": [],
             "produtos_baixo": 0,
@@ -108,34 +88,38 @@ def estoque():
     )
 
 
-# ==================================================
-# HISTÓRICO DE ACESSOS
-# ==================================================
-
 @reports_bp.route("/historico-acessos")
 @permission_required("auditoria.visualizar")
 def historico_acessos():
+    filtros = {
+        "data_inicio": request.args.get("data_inicio", "").strip(),
+        "data_fim": request.args.get("data_fim", "").strip(),
+        "usuario": request.args.get("usuario", "").strip(),
+        "modulo": request.args.get("modulo", "").strip(),
+        "acao": request.args.get("acao", "").strip()
+    }
+
+    registros = []
+    usuarios = []
+    opcoes = {"modulos": [], "acoes": []}
 
     try:
-        registros = service.listar_historico_acessos()
+        registros = audit_service.listar_logs(**filtros)
+        usuarios = user_repository.listar_usuarios()
+        opcoes = audit_repository.listar_opcoes_filtros()
 
-    except service.ReportServiceError as erro:
+    except audit_service.AuditServiceError as erro:
         flash(str(erro), "erro")
-        registros = []
 
-    campos = [
-        {"key": "nome_usuario", "label": "Usuário"},
-        {"key": "data_hora", "label": "Data e hora"},
-        {"key": "modulo", "label": "Módulo"},
-        {"key": "acao", "label": "Ação"},
-        {"key": "entidade", "label": "Registro"},
-        {"key": "registro_id", "label": "ID"},
-        {"key": "resultado", "label": "Resultado"}
-    ]
+    except Exception:
+        flash("Não foi possível carregar os filtros da auditoria.", "erro")
 
     return render_template(
         "reports/access_history.html",
         registros=registros,
-        campos_registros=campos,
+        usuarios=usuarios,
+        modulos=opcoes["modulos"],
+        acoes=opcoes["acoes"],
+        filtros=filtros,
         now=_agora()
     )

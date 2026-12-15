@@ -45,6 +45,7 @@
 
             <ul class="navigation-list">
 
+                <!-- PAINEL INICIAL -->
                 <li>
                     <a href="{{ url_for('dashboard.index') }}"
                        class="navigation-link menu-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
@@ -55,6 +56,7 @@
 
                 <li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>
 
+                <!-- ANIMAIS -->
                 <li>
                     <a href="{{ url_for('animals.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/animais') %}active{% endif %}">
@@ -63,6 +65,7 @@
                     </a>
                 </li>
 
+                <!-- ESTOQUE -->
                 <li>
                     <a href="{{ url_for('inventory.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}">
@@ -71,6 +74,7 @@
                     </a>
                 </li>
 
+                <!-- ATIVIDADES -->
                 <li>
                     <a href="{{ url_for('atividades.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}">
@@ -81,6 +85,7 @@
 
                 <li><h2 class="navigation-title">SAÚDE ANIMAL</h2></li>
 
+                <!-- VETERINÁRIA -->
                 <li>
                     <a href="{{ url_for('veterinaria.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
@@ -89,6 +94,7 @@
                     </a>
                 </li>
 
+                <!-- INTERCORRÊNCIAS -->
                 <li>
                     <a href="{{ url_for('veterinaria.ocorrencias') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
@@ -99,6 +105,7 @@
 
                 <li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>
 
+                <!-- AULAS PRÁTICAS -->
                 <li>
                     <a href="{{ url_for('classes.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}">
@@ -107,15 +114,18 @@
                     </a>
                 </li>
 
+                <!-- PESQUISA -->
                 <li>
-                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                    <a href="{{ url_for('pesquisas.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/pesquisas') %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-research"></i></span>
-                        <span>Pesquisa — em implementação</span>
-                    </span>
+                        <span>Pesquisa</span>
+                    </a>
                 </li>
 
                 <li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>
 
+                <!-- PATRIMÔNIO -->
                 <li>
                     <a href="{{ url_for('assets.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/patrimonio') %}active{% endif %}">
@@ -124,20 +134,25 @@
                     </a>
                 </li>
 
+                <!-- MANUTENÇÃO -->
                 <li>
-                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                    <a href="/manutencoes"
+                       class="navigation-link menu-link {% if request.path.startswith('/manutencoes') %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-maintenance"></i></span>
-                        <span>Manutenção — em implementação</span>
-                    </span>
+                        <span>Manutenção</span>
+                    </a>
                 </li>
 
+                <!-- RELATÓRIOS -->
                 <li>
-                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                    <a href="{{ url_for('reports.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/relatorios') and not request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-reports"></i></span>
-                        <span>Relatórios — em implementação</span>
-                    </span>
+                        <span>Relatórios</span>
+                    </a>
                 </li>
 
+                <!-- USUÁRIOS -->
                 <li>
                     <a href="{{ url_for('users.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}">
@@ -146,11 +161,13 @@
                     </a>
                 </li>
 
+                <!-- AUDITORIA -->
                 <li>
-                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                    <a href="{{ url_for('reports.historico_acessos') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-audit"></i></span>
-                        <span>Auditoria — em implementação</span>
-                    </span>
+                        <span>Auditoria</span>
+                    </a>
                 </li>
 
             </ul>

@@ -1,55 +1,73 @@
-
 {% extends "base.html" %}
 
-{% block title %}Histórico de Acessos | SIAAG{% endblock %}
+{% block title %}Auditoria de operações | SIAAG{% endblock %}
 
 {% block page_css %}
 <style>
-    .report-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
+    .audit-filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
         margin: 20px 0;
+        padding: 18px;
+        border: 1px solid var(--border, #e0e8e1);
+        border-radius: 10px;
+        background: var(--surface, #fff);
     }
 
-    .report-description {
-        color: var(--muted, #718075);
-        font-size: 14px;
+    .audit-filters label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
     }
 
+    .audit-filters input,
+    .audit-filters select {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 10px;
+        border: 1px solid var(--border, #dce5dd);
+        border-radius: 7px;
+        background: white;
+    }
+
+    .audit-actions {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+    }
+
+    .audit-actions button,
+    .audit-actions a,
     .report-print-button {
-        border: none;
-        border-radius: 8px;
-        padding: 11px 18px;
+        min-height: 40px;
+        padding: 9px 14px;
+        border: 0;
+        border-radius: 7px;
         background: var(--primary, #245c38);
         color: white;
         font-weight: 600;
+        text-decoration: none;
         cursor: pointer;
     }
 
-    .report-print-button:hover {
-        background: var(--primary-dark, #19452b);
+    .report-print-button {
+        margin: 16px 0;
     }
 
-    .history-notice {
-        margin: 20px 0;
-        padding: 16px;
-        border: 1px solid var(--border, #e0e8e1);
-        border-left: 4px solid var(--primary, #245c38);
-        border-radius: 8px;
-        background: var(--surface, #fff);
+    .audit-count {
+        margin: 14px 0;
         color: var(--muted, #718075);
         font-size: 14px;
-        line-height: 1.6;
     }
 
     @media print {
         .sidebar,
         .app-header,
         .app-footer,
-        .report-toolbar,
+        .audit-filters,
+        .report-print-button,
         .global-messages {
             display: none !important;
         }
@@ -73,61 +91,129 @@
 {% block content %}
 <section class="page-header">
     <div>
-        <h1>Histórico de acessos</h1>
-        <p class="report-description">
-            Consulta dos registros de acesso e atividades dos usuários no SIAAG.
-        </p>
+        <h1>Auditoria de operações</h1>
+        <p>Consulte as operações registradas pelos usuários no SIAAG.</p>
     </div>
 </section>
 
-<div class="report-toolbar">
-    <span class="report-description">
-        Relatório gerado em
-        <strong>{{ now.strftime('%d/%m/%Y') if now is defined else '—' }}</strong>
-    </span>
+<form method="GET" class="audit-filters">
 
-    <button
-        type="button"
-        class="report-print-button"
-        onclick="window.print()"
-    >
-        Imprimir relatório
-    </button>
-</div>
-
-<div class="history-notice">
-    <strong>Sobre este relatório:</strong>
-    os registros serão apresentados quando o backend disponibilizar
-    a funcionalidade de auditoria e o histórico de acessos.
-</div>
-
-<section class="content-panel">
-    <div class="panel-header">
-        <div>
-            <h2>Registros de acesso</h2>
-            <p>Histórico disponibilizado pelo sistema.</p>
-        </div>
+    <div>
+        <label for="data_inicio">Data inicial</label>
+        <input
+            type="date"
+            id="data_inicio"
+            name="data_inicio"
+            value="{{ filtros.data_inicio }}"
+        >
     </div>
 
+    <div>
+        <label for="data_fim">Data final</label>
+        <input
+            type="date"
+            id="data_fim"
+            name="data_fim"
+            value="{{ filtros.data_fim }}"
+        >
+    </div>
+
+    <div>
+        <label for="usuario">Usuário</label>
+        <select id="usuario" name="usuario">
+            <option value="">Todos os usuários</option>
+            {% for usuario in usuarios %}
+            <option
+                value="{{ usuario.id }}"
+                {% if filtros.usuario == usuario.id|string %}selected{% endif %}
+            >
+                {{ usuario.nome }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="modulo">Módulo</label>
+        <select id="modulo" name="modulo">
+            <option value="">Todos os módulos</option>
+            {% for modulo in modulos %}
+            <option
+                value="{{ modulo }}"
+                {% if filtros.modulo == modulo %}selected{% endif %}
+            >
+                {{ modulo }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="acao">Ação</label>
+        <select id="acao" name="acao">
+            <option value="">Todas as ações</option>
+            {% for acao in acoes %}
+            <option
+                value="{{ acao }}"
+                {% if filtros.acao == acao %}selected{% endif %}
+            >
+                {{ acao }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="audit-actions">
+        <button type="submit">Filtrar</button>
+        <a href="{{ url_for('reports.historico_acessos') }}">Limpar</a>
+    </div>
+
+</form>
+
+<div class="audit-count">
+    <strong>{{ registros|length }}</strong> registro(s) encontrado(s).
+    Limite atual: 200 registros por consulta.
+</div>
+
+<button
+    type="button"
+    class="report-print-button"
+    onclick="window.print()"
+>
+    Imprimir relatório
+</button>
+
+<section class="content-panel">
     {% if registros %}
     <div class="table-responsive">
         <table class="data-table">
             <thead>
                 <tr>
-                    {% for campo in campos_registros %}
-                    <th>{{ campo.label }}</th>
-                    {% endfor %}
+                    <th>Data e hora</th>
+                    <th>Usuário</th>
+                    <th>Módulo</th>
+                    <th>Ação</th>
+                    <th>Entidade</th>
+                    <th>ID do registro</th>
+                    <th>Resultado</th>
+                    <th>Detalhes</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for registro in registros %}
                 <tr>
-                    {% for campo in campos_registros %}
                     <td>
-                        {{ registro[campo.key] if registro[campo.key] is not none else '—' }}
+                        {{ registro.data_hora.strftime('%d/%m/%Y %H:%M:%S')
+                           if registro.data_hora else '—' }}
                     </td>
-                    {% endfor %}
+                    <td>{{ registro.usuario_nome or 'Não identificado' }}</td>
+                    <td>{{ registro.modulo or '—' }}</td>
+                    <td>{{ registro.acao or '—' }}</td>
+                    <td>{{ registro.entidade or '—' }}</td>
+                    <td>{{ registro.registro_id or '—' }}</td>
+                    <td>{{ registro.resultado or '—' }}</td>
+                    <td>{{ registro.detalhes_resumidos or '—' }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -135,11 +221,8 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <h3>Nenhum registro disponível</h3>
-        <p>
-            Quando a funcionalidade de histórico estiver integrada,
-            os registros serão exibidos nesta página.
-        </p>
+        <h3>Nenhum registro encontrado</h3>
+        <p>Não existem operações correspondentes aos filtros informados.</p>
     </div>
     {% endif %}
 </section>

@@ -1,5 +1,3 @@
-# Desenvolvido por: Fábio Barbosa
-
 from datetime import date
 
 from app.repositories import audit_repository
@@ -17,8 +15,6 @@ def listar_logs(
     modulo=None,
     acao=None
 ):
-    """Valida os filtros e consulta os registros de auditoria."""
-
     try:
         inicio = date.fromisoformat(data_inicio) if data_inicio else None
         fim = date.fromisoformat(data_fim) if data_fim else None
@@ -32,12 +28,21 @@ def listar_logs(
         )
 
     try:
+        usuario_id = int(usuario) if usuario else None
+
+        if usuario_id is not None and usuario_id <= 0:
+            raise ValueError
+
+    except (ValueError, TypeError):
+        raise AuditServiceError("Selecione um usuário válido.")
+
+    try:
         return audit_repository.listar_logs(
             data_inicio=inicio,
             data_fim=fim,
-            usuario=usuario or None,
-            modulo=modulo or None,
-            acao=acao or None,
+            usuario=usuario_id,
+            modulo=modulo.strip() or None if modulo else None,
+            acao=acao.strip() or None if acao else None,
             limite=200
         )
 

@@ -50,3 +50,32 @@ def listar_logs(
     with conexao.cursor() as cursor:
         cursor.execute(consulta, parametros)
         return cursor.fetchall()
+
+def listar_opcoes_filtros():
+    """Retorna módulos e ações já registrados na auditoria."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute("""
+            SELECT DISTINCT modulo
+            FROM logs_auditoria
+            WHERE modulo IS NOT NULL
+              AND modulo <> ''
+            ORDER BY modulo
+        """)
+        modulos = [registro["modulo"] for registro in cursor.fetchall()]
+
+        cursor.execute("""
+            SELECT DISTINCT acao
+            FROM logs_auditoria
+            WHERE acao IS NOT NULL
+              AND acao <> ''
+            ORDER BY acao
+        """)
+        acoes = [registro["acao"] for registro in cursor.fetchall()]
+
+    return {
+        "modulos": modulos,
+        "acoes": acoes
+    }
