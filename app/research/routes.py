@@ -22,6 +22,15 @@ pesquisas_bp = Blueprint(
 )
 
 
+def _carregar_responsaveis():
+    """Carrega os usuários disponíveis para assumir pesquisas."""
+    try:
+        return service.listar_usuarios()
+    except service.ResearchServiceError as erro:
+        flash(str(erro), "erro")
+        return []
+
+
 # ============================================================
 # LISTAGEM
 # ============================================================
@@ -43,18 +52,14 @@ def index():
             filtros
         )
 
-        return render_template(
-            "research/list.html",
-            pesquisas=pesquisas
-        )
-
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
+        pesquisas = []
 
-        return render_template(
-            "research/list.html",
-            pesquisas=[]
-        )
+    return render_template(
+        "research/list.html",
+        pesquisas=pesquisas
+    )
 
 
 # ============================================================
@@ -65,52 +70,47 @@ def index():
 @permission_required("pesquisa.registrar")
 def nova():
 
-    if request.method == "POST":
+    responsaveis = _carregar_responsaveis()
 
-        dados = {
-            "titulo": request.form.get("titulo"),
-            "area_tema": request.form.get("area_tema"),
-            "responsavel_id": (
-                request.form.get("responsavel_id")
-                or session.get("usuario_id")
-            ),
-            "inicio_em": request.form.get("inicio_em"),
-            "fim_em": request.form.get("fim_em"),
-            "situacao": request.form.get("situacao"),
-            "objetivo": request.form.get("objetivo"),
-            "andamento": request.form.get("andamento"),
-            "referencias": request.form.get("referencias")
-        }
-
-        try:
-            service.cadastrar_pesquisa(dados)
-
-            flash(
-                "Projeto de pesquisa cadastrado com sucesso.",
-                "sucesso"
-            )
-
-            return redirect(
-                url_for("pesquisas.index")
-            )
-
-        except service.ResearchServiceError as erro:
-            flash(str(erro), "erro")
-
-    try:
-        responsaveis = service.listar_usuarios()
-
+    if request.method == "GET":
         return render_template(
             "research/detail.html",
             pesquisa=None,
             responsaveis=responsaveis
         )
 
+    dados = {
+        "titulo": request.form.get("titulo"),
+        "area_tema": request.form.get("area_tema"),
+        "responsavel_id": (
+            request.form.get("responsavel_id")
+            or session.get("usuario_id")
+        ),
+        "inicio_em": request.form.get("inicio_em"),
+        "fim_em": request.form.get("fim_em"),
+        "situacao": request.form.get("situacao"),
+        "objetivo": request.form.get("objetivo"),
+        "andamento": request.form.get("andamento"),
+        "referencias": request.form.get("referencias")
+    }
+
+    try:
+        service.cadastrar_pesquisa(dados)
+
+        flash(
+            "Projeto de pesquisa cadastrado com sucesso.",
+            "sucesso"
+        )
+
+        return redirect(url_for("pesquisas.index"))
+
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
 
-        return redirect(
-            url_for("pesquisas.index")
+        return render_template(
+            "research/detail.html",
+            pesquisa=None,
+            responsaveis=responsaveis
         )
 
 
@@ -130,48 +130,40 @@ def editar(id):
             usuario_id
         )
 
-        if request.method == "POST":
+        responsaveis = _carregar_responsaveis()
 
-            dados = {
-                "titulo": request.form.get("titulo"),
-                "area_tema": request.form.get("area_tema"),
-                "responsavel_id": (
-                    request.form.get("responsavel_id")
-                    or usuario_id
-                ),
-                "inicio_em": request.form.get("inicio_em"),
-                "fim_em": request.form.get("fim_em"),
-                "situacao": request.form.get("situacao"),
-                "objetivo": request.form.get("objetivo"),
-                "andamento": request.form.get("andamento"),
-                "referencias": request.form.get("referencias")
-            }
-
-            service.editar_pesquisa(
-                id,
-                dados
+        if request.method == "GET":
+            return render_template(
+                "research/detail.html",
+                pesquisa=pesquisa,
+                responsaveis=responsaveis
             )
 
-            flash(
-                "Projeto de pesquisa atualizado com sucesso.",
-                "sucesso"
-            )
+        dados = {
+            "titulo": request.form.get("titulo"),
+            "area_tema": request.form.get("area_tema"),
+            "responsavel_id": (
+                request.form.get("responsavel_id")
+                or usuario_id
+            ),
+            "inicio_em": request.form.get("inicio_em"),
+            "fim_em": request.form.get("fim_em"),
+            "situacao": request.form.get("situacao"),
+            "objetivo": request.form.get("objetivo"),
+            "andamento": request.form.get("andamento"),
+            "referencias": request.form.get("referencias")
+        }
 
-            return redirect(
-                url_for("pesquisas.index")
-            )
+        service.editar_pesquisa(id, dados)
 
-        responsaveis = service.listar_usuarios()
-
-        return render_template(
-            "research/detail.html",
-            pesquisa=pesquisa,
-            responsaveis=responsaveis
+        flash(
+            "Projeto de pesquisa atualizado com sucesso.",
+            "sucesso"
         )
+
+        return redirect(url_for("pesquisas.index"))
 
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
 
-        return redirect(
-            url_for("pesquisas.index")
-        )
+        return redirect(url_for("pesquisas.index"))
