@@ -461,6 +461,60 @@
     border: 1px solid #f0c3bf;
 }
 
+/* =====================================================
+   CABEÇALHO DE MANUTENÇÕES
+   Padrão visual do Dashboard e Animais
+   ===================================================== */
+
+.maintenance-page .page-header {
+    position: relative;
+    overflow: hidden;
+    padding: 25px 27px;
+    background:
+        radial-gradient(
+            ellipse at 95% 0%,
+            rgba(91, 174, 112, .18),
+            transparent 42%
+        ),
+        linear-gradient(
+            115deg,
+            #111111,
+            #1b1b1b 65%,
+            #063e23
+        );
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-left: 4px solid #91c99b;
+    border-radius: 11px;
+    box-shadow: 0 5px 17px rgba(15, 55, 30, .10);
+}
+
+.maintenance-page .page-header h1 {
+    margin: 0 0 7px;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -.5px;
+}
+
+.maintenance-page .page-header p {
+    margin: 0;
+    color: rgba(255, 255, 255, .70);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.maintenance-page .page-header .button-secondary {
+    color: #ffffff;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .22);
+}
+
+.maintenance-page .page-header .button-secondary:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, .16);
+    border-color: rgba(255, 255, 255, .4);
+}
+
 /* Responsividade */
 
 @media (max-width: 900px) {

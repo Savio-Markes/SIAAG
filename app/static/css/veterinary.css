@@ -1,44 +1,81 @@
 
-/* ==========================================
-   SIAAG — MÓDULO SAÚDE ANIMAL
-   IFPI — Campus Paulistana
-   ========================================== */
+/* =====================================================
+   SIAAG — SAÚDE ANIMAL / VETERINÁRIA
+   Identidade visual institucional
+   ===================================================== */
 
 .veterinary-page {
+    --vet-green: #08713a;
+    --vet-green-dark: #063e23;
+    --vet-border: #e1e9e2;
+    --vet-text: #26352b;
+    --vet-muted: #778179;
+
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 22px;
     width: 100%;
+    min-width: 0;
 }
 
-/* CABEÇALHO */
+/* CABEÇALHOS */
 
+.veterinary-page > .page-header,
 .veterinary-header {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
+    overflow: hidden;
+    padding: 25px 27px;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
+        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #91c99b;
+    border-radius: 11px;
+    box-shadow: 0 5px 17px rgba(15,55,30,.10);
 }
 
+.veterinary-page > .page-header h1,
 .veterinary-header h2 {
-    margin: 7px 0;
-    color: #193d29;
-    font-size: 1.75rem;
+    margin: 0 0 7px;
+    color: #ffffff;
+    font-size: 25px;
     font-weight: 750;
+    letter-spacing: -.5px;
 }
 
+.veterinary-page > .page-header p,
 .veterinary-header p {
     margin: 0;
-    color: #66756a;
-    font-size: 0.92rem;
+    color: rgba(255,255,255,.70);
+    font-size: 12px;
     line-height: 1.5;
 }
 
 .veterinary-eyebrow {
-    color: #43835a;
-    font-size: 0.7rem;
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #a9d9b2;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.3px;
+}
+
+/* BOTÃO DO CABEÇALHO */
+
+.veterinary-header .btn-secondary {
+    color: #ffffff;
+    background: rgba(255,255,255,.08);
+    border-color: rgba(255,255,255,.22);
+}
+
+.veterinary-header .btn-secondary:hover {
+    color: #ffffff;
+    background: rgba(255,255,255,.16);
+    border-color: rgba(255,255,255,.4);
 }
 
 /* INDICADORES */
@@ -46,21 +83,21 @@
 .veterinary-indicators {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 15px;
 }
 
 .veterinary-indicator {
     position: relative;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 9px;
-    min-height: 125px;
-    padding: 21px;
-    background: #fff;
-    border: 1px solid #e2eae3;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(29, 65, 39, 0.04);
+    min-height: 120px;
+    overflow: hidden;
+    padding: 19px;
+    background: #ffffff;
+    border: 1px solid var(--vet-border);
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(29,65,39,.04);
 }
 
 .veterinary-indicator::after {
@@ -69,54 +106,70 @@
     left: 0;
     width: 100%;
     height: 3px;
-    background: #28834b;
+    background: #23965a;
     content: "";
 }
 
 .veterinary-indicator span {
-    color: #68766c;
-    font-size: 0.82rem;
-    font-weight: 600;
+    color: #778179;
+    font-size: 11px;
+    font-weight: 650;
 }
 
 .veterinary-indicator strong {
     color: #24583a;
-    font-size: 1.9rem;
+    font-size: 27px;
     font-weight: 800;
     line-height: 1;
 }
 
 .veterinary-indicator small {
     color: #929b94;
-    font-size: 0.75rem;
+    font-size: 10px;
 }
 
-/* CARTÃO PRINCIPAL */
+/* CARTÕES */
 
-.veterinary-card {
+.veterinary-card,
+.veterinary-page > .content-panel {
     min-width: 0;
-    padding: 24px;
-    background: #fff;
-    border: 1px solid #e2eae3;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(29, 65, 39, 0.04);
+    padding: 23px;
+    background: #ffffff;
+    border: 1px solid var(--vet-border);
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(29,65,39,.035);
 }
 
-.veterinary-card-header {
-    margin-bottom: 22px;
+.veterinary-card-header,
+.veterinary-page > .content-panel > .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #edf1ed;
 }
 
-.veterinary-card-header h3 {
-    margin: 7px 0;
+.veterinary-card-header h3,
+.veterinary-page > .content-panel .panel-header h2 {
+    margin: 0 0 6px;
     color: #26392c;
-    font-size: 1.2rem;
+    font-size: 16px;
     font-weight: 750;
 }
 
-.veterinary-card-header p {
+.veterinary-card-header p,
+.veterinary-page > .content-panel .panel-header p {
     margin: 0;
-    color: #829087;
-    font-size: 0.85rem;
+    color: #849087;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.veterinary-card-header .veterinary-eyebrow {
+    margin-bottom: 5px;
+    color: #287348;
 }
 
 /* FILTROS */
@@ -125,80 +178,178 @@
     display: grid;
     grid-template-columns: minmax(180px, 1.4fr) minmax(170px, 1fr) auto;
     align-items: end;
-    gap: 16px;
-    margin-bottom: 24px;
-    padding: 18px;
-    background: #f8faf8;
-    border: 1px solid #edf1ed;
-    border-radius: 10px;
+    gap: 14px;
+    margin-bottom: 21px;
+    padding: 16px;
+    background: #f6f9f6;
+    border: 1px solid #e8eee9;
+    border-radius: 9px;
+}
+
+.veterinary-filters .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.veterinary-filters .form-field label {
+    color: #435147;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.veterinary-filters .form-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    color: #26352b;
+    background: #ffffff;
+    border: 1px solid #dfe7e0;
+    border-radius: 7px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.veterinary-filters .form-field input:focus {
+    border-color: #23965a;
+    box-shadow: 0 0 0 3px rgba(35,150,90,.10);
 }
 
 .veterinary-filter-action {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 8px;
 }
 
 .veterinary-filter-action button,
 .veterinary-filter-action a {
-    min-height: 43px;
+    min-height: 40px;
 }
 
-/* TABELA */
+/* BOTÕES */
 
-.veterinary-table-wrapper {
+.veterinary-page .btn-primary,
+.veterinary-page .btn-secondary,
+.veterinary-page .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.veterinary-page .btn-primary {
+    color: #ffffff;
+    background: #08713a;
+    border-color: #08713a;
+}
+
+.veterinary-page .btn-primary:hover {
+    color: #ffffff;
+    background: #0b8747;
+    border-color: #0b8747;
+}
+
+.veterinary-page .btn-secondary {
+    color: #526357;
+    background: #ffffff;
+    border-color: #d9e3da;
+}
+
+.veterinary-page .btn-secondary:hover {
+    color: #17683a;
+    background: #edf6ef;
+    border-color: #b8d2bf;
+}
+
+.veterinary-page .btn-danger {
+    color: #a52e28;
+    background: #fff1ef;
+    border-color: #efcbc7;
+}
+
+.veterinary-page .btn-danger:hover {
+    color: #ffffff;
+    background: #a52e28;
+    border-color: #a52e28;
+}
+
+/* TABELAS — ESTRUTURA VETERINÁRIA */
+
+.veterinary-table-wrapper,
+.veterinary-page .table-responsive {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #e8ede9;
+    border: 1px solid #e1e9e2;
     border-radius: 9px;
 }
 
-.veterinary-table {
+.veterinary-table,
+.veterinary-page .data-table {
     width: 100%;
     min-width: 760px;
     border-collapse: collapse;
     text-align: left;
 }
 
-.veterinary-table thead {
-    background: #f4f8f4;
+.veterinary-table thead,
+.veterinary-page .data-table thead {
+    background: #f0f6f1;
 }
 
-.veterinary-table th {
-    padding: 15px 16px;
-    color: #53675a;
-    font-size: 0.76rem;
-    font-weight: 750;
+.veterinary-table th,
+.veterinary-page .data-table th {
+    padding: 13px 14px;
+    color: #36523d;
+    font-size: 10px;
+    font-weight: 800;
     white-space: nowrap;
+    border-bottom: 1px solid #e1e9e2;
 }
 
-.veterinary-table td {
-    padding: 16px;
+.veterinary-table td,
+.veterinary-page .data-table td {
+    padding: 13px 14px;
     color: #526157;
     border-top: 1px solid #edf1ed;
-    font-size: 0.82rem;
+    font-size: 11px;
     vertical-align: middle;
 }
 
-.veterinary-table tbody tr {
-    transition: background 0.2s ease;
+.veterinary-table tbody tr,
+.veterinary-page .data-table tbody tr {
+    transition: background .18s ease;
 }
 
-.veterinary-table tbody tr:hover {
-    background: #f8fbf8;
+.veterinary-table tbody tr:hover,
+.veterinary-page .data-table tbody tr:hover {
+    background: #f7fbf8;
 }
 
-.veterinary-table td strong {
+.veterinary-table td strong,
+.veterinary-page .data-table td strong {
     display: block;
     color: #26392c;
-    font-size: 0.85rem;
+    font-size: 12px;
 }
 
-.veterinary-table td small {
+.veterinary-table td small,
+.veterinary-page .data-table td small {
     display: block;
     margin-top: 4px;
     color: #89948c;
-    font-size: 0.74rem;
+    font-size: 10px;
 }
 
 /* AÇÕES DA TABELA */
@@ -221,7 +372,7 @@
     min-height: 34px;
     padding: 7px 11px;
     border-radius: 7px;
-    font-size: 0.76rem;
+    font-size: 10px;
     white-space: nowrap;
 }
 
@@ -236,37 +387,121 @@
     background: #edf6ef;
     border: 1px solid #d8e9dc;
     border-radius: 7px;
-    font-size: 0.76rem;
+    font-size: 10px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .veterinary-action-link:hover {
-    color: #fff;
+    color: #ffffff;
     background: #247044;
     border-color: #247044;
 }
 
+/* DETALHES DO ATENDIMENTO */
+
+.veterinary-page .details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.veterinary-page .detail-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    background: #f8faf8;
+    border: 1px solid #e9eee9;
+    border-radius: 9px;
+}
+
+.veterinary-page .detail-label {
+    color: #778179;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.veterinary-page .detail-item strong {
+    overflow-wrap: anywhere;
+    color: #26352b;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.veterinary-page .details-section {
+    padding: 17px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.veterinary-page .details-section:last-child {
+    border-bottom: none;
+}
+
+.veterinary-page .details-section h3 {
+    margin: 0 0 8px;
+    color: #315b3d;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.veterinary-page .details-section p {
+    margin: 0;
+    color: #526157;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+/* AÇÕES DOS FORMULÁRIOS E DETALHES */
+
+.veterinary-page .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.veterinary-page .form-actions form {
+    display: flex;
+    margin: 0;
+}
+
 /* ESTADO VAZIO */
 
-.veterinary-card .empty-state {
-    padding: 45px 20px;
+.veterinary-page .empty-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 9px;
+    padding: 38px 20px;
+    text-align: center;
+    background: #f8faf8;
+    border: 1px dashed #d8e3d9;
+    border-radius: 9px;
 }
 
-.veterinary-card .empty-state-icon {
-    font-size: 2.2rem;
+.veterinary-page .empty-state-icon {
+    font-size: 28px;
 }
 
-.veterinary-card .empty-state h3 {
+.veterinary-page .empty-state h3 {
+    margin: 0;
     color: #304638;
-    font-size: 1.05rem;
+    font-size: 15px;
 }
 
-.veterinary-card .empty-state p {
+.veterinary-page .empty-state p {
+    margin: 0 0 8px;
     color: #87928a;
-    font-size: 0.85rem;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 /* RESPONSIVIDADE */
@@ -282,12 +517,24 @@
 }
 
 @media (max-width: 650px) {
-    .veterinary-header {
-        align-items: stretch;
-        flex-direction: column;
+    .veterinary-page {
+        gap: 18px;
     }
 
-    .veterinary-header .btn-primary {
+    .veterinary-page > .page-header,
+    .veterinary-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 21px;
+    }
+
+    .veterinary-page > .page-header h1,
+    .veterinary-header h2 {
+        font-size: 21px;
+    }
+
+    .veterinary-header .btn-primary,
+    .veterinary-header .btn-secondary {
         width: 100%;
     }
 
@@ -296,16 +543,17 @@
     }
 
     .veterinary-indicator {
-        min-height: 105px;
+        min-height: 100px;
     }
 
-    .veterinary-card {
-        padding: 16px;
+    .veterinary-card,
+    .veterinary-page > .content-panel {
+        padding: 16px 13px;
     }
 
     .veterinary-filters {
         grid-template-columns: 1fr;
-        padding: 14px;
+        padding: 13px;
     }
 
     .veterinary-filter-action {
@@ -317,10 +565,26 @@
     .veterinary-filter-action a {
         width: 100%;
     }
+
+    .veterinary-page .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .veterinary-page .form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .veterinary-page .form-actions > *,
+    .veterinary-page .form-actions form,
+    .veterinary-page .form-actions form button {
+        width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .veterinary-table tbody tr,
+    .veterinary-page .data-table tbody tr,
     .veterinary-action-link {
         transition: none;
     }

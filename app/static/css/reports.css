@@ -1,3 +1,4 @@
+
 /* =====================================================
    SIAAG — MÓDULO DE RELATÓRIOS
    Identidade visual institucional
@@ -17,6 +18,14 @@
     max-width: 1550px;
     margin: 0 auto;
     color: var(--report-text);
+}
+
+/* ELEMENTOS EXCLUSIVOS DA IMPRESSÃO */
+
+.report-print-header,
+.report-print-meta,
+.report-print-footer {
+    display: none;
 }
 
 /* CABEÇALHO */
@@ -217,6 +226,29 @@
     border-color: #23965a;
     background: #edf6ef;
     color: #17683a;
+}
+
+/* DATA DE GERAÇÃO DO RELATÓRIO */
+
+.report-description {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 39px;
+    padding: 8px 12px;
+    color: #778179;
+    background: #f4f8f4;
+    border: 1px solid #e1e9e2;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.report-description strong {
+    color: #245b38;
+    font-size: 11px;
+    font-weight: 750;
 }
 
 /* INDICADORES */
@@ -480,6 +512,11 @@
 
     .report-actions .report-button {
         flex: 1;
+    }
+
+    .report-description {
+        justify-content: center;
+        width: 100%;
     }
 
     .report-panel {
