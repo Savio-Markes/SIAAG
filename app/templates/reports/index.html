@@ -1,17 +1,168 @@
 {% extends "base.html" %}
+
 {% block title %}Relatórios | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+{% endblock %}
+
 {% block content %}
 <section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">CONSULTAS E INDICADORES</span><h1>Relatórios</h1><p>Acesse consultas administrativas com base nos registros do sistema.</p></div></header>
-  <div class="mod-report-grid">
-    <article class="mod-report-card"><span class="mod-report-icon">01</span><h2>Atividades agropecuárias</h2><p>Consulte atividades registradas, responsáveis e datas.</p><a href="/relatorios/atividades">Acessar relatório →</a></article>
-    <article class="mod-report-card"><span class="mod-report-icon">02</span><h2>Estoque e movimentações</h2><p>Consulte produtos, entradas, saídas e saldos registrados.</p><a href="/relatorios/estoque">Acessar relatório →</a></article>
-    <article class="mod-report-card"><span class="mod-report-icon">03</span><h2>Histórico de acessos</h2><p>Consulte eventos de acesso registrados para auditoria.</p><a href="/relatorios/historico-acessos">Acessar relatório →</a></article>
-    <article class="mod-report-card"><span class="mod-report-icon">04</span><h2>Patrimônio</h2><p>Consulte bens cadastrados e seus estados de conservação.</p><a href="/patrimonio">Acessar patrimônio →</a></article>
-    <article class="mod-report-card"><span class="mod-report-icon">05</span><h2>Aulas práticas</h2><p>Consulte aulas, disciplinas, turmas e horários.</p><a href="/aulas-praticas">Acessar aulas →</a></article>
-    <article class="mod-report-card"><span class="mod-report-icon">06</span><h2>Pesquisas</h2><p>Consulte projetos, responsáveis e situação atual.</p><a href="/pesquisas">Acessar pesquisas →</a></article>
-  </div>
-  <p class="mod-note">Os relatórios só apresentarão dados reais quando as rotas e consultas ao banco estiverem implementadas.</p>
+
+    <header class="mod-header">
+        <div>
+            <span class="mod-eyebrow">CONSULTAS E INDICADORES</span>
+            <h1>Relatórios</h1>
+            <p>Consulte informações dos registros do Setor Agro.</p>
+        </div>
+    </header>
+
+    <section class="mod-report-card">
+        <h2>Gerar relatório</h2>
+
+        <form method="GET" action="{{ url_for('reports.index') }}">
+
+            <div class="form-group">
+                <label for="tipo">Tipo de relatório</label>
+                <select name="tipo" id="tipo" required>
+                    <option value="">Selecione um relatório</option>
+
+                    {% for item in tipos %}
+                    <option value="{{ item.codigo }}"
+                        {% if tipo_selecionado == item.codigo %}selected{% endif %}>
+                        {{ item.titulo }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data_inicio">Data inicial</label>
+                <input
+                    type="date"
+                    id="data_inicio"
+                    name="data_inicio"
+                    value="{{ data_inicio }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="data_fim">Data final</label>
+                <input
+                    type="date"
+                    id="data_fim"
+                    name="data_fim"
+                    value="{{ data_fim }}"
+                >
+            </div>
+
+            <button type="submit">Gerar relatório</button>
+
+        </form>
+    </section>
+
+    {% if relatorio %}
+
+    <section class="mod-report-card">
+
+        <div class="mod-header">
+            <div>
+                <span class="mod-eyebrow">RESULTADO DA CONSULTA</span>
+                <h2>{{ relatorio.titulo }}</h2>
+                <p>
+                    Período:
+                    {{ relatorio.data_inicio or "Início não informado" }}
+                    até
+                    {{ relatorio.data_fim or "Data atual" }}
+                </p>
+            </div>
+
+            <strong>{{ relatorio.total }} registro(s)</strong>
+        </div>
+
+        {% if relatorio.registros %}
+
+        {% set colunas = {
+            'animais': [
+                ('identificacao', 'Identificação'),
+                ('nome', 'Nome'),
+                ('especie', 'Espécie'),
+                ('raca', 'Raça'),
+                ('sexo', 'Sexo'),
+                ('situacao', 'Situação'),
+                ('localizacao', 'Localização')
+            ],
+            'estoque': [
+                ('produto', 'Produto'),
+                ('tipo', 'Movimentação'),
+                ('quantidade', 'Quantidade'),
+                ('unidade', 'Unidade'),
+                ('data_hora', 'Data'),
+                ('motivo', 'Motivo'),
+                ('responsavel', 'Responsável')
+            ],
+            'atividades': [
+                ('titulo', 'Atividade'),
+                ('tipo', 'Tipo'),
+                ('inicio_em', 'Data'),
+                ('local', 'Local'),
+                ('situacao', 'Situação'),
+                ('responsavel', 'Responsável'),
+                ('animal_identificacao', 'Animal')
+            ],
+            'patrimonio': [
+                ('codigo_tombamento', 'Tombamento'),
+                ('nome', 'Bem'),
+                ('categoria', 'Categoria'),
+                ('localizacao', 'Localização'),
+                ('estado_conservacao', 'Conservação'),
+                ('situacao', 'Situação'),
+                ('responsavel', 'Responsável')
+            ],
+            'veterinaria': [
+                ('animal_identificacao', 'Identificação do animal'),
+                ('animal', 'Animal'),
+                ('data_hora', 'Data'),
+                ('motivo', 'Motivo'),
+                ('procedimento', 'Procedimento'),
+                ('data_retorno', 'Retorno'),
+                ('responsavel', 'Responsável')
+            ]
+        } %}
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        {% for chave, titulo in colunas[relatorio.tipo] %}
+                        <th>{{ titulo }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registro in relatorio.registros %}
+                    <tr>
+                        {% for chave, titulo in colunas[relatorio.tipo] %}
+                        <td>
+                            {{ registro.get(chave) or "-" }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p>Nenhum registro encontrado para os filtros informados.</p>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
 </section>
 {% endblock %}

@@ -1,9 +1,19 @@
 
 # Desenvolvido por: Fábio Barbosa
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from decimal import Decimal, InvalidOperation
 
-from app.permissions import permission_required
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session
+)
+
+from app.permissions import permission_required, possui_permissao
 from app.assets import service
 from app.users.service import listar_usuarios
 
@@ -13,29 +23,77 @@ assets_bp = Blueprint("assets", __name__, url_prefix="/patrimonio")
 
 def _dados_formulario():
     return {
-        "codigo_tombamento": request.form.get("codigo_tombamento", "").strip(),
+        "codigo_tombamento": request.form.get(
+            "codigo_tombamento", ""
+        ).strip(),
         "nome": request.form.get("nome", "").strip(),
         "categoria": request.form.get("categoria", "").strip(),
-        "modelo_descricao": request.form.get("modelo_descricao", "").strip(),
+        "modelo_descricao": request.form.get(
+            "modelo_descricao", ""
+        ).strip(),
         "data_aquisicao": request.form.get("data_aquisicao") or None,
         "localizacao": request.form.get("localizacao", "").strip(),
         "responsavel_id": request.form.get("responsavel_id") or None,
-        "estado_conservacao": request.form.get("estado_conservacao", "").strip(),
+        "estado_conservacao": request.form.get(
+            "estado_conservacao", ""
+        ).strip(),
         "situacao": request.form.get("situacao", "").strip(),
         "observacoes": request.form.get("observacoes", "").strip(),
     }
 
 
 def _usuarios_ativos():
-    return [usuario for usuario in listar_usuarios() if usuario["ativo"]]
+    return [
+        usuario
+        for usuario in listar_usuarios()
+        if usuario["ativo"]
+    ]
 
+
+def _converter_custo_para_centavos(valor):
+    if not valor:
+        return None
+
+    try:
+        valor = Decimal(valor.replace(",", "."))
+
+        if valor < 0 or valor.as_tuple().exponent < -2:
+            raise ValueError
+
+        return int(valor * 100)
+
+    except (InvalidOperation, ValueError):
+        raise service.AssetServiceError(
+            "Informe um custo válido, com até duas casas decimais."
+        )
+
+
+# =========================================================
+# LISTAGEM DE PATRIMÔNIOS
+# =========================================================
 
 @assets_bp.route("/", methods=["GET"])
 @permission_required("patrimonio.visualizar")
 def index():
-    patrimonios = service.listar_patrimonios()
-    return render_template("assets/list.html", patrimonios=patrimonios)
+    try:
+        patrimonios = service.listar_patrimonios()
 
+        return render_template(
+            "assets/list.html",
+            patrimonios=patrimonios
+        )
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        return render_template(
+            "assets/list.html",
+            patrimonios=[]
+        )
+
+
+# =========================================================
+# CADASTRO DE PATRIMÔNIO
+# =========================================================
 
 @assets_bp.route("/novo", methods=["GET", "POST"])
 @permission_required("patrimonio.registrar_manutencao")
@@ -45,48 +103,159 @@ def novo():
     if request.method == "POST":
         try:
             service.cadastrar_patrimonio(_dados_formulario())
-            flash("Patrimônio cadastrado com sucesso.", "success")
+
+            flash(
+                "Patrimônio cadastrado com sucesso.",
+                "success"
+            )
+
             return redirect(url_for("assets.index"))
-
-        except service.AssetServiceError as erro:
-            flash(str(erro), "danger")
-
-    return render_template("assets/form.html", usuarios=usuarios)
-
-
-@assets_bp.route("/<int:patrimonio_id>", methods=["GET"])
-@permission_required("patrimonio.visualizar")
-def detalhe(patrimonio_id):
-    patrimonio = service.buscar_patrimonio(patrimonio_id)
-
-    return render_template(
-        "assets/detail.html",
-        patrimonio=patrimonio
-    )
-
-
-@assets_bp.route("/<int:patrimonio_id>/editar", methods=["GET", "POST"])
-@permission_required("patrimonio.registrar_manutencao")
-def editar(patrimonio_id):
-    patrimonio = service.buscar_patrimonio(patrimonio_id)
-    usuarios = _usuarios_ativos()
-
-    if request.method == "POST":
-        try:
-            service.atualizar_patrimonio(
-                patrimonio_id,
-                _dados_formulario()
-            )
-            flash("Patrimônio atualizado com sucesso.", "success")
-            return redirect(
-                url_for("assets.detalhe", patrimonio_id=patrimonio_id)
-            )
 
         except service.AssetServiceError as erro:
             flash(str(erro), "danger")
 
     return render_template(
         "assets/form.html",
-        patrimonio=patrimonio,
         usuarios=usuarios
+    )
+
+
+# =========================================================
+# DETALHES E HISTÓRICO DE MANUTENÇÕES
+# =========================================================
+
+@assets_bp.route("/<int:patrimonio_id>", methods=["GET"])
+@permission_required("patrimonio.visualizar")
+def detalhe(patrimonio_id):
+    try:
+        patrimonio = service.buscar_patrimonio(patrimonio_id)
+        manutencoes = service.listar_manutencoes(patrimonio_id)
+
+        return render_template(
+            "assets/detail.html",
+            patrimonio=patrimonio,
+            manutencoes=manutencoes
+        )
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        return redirect(url_for("assets.index"))
+
+
+# =========================================================
+# EDIÇÃO DE PATRIMÔNIO
+# =========================================================
+
+@assets_bp.route(
+    "/<int:patrimonio_id>/editar",
+    methods=["GET", "POST"]
+)
+@permission_required("patrimonio.registrar_manutencao")
+def editar(patrimonio_id):
+    try:
+        patrimonio = service.buscar_patrimonio(patrimonio_id)
+        usuarios = _usuarios_ativos()
+
+        if request.method == "POST":
+            service.atualizar_patrimonio(
+                patrimonio_id,
+                _dados_formulario()
+            )
+
+            flash(
+                "Patrimônio atualizado com sucesso.",
+                "success"
+            )
+
+            return redirect(
+                url_for(
+                    "assets.detalhe",
+                    patrimonio_id=patrimonio_id
+                )
+            )
+
+        return render_template(
+            "assets/form.html",
+            patrimonio=patrimonio,
+            usuarios=usuarios
+        )
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        return redirect(
+            url_for(
+                "assets.detalhe",
+                patrimonio_id=patrimonio_id
+            )
+        )
+
+
+# =========================================================
+# REGISTRO DE MANUTENÇÃO
+# =========================================================
+
+@assets_bp.route(
+    "/<int:patrimonio_id>/manutencoes",
+    methods=["POST"]
+)
+@permission_required("patrimonio.visualizar")
+def cadastrar_manutencao(patrimonio_id):
+
+    if not possui_permissao("patrimonio.registrar_manutencao"):
+        return "Acesso não autorizado.", 403
+
+    try:
+        dados = {
+            "data_abertura": request.form.get(
+                "data_abertura", ""
+            ).strip(),
+
+            "tipo": request.form.get(
+                "tipo", ""
+            ).strip(),
+
+            "descricao": request.form.get(
+                "descricao", ""
+            ).strip(),
+
+            "responsavel_fornecedor": request.form.get(
+                "responsavel_fornecedor", ""
+            ).strip(),
+
+            "situacao": request.form.get(
+                "situacao", ""
+            ).strip(),
+
+            "data_conclusao": request.form.get(
+                "data_conclusao"
+            ) or None,
+
+            "proxima_revisao": request.form.get(
+                "proxima_revisao"
+            ) or None,
+
+            "custo_centavos": _converter_custo_para_centavos(
+                request.form.get("custo", "").strip()
+            )
+        }
+
+        service.cadastrar_manutencao(
+            patrimonio_id,
+            dados,
+            session["usuario_id"]
+        )
+
+        flash(
+            "Manutenção registrada com sucesso.",
+            "success"
+        )
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+
+    return redirect(
+        url_for(
+            "assets.detalhe",
+            patrimonio_id=patrimonio_id
+        )
     )

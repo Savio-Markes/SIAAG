@@ -1,324 +1,249 @@
 
-/* =========================================
-   SIAAG - MÓDULO DE PESQUISAS
-   ========================================= */
+/* =====================================
+   SIAAG — MANUTENÇÕES PATRIMONIAIS
+   ===================================== */
 
-.research-page {
-    width: 100%;
-    min-width: 0;
-    color: #26352a;
-}
-
-.research-header {
+.assets-page {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.assets-page .page-header {
+    display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 18px;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: 20px;
 }
 
-.research-header h1 {
-    margin: 0 0 6px;
-    color: #19452b;
-    font-size: 26px;
-    font-weight: 700;
+.assets-page .page-header h1 {
+    color: var(--primary-dark);
+    font-size: 25px;
+    margin-bottom: 6px;
 }
 
-.research-header p {
-    margin: 0;
-    color: #718075;
+.assets-page .page-header p {
+    color: var(--muted);
     font-size: 14px;
 }
 
-.research-panel {
-    width: 100%;
-    padding: 26px;
-    background: #ffffff;
-    border: 1px solid #e0e8e1;
-    border-radius: 12px;
-    box-shadow: 0 4px 18px rgba(31, 68, 42, 0.05);
-}
-
-.research-panel-header {
+.page-actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    gap: 10px;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 24px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid #e5ebe6;
 }
 
-.research-panel-header h2 {
-    margin: 0 0 5px;
-    color: #245c38;
+.assets-page .panel-header h2 {
+    color: var(--primary-dark);
     font-size: 19px;
+    margin-bottom: 6px;
 }
 
-.research-panel-header p {
-    margin: 0;
-    color: #718075;
+.assets-page .panel-header p {
+    color: var(--muted);
     font-size: 13px;
 }
 
-.research-counter {
-    padding: 8px 13px;
-    color: #245c38;
-    background: #eaf3ec;
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
     border-radius: 20px;
+    background: var(--primary-light);
+    color: var(--primary);
     font-size: 12px;
     font-weight: 700;
 }
 
-/* Botões */
+/* Detalhes */
 
-.research-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 9px 14px;
-    border: 1px solid transparent;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+.detail-section {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-.research-button:hover {
-    transform: translateY(-1px);
+.detail-section:last-child {
+    border-bottom: none;
 }
 
-.research-button-primary {
-    min-height: 42px;
-    padding: 11px 17px;
-    color: #ffffff;
-    background: #245c38;
+.detail-section h3 {
+    margin-bottom: 18px;
+    color: var(--primary-dark);
+    font-size: 16px;
 }
 
-.research-button-primary:hover {
-    color: #ffffff;
-    background: #19452b;
-}
-
-.research-button-secondary {
-    color: #245c38;
-    background: #eaf3ec;
-    border-color: #d5e5d8;
-}
-
-.research-button-secondary:hover {
-    background: #dcecdf;
-}
-
-.research-button-edit {
-    color: #465b4b;
-    background: #f3f5f3;
-    border-color: #e0e5e0;
-}
-
-.research-button-edit:hover {
-    background: #e8ece8;
-}
-
-/* Filtros */
-
-.research-filters {
+.detail-grid {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
-    gap: 18px;
-    margin-bottom: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.research-field {
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.detail-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detail-item strong {
+    color: var(--text);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.detail-observations {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Formulário de manutenção */
+
+.asset-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
     display: flex;
     flex-direction: column;
     gap: 7px;
     min-width: 0;
 }
 
-.research-field label {
+.form-group label {
     color: #34483a;
     font-size: 13px;
     font-weight: 600;
 }
 
-.research-field input,
-.research-field select {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
-    min-width: 0;
-    height: 43px;
-    padding: 10px 12px;
-    color: #26352a;
-    background: #ffffff;
+    padding: 11px 13px;
     border: 1px solid #d9e3da;
-    border-radius: 7px;
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.form-group input {
+    min-height: 44px;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
     outline: none;
-    font-size: 13px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(36, 92, 56, .11);
 }
 
-.research-field input:focus,
-.research-field select:focus {
-    border-color: #245c38;
-    box-shadow: 0 0 0 3px rgba(36, 92, 56, 0.10);
+.form-group-full {
+    grid-column: 1 / -1;
 }
 
-/* Tabela */
+/* Histórico */
 
-.research-table-wrapper {
+.table-responsive {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #e5ebe6;
-    border-radius: 9px;
 }
 
-.research-table {
+.data-table {
     width: 100%;
-    min-width: 850px;
     border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 13px 12px;
     text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
 }
 
-.research-table thead {
-    background: #f3f7f3;
-}
-
-.research-table th {
-    padding: 14px 13px;
-    color: #405346;
-    border-bottom: 1px solid #e0e8e1;
-    font-size: 12px;
+.data-table th {
+    color: var(--primary-dark);
+    background: var(--primary-light);
     font-weight: 700;
     white-space: nowrap;
 }
 
-.research-table td {
-    padding: 14px 13px;
-    color: #536257;
-    border-bottom: 1px solid #edf1ed;
-    font-size: 13px;
-    vertical-align: middle;
+.data-table td {
+    color: var(--text);
+    line-height: 1.5;
 }
 
-.research-table tbody tr:last-child td {
-    border-bottom: none;
+.data-table tbody tr:hover {
+    background: #f8faf8;
 }
 
-.research-table tbody tr:hover {
-    background: #f9fbf9;
-}
-
-.research-title {
-    color: #245c38 !important;
-    font-weight: 600;
-}
-
-.research-status {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 10px;
-    color: #245c38;
-    background: #eaf3ec;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.research-actions {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-}
-
-/* Estado vazio */
-
-.research-empty {
-    padding: 35px 15px !important;
-    color: #718075 !important;
+.empty-state {
+    padding: 35px 20px;
     text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
 }
 
-.research-empty strong,
-.research-empty span {
-    display: block;
+.empty-state h3 {
+    color: var(--primary-dark);
+    font-size: 16px;
+    margin-bottom: 8px;
 }
 
-.research-empty strong {
-    margin-bottom: 7px;
-    color: #405346;
-    font-size: 14px;
-}
-
-.research-empty span {
-    font-size: 12px;
-}
-
-.research-no-results {
-    margin: 18px 0 0;
-    padding: 14px;
-    color: #718075;
-    background: #f5f7f5;
-    border-radius: 8px;
+.empty-state p {
+    color: var(--muted);
     font-size: 13px;
-    text-align: center;
 }
 
 /* Responsividade */
 
-@media (max-width: 768px) {
-    .research-panel {
-        padding: 20px;
+@media (max-width: 700px) {
+    .assets-page .page-header {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .research-filters {
+    .detail-grid,
+    .form-grid {
         grid-template-columns: 1fr;
     }
 
-    .research-header {
-        align-items: flex-start;
-    }
-}
-
-@media (max-width: 575px) {
-    .research-header {
-        flex-direction: column;
-        align-items: stretch;
+    .form-group-full {
+        grid-column: auto;
     }
 
-    .research-header h1 {
-        font-size: 22px;
-    }
-
-    .research-button-primary {
+    .page-actions {
         width: 100%;
     }
 
-    .research-panel {
-        padding: 15px;
+    .page-actions a {
+        flex: 1;
+        text-align: center;
     }
 
-    .research-panel-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .research-counter {
-        align-self: flex-start;
-    }
-
-    .research-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .research-actions .research-button {
-        width: 100%;
+    .content-panel {
+        padding: 18px 14px;
     }
 }

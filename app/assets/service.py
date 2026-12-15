@@ -67,3 +67,101 @@ def atualizar_patrimonio(patrimonio_id, dados):
         raise AssetServiceError(
             "Não foi possível atualizar o patrimônio."
         ) from erro
+
+from datetime import date
+
+
+def listar_manutencoes(patrimonio_id):
+    """Consulta o histórico de manutenções de um patrimônio."""
+
+    buscar_patrimonio(patrimonio_id)
+
+    try:
+        return asset_repository.listar_manutencoes(patrimonio_id)
+    except Exception as erro:
+        raise AssetServiceError(
+            "Não foi possível consultar o histórico de manutenções."
+        ) from erro
+
+
+def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
+    """Valida e registra uma manutenção."""
+
+    buscar_patrimonio(patrimonio_id)
+
+    obrigatorios = ["data_abertura", "tipo", "descricao", "situacao"]
+
+    for campo in obrigatorios:
+        if not dados.get(campo):
+            raise AssetServiceError(
+                f"O campo {campo.replace('_', ' ')} é obrigatório."
+            )
+
+    try:
+        data_abertura = date.fromisoformat(dados["data_abertura"])
+
+        data_conclusao = (
+            date.fromisoformat(dados["data_conclusao"])
+            if dados.get("data_conclusao")
+            else None
+        )
+
+        proxima_revisao = (
+            date.fromisoformat(dados["proxima_revisao"])
+            if dados.get("proxima_revisao")
+            else None
+        )
+
+    except (ValueError, TypeError):
+        raise AssetServiceError("Informe datas válidas.")
+
+    if data_conclusao and data_conclusao < data_abertura:
+        raise AssetServiceError(
+            "A data de conclusão não pode ser anterior à abertura."
+        )
+
+    if proxima_revisao and proxima_revisao < data_abertura:
+        raise AssetServiceError(
+            "A próxima revisão não pode ser anterior à abertura."
+        )
+
+    custo = dados.get("custo_centavos")
+
+    if custo not in (None, ""):
+        try:
+            custo = int(custo)
+            if custo < 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            raise AssetServiceError("Informe um custo válido.")
+    else:
+        custo = None
+
+    dados_validos = {
+        "data_abertura": data_abertura,
+        "tipo": dados["tipo"].strip(),
+        "descricao": dados["descricao"].strip(),
+        "responsavel_fornecedor": (
+            dados.get("responsavel_fornecedor") or None
+        ),
+        "custo_centavos": custo,
+        "situacao": dados["situacao"].strip(),
+        "data_conclusao": data_conclusao,
+        "proxima_revisao": proxima_revisao,
+    }
+
+    if not dados_validos["tipo"] or not dados_validos["descricao"]:
+        raise AssetServiceError(
+            "Tipo e descrição não podem ficar vazios."
+        )
+
+    try:
+        return asset_repository.cadastrar_manutencao(
+            patrimonio_id,
+            dados_validos,
+            usuario_id
+        )
+    except Exception as erro:
+        raise AssetServiceError(
+            "Não foi possível registrar a manutenção."
+        ) from erro

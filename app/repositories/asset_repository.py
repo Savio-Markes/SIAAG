@@ -123,3 +123,81 @@ def atualizar_patrimonio(patrimonio_id, dados):
         conexao.commit()
 
         return atualizado
+
+def listar_manutencoes(patrimonio_id):
+    """Lista o histórico de manutenções de um patrimônio."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                m.id,
+                m.patrimonio_id,
+                m.data_abertura,
+                m.tipo,
+                m.descricao,
+                m.responsavel_fornecedor,
+                m.custo_centavos,
+                m.situacao,
+                m.data_conclusao,
+                m.proxima_revisao,
+                m.criado_em,
+                u.nome AS criado_por_nome
+            FROM manutencoes_patrimonio m
+            LEFT JOIN usuarios u ON u.id = m.criado_por
+            WHERE m.patrimonio_id = %s
+            ORDER BY m.data_abertura DESC, m.id DESC
+        """, (patrimonio_id,))
+
+        return cursor.fetchall()
+
+
+def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
+    """Registra uma manutenção vinculada ao patrimônio."""
+
+    conexao = get_db()
+
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO manutencoes_patrimonio (
+                    patrimonio_id,
+                    data_abertura,
+                    tipo,
+                    descricao,
+                    responsavel_fornecedor,
+                    custo_centavos,
+                    situacao,
+                    data_conclusao,
+                    proxima_revisao,
+                    criado_por,
+                    criado_em,
+                    atualizado_em
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, NOW(), NOW()
+                )
+                RETURNING id
+            """, (
+                patrimonio_id,
+                dados["data_abertura"],
+                dados["tipo"],
+                dados["descricao"],
+                dados.get("responsavel_fornecedor"),
+                dados.get("custo_centavos"),
+                dados["situacao"],
+                dados.get("data_conclusao"),
+                dados.get("proxima_revisao"),
+                usuario_id
+            ))
+
+            manutencao = cursor.fetchone()
+            conexao.commit()
+
+            return manutencao["id"]
+
+    except Exception:
+        conexao.rollback()
+        raise

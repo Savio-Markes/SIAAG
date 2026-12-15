@@ -1,4 +1,3 @@
-
 # Desenvolvido por: Fábio Barbosa
 
 from decimal import Decimal, InvalidOperation
@@ -43,6 +42,7 @@ def create_app():
     from app.classes.routes import class_bp
     from app.assets.routes import assets_bp
     from app.research.routes import pesquisas_bp
+    from app.reports.routes import reports_bp
 
     # Registro dos módulos
     app.register_blueprint(auth_bp)
@@ -55,5 +55,6 @@ def create_app():
     app.register_blueprint(class_bp)
     app.register_blueprint(assets_bp)
     app.register_blueprint(pesquisas_bp)
+    app.register_blueprint(reports_bp)
 
     return app
