@@ -136,10 +136,10 @@
 
                 <!-- MANUTENÇÃO -->
                 <li>
-                    <a href="/manutencoes"
-                       class="navigation-link menu-link {% if request.path.startswith('/manutencoes') %}active{% endif %}">
+                    <a href="{{ url_for('assets.index') }}"
+                       class="navigation-link menu-link {% if request.path == '/patrimonio/manutencoes' %}active{% endif %}">
                         <span class="navigation-icon"><i class="icon-maintenance"></i></span>
-                        <span>Manutenção</span>
+                        <span>Manutenções</span>
                     </a>
                 </li>
 

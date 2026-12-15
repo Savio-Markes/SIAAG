@@ -201,3 +201,42 @@ def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
     except Exception:
         conexao.rollback()
         raise
+def listar_todas_manutencoes():
+    """Lista manutenções de todos os patrimônios."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                m.id,
+                m.patrimonio_id,
+                p.codigo_tombamento,
+                p.nome AS patrimonio_nome,
+                p.localizacao AS patrimonio_localizacao,
+                m.data_abertura,
+                m.tipo,
+                m.descricao,
+                m.responsavel_fornecedor,
+                m.custo_centavos,
+                m.situacao,
+                m.data_conclusao,
+                m.proxima_revisao,
+                m.criado_em,
+                u.nome AS criado_por_nome
+            FROM manutencoes_patrimonio m
+            INNER JOIN patrimonios p
+                ON p.id = m.patrimonio_id
+            LEFT JOIN usuarios u
+                ON u.id = m.criado_por
+            ORDER BY
+                CASE
+                    WHEN m.situacao ILIKE '%aberta%' THEN 0
+                    WHEN m.situacao ILIKE '%andamento%' THEN 1
+                    ELSE 2
+                END,
+                m.data_abertura DESC,
+                m.id DESC
+        """)
+
+        return cursor.fetchall()

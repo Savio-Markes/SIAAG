@@ -85,6 +85,7 @@ def index():
 
     except service.AssetServiceError as erro:
         flash(str(erro), "danger")
+
         return render_template(
             "assets/list.html",
             patrimonios=[]
@@ -99,10 +100,13 @@ def index():
 @permission_required("patrimonio.registrar_manutencao")
 def novo():
     usuarios = _usuarios_ativos()
+    patrimonio = None
 
     if request.method == "POST":
+        patrimonio = _dados_formulario()
+
         try:
-            service.cadastrar_patrimonio(_dados_formulario())
+            service.cadastrar_patrimonio(patrimonio)
 
             flash(
                 "Patrimônio cadastrado com sucesso.",
@@ -116,7 +120,8 @@ def novo():
 
     return render_template(
         "assets/form.html",
-        usuarios=usuarios
+        usuarios=usuarios,
+        patrimonio=patrimonio
     )
 
 
@@ -139,6 +144,7 @@ def detalhe(patrimonio_id):
 
     except service.AssetServiceError as erro:
         flash(str(erro), "danger")
+
         return redirect(url_for("assets.index"))
 
 
@@ -157,9 +163,11 @@ def editar(patrimonio_id):
         usuarios = _usuarios_ativos()
 
         if request.method == "POST":
+            dados = _dados_formulario()
+
             service.atualizar_patrimonio(
                 patrimonio_id,
-                _dados_formulario()
+                dados
             )
 
             flash(
@@ -182,6 +190,7 @@ def editar(patrimonio_id):
 
     except service.AssetServiceError as erro:
         flash(str(erro), "danger")
+
         return redirect(
             url_for(
                 "assets.detalhe",
