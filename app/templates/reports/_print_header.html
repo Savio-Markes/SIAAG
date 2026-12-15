@@ -1,0 +1,39 @@
+<div class="report-print-header">
+
+    <div class="report-print-brand">
+        <img
+            src="{{ url_for('static', filename='img/logo.jpg') }}"
+            alt="Logo SIAAG"
+            class="report-print-logo"
+        >
+
+        <div class="report-print-institution">
+            <strong>INSTITUTO FEDERAL DO PIAUÍ</strong>
+            <span>Campus Paulistana</span>
+            <span>Setor Agropecuário · Fazenda Escola</span>
+        </div>
+    </div>
+
+    <div class="report-print-system">
+        <strong>SIAAG</strong>
+        <span>SISTEMA INTEGRADO DE ADMINISTRAÇÃO AGROPECUÁRIA</span>
+    </div>
+
+</div>
+
+<div class="report-print-meta">
+    <span>
+        <strong>Documento:</strong>
+        {{ titulo_relatorio }}
+    </span>
+
+    <span>
+        <strong>Emissão:</strong>
+        {{ now.strftime('%d/%m/%Y às %H:%M') if now is defined else '—' }}
+    </span>
+</div>
+
+<div class="report-print-footer">
+    <span><strong>SIAAG</strong> · IFPI Campus Paulistana</span>
+    <span>Documento gerado pelo sistema para consulta institucional.</span>
+</div>

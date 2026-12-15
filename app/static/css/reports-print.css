@@ -1,0 +1,324 @@
+/* =====================================================
+   SIAAG — DOCUMENTOS E RELATÓRIOS PARA IMPRESSÃO
+   ===================================================== */
+
+.report-print-header,
+.report-print-footer {
+    display: none;
+}
+
+@page {
+    size: A4 landscape;
+    margin: 16mm 13mm 17mm;
+}
+
+@media print {
+    html,
+    body {
+        background: #fff !important;
+        color: #26352b !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .sidebar,
+    .app-header,
+    .app-footer,
+    .sidebar-overlay,
+    .global-messages,
+    .report-actions,
+    .report-filters,
+    button,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-layout,
+    .app-main,
+    .main-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    .reports-page,
+    .report-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }
+
+    /* CABEÇALHO INSTITUCIONAL */
+
+    .report-print-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 0 0 20px !important;
+        padding: 0 0 13px !important;
+        border-bottom: 2px solid #17683a !important;
+        break-inside: avoid;
+    }
+
+    .report-print-brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .report-print-logo {
+        display: block !important;
+        width: 66px !important;
+        height: 66px !important;
+        object-fit: contain !important;
+    }
+
+    .report-print-institution {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .report-print-institution strong {
+        color: #174d2d !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        letter-spacing: .3px;
+    }
+
+    .report-print-institution span {
+        color: #526056 !important;
+        font-size: 9px !important;
+    }
+
+    .report-print-system {
+        text-align: right;
+    }
+
+    .report-print-system strong {
+        display: block;
+        color: #17683a !important;
+        font-size: 17px !important;
+        font-weight: 850 !important;
+        letter-spacing: 1px;
+    }
+
+    .report-print-system span {
+        display: block;
+        margin-top: 3px;
+        color: #778179 !important;
+        font-size: 8px !important;
+        letter-spacing: .8px;
+    }
+
+    /* TÍTULO DO DOCUMENTO */
+
+    .reports-header {
+        display: block !important;
+        margin: 0 0 16px !important;
+        padding: 0 0 12px !important;
+        color: #26352b !important;
+        background: #fff !important;
+        border: 0 !important;
+        border-bottom: 1px solid #dce6de !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .reports-header h1 {
+        margin: 0 0 5px !important;
+        color: #174d2d !important;
+        font-size: 19px !important;
+        font-weight: 800 !important;
+    }
+
+    .reports-header p {
+        color: #66736a !important;
+        font-size: 9px !important;
+    }
+
+    .reports-eyebrow {
+        margin-bottom: 5px !important;
+        color: #34764a !important;
+        font-size: 8px !important;
+    }
+
+    /* INFORMAÇÕES DE EMISSÃO */
+
+    .report-print-meta {
+        display: flex !important;
+        justify-content: space-between;
+        gap: 15px;
+        margin: 0 0 15px !important;
+        padding: 8px 10px !important;
+        background: #f2f6f2 !important;
+        border: 1px solid #dce6de !important;
+        border-radius: 4px !important;
+        color: #526056 !important;
+        font-size: 8px !important;
+        break-inside: avoid;
+    }
+
+    .report-print-meta strong {
+        color: #245b38 !important;
+    }
+
+    /* INDICADORES */
+
+    .report-summary {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+        margin: 0 0 16px !important;
+        break-inside: avoid;
+    }
+
+    .report-summary-card {
+        padding: 11px 13px !important;
+        background: #f6f9f6 !important;
+        border: 1px solid #dce6de !important;
+        border-radius: 5px !important;
+        box-shadow: none !important;
+    }
+
+    .report-summary-card strong {
+        color: #17683a !important;
+        font-size: 19px !important;
+    }
+
+    .report-summary-card span {
+        color: #647168 !important;
+        font-size: 8px !important;
+    }
+
+    /* PAINÉIS */
+
+    .report-panel {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+    }
+
+    .report-panel-header {
+        margin: 0 0 10px !important;
+        padding: 0 0 8px !important;
+        border-bottom: 1px solid #dce6de !important;
+    }
+
+    .report-panel-header h2 {
+        color: #245b38 !important;
+        font-size: 12px !important;
+    }
+
+    .report-panel-header p {
+        color: #778179 !important;
+        font-size: 8px !important;
+    }
+
+    /* TABELAS */
+
+    .report-table-container {
+        width: 100% !important;
+        overflow: visible !important;
+        border: 1px solid #dce6de !important;
+        border-radius: 0 !important;
+    }
+
+    .report-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+    }
+
+    .report-table thead {
+        display: table-header-group !important;
+        background: #eaf2ec !important;
+    }
+
+    .report-table th {
+        padding: 8px 7px !important;
+        color: #174d2d !important;
+        border-bottom: 1px solid #cbd9ce !important;
+        font-size: 8px !important;
+        font-weight: 800 !important;
+        text-align: left !important;
+    }
+
+    .report-table td {
+        padding: 7px !important;
+        color: #35443a !important;
+        border-bottom: 1px solid #e8eee9 !important;
+        font-size: 8px !important;
+        vertical-align: top !important;
+        overflow-wrap: anywhere;
+    }
+
+    .report-table tbody tr:nth-child(even) {
+        background: #f8faf8 !important;
+    }
+
+    .report-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    /* ESTADO VAZIO */
+
+    .report-empty {
+        min-height: 80px !important;
+        padding: 18px !important;
+        background: #f8faf8 !important;
+        border: 1px dashed #cbd9ce !important;
+        border-radius: 4px !important;
+    }
+
+    .report-empty h3 {
+        color: #35443a !important;
+        font-size: 10px !important;
+    }
+
+    .report-empty p {
+        color: #778179 !important;
+        font-size: 8px !important;
+    }
+
+    /* RODAPÉ */
+
+    .report-print-footer {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 18px !important;
+        padding-top: 8px !important;
+        border-top: 1px solid #dce6de !important;
+        color: #778179 !important;
+        font-size: 7px !important;
+        break-inside: avoid;
+    }
+
+    .report-print-footer strong {
+        color: #245b38 !important;
+    }
+
+    a {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+}

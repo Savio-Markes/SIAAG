@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -8,7 +9,7 @@ from flask import (
     request
 )
 
-from app.permissions import permission_required
+from app.permissions import permission_required, possui_permissao
 from app.reports import service, audit_service
 from app.repositories import user_repository, audit_repository
 
@@ -27,7 +28,10 @@ def _agora():
 @reports_bp.route("/")
 @permission_required("relatorios.visualizar")
 def index():
-    return render_template("reports/index.html")
+    return render_template(
+        "reports/index.html",
+        possui_permissao=possui_permissao
+    )
 
 
 @reports_bp.route("/atividades")
@@ -61,6 +65,7 @@ def atividades():
 def estoque():
     try:
         dados = service.obter_relatorio_estoque()
+
     except service.ReportServiceError as erro:
         flash(str(erro), "erro")
         dados = {
@@ -112,7 +117,10 @@ def historico_acessos():
         flash(str(erro), "erro")
 
     except Exception:
-        flash("Não foi possível carregar os filtros da auditoria.", "erro")
+        flash(
+            "Não foi possível carregar os filtros da auditoria.",
+            "erro"
+        )
 
     return render_template(
         "reports/access_history.html",

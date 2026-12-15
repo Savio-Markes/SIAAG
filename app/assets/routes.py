@@ -139,13 +139,45 @@ def detalhe(patrimonio_id):
         return render_template(
             "assets/detail.html",
             patrimonio=patrimonio,
-            manutencoes=manutencoes
+            manutencoes=manutencoes,
+            possui_permissao=possui_permissao
         )
 
     except service.AssetServiceError as erro:
         flash(str(erro), "danger")
 
         return redirect(url_for("assets.index"))
+
+
+# =========================================================
+# EXCLUSÃO DE PATRIMÔNIO
+# =========================================================
+
+@assets_bp.route(
+    "/<int:patrimonio_id>/excluir",
+    methods=["POST"]
+)
+@permission_required("patrimonio.excluir")
+def excluir(patrimonio_id):
+    try:
+        service.excluir_patrimonio(patrimonio_id)
+
+        flash(
+            "Patrimônio excluído com sucesso.",
+            "success"
+        )
+
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+
+        return redirect(
+            url_for(
+                "assets.detalhe",
+                patrimonio_id=patrimonio_id
+            )
+        )
+
+    return redirect(url_for("assets.index"))
 
 
 # =========================================================

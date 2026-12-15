@@ -27,6 +27,21 @@
             >
                 Editar patrimônio
             </a>
+
+            {% if possui_permissao('patrimonio.excluir') %}
+            <form
+                method="POST"
+                action="{{ url_for('assets.excluir', patrimonio_id=patrimonio.id) }}"
+                onsubmit="return confirm('Tem certeza de que deseja excluir este patrimônio? Esta ação não poderá ser desfeita.');"
+            >
+                <button
+                    type="submit"
+                    class="button-danger"
+                >
+                    Excluir patrimônio
+                </button>
+            </form>
+            {% endif %}
         </div>
     </header>
 

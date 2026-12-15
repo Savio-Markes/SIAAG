@@ -1,7 +1,7 @@
 
 /* =====================================================
    SIAAG — VALIDAÇÃO DOS FORMULÁRIOS
-   Etapa atual: testes sem gravação no banco de dados.
+   Cadastro de patrimônio integrado ao Flask.
    ===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -56,7 +56,6 @@ function mostrarFeedback(elemento, mensagem, tipo = "sucesso") {
     elemento.setAttribute("aria-live", erro ? "assertive" : "polite");
     elemento.setAttribute("aria-atomic", "true");
 
-    // Sobe a página até o feedback nos formulários de cadastro.
     if (
         elemento.id === "animal-form-feedback" ||
         elemento.id === "patrimonio-form-feedback"
@@ -172,7 +171,6 @@ function inicializarLogin() {
             return;
         }
 
-        // Não registrar matrícula ou senha no console.
         console.log("SIAAG: dados de autenticação recebidos para teste.");
 
         mostrarFeedback(
@@ -284,59 +282,21 @@ function inicializarCadastroAnimal() {
 
 function inicializarCadastroPatrimonio() {
     const formulario = document.getElementById("patrimonio-form");
-    const feedback = document.getElementById("patrimonio-form-feedback");
 
     if (!formulario) return;
 
     formulario.addEventListener("submit", evento => {
-        evento.preventDefault();
-
-        limparFeedback(feedback);
-
-        const dados = prepararFormulario(formulario);
-
-        if (!validarFormulario(formulario, feedback)) {
-            return;
+        if (!formulario.checkValidity()) {
+            evento.preventDefault();
+            formulario.reportValidity();
         }
 
-        if (!dados.nome) {
-            mostrarFeedback(
-                feedback,
-                "Informe o nome ou a identificação do patrimônio para continuar.",
-                "erro"
-            );
-            return;
-        }
-
-        const aquisicao = converterData(dados.data_aquisicao);
-
-        if (dados.data_aquisicao && !aquisicao) {
-            mostrarFeedback(
-                feedback,
-                "A data de aquisição informada não é válida.",
-                "erro"
-            );
-            return;
-        }
-
-        if (aquisicao && aquisicao > obterHoje()) {
-            mostrarFeedback(
-                feedback,
-                "A data de aquisição não pode ser posterior à data atual.",
-                "erro"
-            );
-            return;
-        }
-
-        console.log("SIAAG: dados do patrimônio recebidos para teste.");
-
-        formulario.reset();
-
-        mostrarFeedback(
-            feedback,
-            "Os dados do patrimônio foram recebidos e validados com sucesso. O cadastro ainda não foi gravado no banco de dados.",
-            "sucesso"
-        );
+        /*
+         * Formulário válido:
+         * permite o envio POST normal ao Flask.
+         * O backend realiza a validação e gravação.
+         * O feedback será apresentado pela mensagem flash.
+         */
     });
 }
 

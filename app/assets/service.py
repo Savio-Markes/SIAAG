@@ -216,6 +216,46 @@ def atualizar_patrimonio(patrimonio_id, dados):
         ) from erro
 
 
+def excluir_patrimonio(patrimonio_id):
+    """Exclui patrimônio somente se não houver histórico de manutenção."""
+
+    try:
+        resultado = asset_repository.excluir_patrimonio(
+            patrimonio_id
+        )
+
+        if resultado == "excluido":
+            return True
+
+        if resultado == "possui_manutencoes":
+            raise AssetServiceError(
+                "Este patrimônio possui histórico de manutenções "
+                "e não pode ser excluído."
+            )
+
+        if resultado == "nao_encontrado":
+            raise AssetServiceError(
+                "Patrimônio não encontrado."
+            )
+
+        raise AssetServiceError(
+            "Não foi possível confirmar a exclusão."
+        )
+
+    except AssetServiceError:
+        raise
+
+    except Exception as erro:
+        logger.exception(
+            "Erro ao excluir patrimônio ID %s.",
+            patrimonio_id
+        )
+
+        raise AssetServiceError(
+            "Ocorreu um erro ao excluir o patrimônio."
+        ) from erro
+
+
 # =========================================================
 # MANUTENÇÕES
 # =========================================================

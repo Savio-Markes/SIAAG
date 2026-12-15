@@ -3,166 +3,44 @@
 {% block title %}Relatórios | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
 {% endblock %}
 
 {% block content %}
-<section class="mod-page">
+<section class="reports-page">
 
-    <header class="mod-header">
+    <header class="reports-header">
         <div>
-            <span class="mod-eyebrow">CONSULTAS E INDICADORES</span>
+            <span class="reports-eyebrow">CONSULTAS E INDICADORES</span>
             <h1>Relatórios</h1>
-            <p>Consulte informações dos registros do Setor Agro.</p>
+            <p>Consulte informações e acompanhe os registros da Fazenda Escola.</p>
         </div>
     </header>
 
-    <section class="mod-report-card">
-        <h2>Gerar relatório</h2>
+    <section class="reports-grid">
 
-        <form method="GET" action="{{ url_for('reports.index') }}">
+        <a href="{{ url_for('reports.atividades') }}" class="report-card">
+            <span class="report-card-icon">▤</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Atividades agropecuárias</h2>
+            <p>Consulte os registros de atividades realizadas na Fazenda Escola.</p>
+        </a>
 
-            <div class="form-group">
-                <label for="tipo">Tipo de relatório</label>
-                <select name="tipo" id="tipo" required>
-                    <option value="">Selecione um relatório</option>
+        <a href="{{ url_for('reports.estoque') }}" class="report-card">
+            <span class="report-card-icon blue">▦</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Estoque</h2>
+            <p>Acompanhe produtos cadastrados, saldos e níveis de estoque.</p>
+        </a>
 
-                    {% for item in tipos %}
-                    <option value="{{ item.codigo }}"
-                        {% if tipo_selecionado == item.codigo %}selected{% endif %}>
-                        {{ item.titulo }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="data_inicio">Data inicial</label>
-                <input
-                    type="date"
-                    id="data_inicio"
-                    name="data_inicio"
-                    value="{{ data_inicio }}"
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="data_fim">Data final</label>
-                <input
-                    type="date"
-                    id="data_fim"
-                    name="data_fim"
-                    value="{{ data_fim }}"
-                >
-            </div>
-
-            <button type="submit">Gerar relatório</button>
-
-        </form>
-    </section>
-
-    {% if relatorio %}
-
-    <section class="mod-report-card">
-
-        <div class="mod-header">
-            <div>
-                <span class="mod-eyebrow">RESULTADO DA CONSULTA</span>
-                <h2>{{ relatorio.titulo }}</h2>
-                <p>
-                    Período:
-                    {{ relatorio.data_inicio or "Início não informado" }}
-                    até
-                    {{ relatorio.data_fim or "Data atual" }}
-                </p>
-            </div>
-
-            <strong>{{ relatorio.total }} registro(s)</strong>
-        </div>
-
-        {% if relatorio.registros %}
-
-        {% set colunas = {
-            'animais': [
-                ('identificacao', 'Identificação'),
-                ('nome', 'Nome'),
-                ('especie', 'Espécie'),
-                ('raca', 'Raça'),
-                ('sexo', 'Sexo'),
-                ('situacao', 'Situação'),
-                ('localizacao', 'Localização')
-            ],
-            'estoque': [
-                ('produto', 'Produto'),
-                ('tipo', 'Movimentação'),
-                ('quantidade', 'Quantidade'),
-                ('unidade', 'Unidade'),
-                ('data_hora', 'Data'),
-                ('motivo', 'Motivo'),
-                ('responsavel', 'Responsável')
-            ],
-            'atividades': [
-                ('titulo', 'Atividade'),
-                ('tipo', 'Tipo'),
-                ('inicio_em', 'Data'),
-                ('local', 'Local'),
-                ('situacao', 'Situação'),
-                ('responsavel', 'Responsável'),
-                ('animal_identificacao', 'Animal')
-            ],
-            'patrimonio': [
-                ('codigo_tombamento', 'Tombamento'),
-                ('nome', 'Bem'),
-                ('categoria', 'Categoria'),
-                ('localizacao', 'Localização'),
-                ('estado_conservacao', 'Conservação'),
-                ('situacao', 'Situação'),
-                ('responsavel', 'Responsável')
-            ],
-            'veterinaria': [
-                ('animal_identificacao', 'Identificação do animal'),
-                ('animal', 'Animal'),
-                ('data_hora', 'Data'),
-                ('motivo', 'Motivo'),
-                ('procedimento', 'Procedimento'),
-                ('data_retorno', 'Retorno'),
-                ('responsavel', 'Responsável')
-            ]
-        } %}
-
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        {% for chave, titulo in colunas[relatorio.tipo] %}
-                        <th>{{ titulo }}</th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for registro in relatorio.registros %}
-                    <tr>
-                        {% for chave, titulo in colunas[relatorio.tipo] %}
-                        <td>
-                            {{ registro.get(chave) or "-" }}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        {% else %}
-
-        <p>Nenhum registro encontrado para os filtros informados.</p>
-
-        {% endif %}
+        <a href="{{ url_for('reports.historico_acessos') }}" class="report-card">
+            <span class="report-card-icon orange">◷</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Histórico de acessos</h2>
+            <p>Consulte as operações registradas pelos usuários no sistema.</p>
+        </a>
 
     </section>
-
-    {% endif %}
 
 </section>
 {% endblock %}

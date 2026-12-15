@@ -30,6 +30,7 @@ PERMISSOES = {
     "pesquisa.registrar",
     "patrimonio.visualizar",
     "patrimonio.registrar_manutencao",
+    "patrimonio.excluir",
     "relatorios.visualizar",
     "auditoria.visualizar"
 }

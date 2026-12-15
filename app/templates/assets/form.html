@@ -30,14 +30,22 @@
             <legend>1. Identificação do patrimônio</legend>
 
             <div class="form-field">
-                <label for="codigo_tombamento">Código de tombamento</label>
+                <label for="codigo_tombamento">
+                    Código de tombamento *
+                </label>
                 <input
                     type="text"
                     id="codigo_tombamento"
                     name="codigo_tombamento"
                     maxlength="100"
+                    required
+                    autocomplete="off"
+                    placeholder="Ex.: TOMB-2026-001"
                     value="{{ patrimonio.codigo_tombamento or '' if patrimonio else '' }}"
                 >
+                <small>
+                    Informe um código exclusivo para identificar este bem.
+                </small>
             </div>
 
             <div class="form-field">

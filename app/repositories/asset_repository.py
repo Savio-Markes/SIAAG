@@ -75,6 +75,73 @@ def codigo_tombamento_existe(codigo_tombamento, ignorar_id=None):
 
 
 # =========================================================
+# EXCLUSÃO DE PATRIMÔNIO
+# =========================================================
+
+def excluir_patrimonio(patrimonio_id):
+    """
+    Exclui um patrimônio somente quando não possui manutenções.
+    Retorna: excluido, possui_manutencoes ou nao_encontrado.
+    """
+
+    conexao = get_db()
+
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                DELETE FROM patrimonios AS p
+                WHERE p.id = %s
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM manutencoes_patrimonio AS m
+                      WHERE m.patrimonio_id = p.id
+                  )
+                RETURNING p.id
+            """, (patrimonio_id,))
+
+            excluido = cursor.fetchone()
+
+            if excluido:
+                conexao.commit()
+                return "excluido"
+
+            cursor.execute("""
+                SELECT 1
+                FROM patrimonios
+                WHERE id = %s
+                LIMIT 1
+            """, (patrimonio_id,))
+
+            existe = cursor.fetchone()
+
+            if not existe:
+                conexao.rollback()
+                return "nao_encontrado"
+
+            cursor.execute("""
+                SELECT 1
+                FROM manutencoes_patrimonio
+                WHERE patrimonio_id = %s
+                LIMIT 1
+            """, (patrimonio_id,))
+
+            possui_manutencoes = cursor.fetchone() is not None
+
+            conexao.rollback()
+
+            if possui_manutencoes:
+                return "possui_manutencoes"
+
+            raise RuntimeError(
+                "Não foi possível confirmar a exclusão do patrimônio."
+            )
+
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+# =========================================================
 # CADASTRO DE PATRIMÔNIO
 # =========================================================
 

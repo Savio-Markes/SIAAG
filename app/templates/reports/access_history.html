@@ -3,227 +3,159 @@
 {% block title %}Auditoria de operações | SIAAG{% endblock %}
 
 {% block page_css %}
-<style>
-    .audit-filters {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 14px;
-        margin: 20px 0;
-        padding: 18px;
-        border: 1px solid var(--border, #e0e8e1);
-        border-radius: 10px;
-        background: var(--surface, #fff);
-    }
-
-    .audit-filters label {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .audit-filters input,
-    .audit-filters select {
-        width: 100%;
-        min-height: 40px;
-        padding: 8px 10px;
-        border: 1px solid var(--border, #dce5dd);
-        border-radius: 7px;
-        background: white;
-    }
-
-    .audit-actions {
-        display: flex;
-        align-items: end;
-        gap: 8px;
-    }
-
-    .audit-actions button,
-    .audit-actions a,
-    .report-print-button {
-        min-height: 40px;
-        padding: 9px 14px;
-        border: 0;
-        border-radius: 7px;
-        background: var(--primary, #245c38);
-        color: white;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .report-print-button {
-        margin: 16px 0;
-    }
-
-    .audit-count {
-        margin: 14px 0;
-        color: var(--muted, #718075);
-        font-size: 14px;
-    }
-
-    @media print {
-        .sidebar,
-        .app-header,
-        .app-footer,
-        .audit-filters,
-        .report-print-button,
-        .global-messages {
-            display: none !important;
-        }
-
-        .app-layout,
-        .app-main,
-        .main-content {
-            display: block !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        body {
-            background: white !important;
-        }
-    }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports-print.css') }}">
 {% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div>
-        <h1>Auditoria de operações</h1>
-        <p>Consulte as operações registradas pelos usuários no SIAAG.</p>
-    </div>
-</section>
+{% set titulo_relatorio = "Relatório de auditoria de operações" %}
 
-<form method="GET" class="audit-filters">
+<section class="reports-page report-content">
 
-    <div>
-        <label for="data_inicio">Data inicial</label>
-        <input
-            type="date"
-            id="data_inicio"
-            name="data_inicio"
-            value="{{ filtros.data_inicio }}"
-        >
-    </div>
+    {% include "reports/_print_header.html" %}
 
-    <div>
-        <label for="data_fim">Data final</label>
-        <input
-            type="date"
-            id="data_fim"
-            name="data_fim"
-            value="{{ filtros.data_fim }}"
-        >
+    <header class="reports-header">
+        <div>
+            <span class="reports-eyebrow">RELATÓRIOS · SEGURANÇA E CONTROLE</span>
+            <h1>Auditoria de operações</h1>
+            <p>Consulte as operações registradas pelos usuários no SIAAG.</p>
+        </div>
+    </header>
+
+    <div class="report-actions">
+        <a href="{{ url_for('reports.index') }}" class="report-button report-button-secondary">
+            ← Voltar aos relatórios
+        </a>
+
+        <button type="button" class="report-button" onclick="window.print()">
+            Imprimir relatório
+        </button>
     </div>
 
-    <div>
-        <label for="usuario">Usuário</label>
-        <select id="usuario" name="usuario">
-            <option value="">Todos os usuários</option>
-            {% for usuario in usuarios %}
-            <option
-                value="{{ usuario.id }}"
-                {% if filtros.usuario == usuario.id|string %}selected{% endif %}
-            >
-                {{ usuario.nome }}
-            </option>
-            {% endfor %}
-        </select>
-    </div>
+    <form method="GET" class="report-filters">
 
-    <div>
-        <label for="modulo">Módulo</label>
-        <select id="modulo" name="modulo">
-            <option value="">Todos os módulos</option>
-            {% for modulo in modulos %}
-            <option
-                value="{{ modulo }}"
-                {% if filtros.modulo == modulo %}selected{% endif %}
-            >
-                {{ modulo }}
-            </option>
-            {% endfor %}
-        </select>
-    </div>
+        <div class="report-filter-group">
+            <label for="data_inicio">Data inicial</label>
+            <input type="date" id="data_inicio" name="data_inicio"
+                   value="{{ filtros.data_inicio }}">
+        </div>
 
-    <div>
-        <label for="acao">Ação</label>
-        <select id="acao" name="acao">
-            <option value="">Todas as ações</option>
-            {% for acao in acoes %}
-            <option
-                value="{{ acao }}"
-                {% if filtros.acao == acao %}selected{% endif %}
-            >
-                {{ acao }}
-            </option>
-            {% endfor %}
-        </select>
-    </div>
+        <div class="report-filter-group">
+            <label for="data_fim">Data final</label>
+            <input type="date" id="data_fim" name="data_fim"
+                   value="{{ filtros.data_fim }}">
+        </div>
 
-    <div class="audit-actions">
-        <button type="submit">Filtrar</button>
-        <a href="{{ url_for('reports.historico_acessos') }}">Limpar</a>
-    </div>
-
-</form>
-
-<div class="audit-count">
-    <strong>{{ registros|length }}</strong> registro(s) encontrado(s).
-    Limite atual: 200 registros por consulta.
-</div>
-
-<button
-    type="button"
-    class="report-print-button"
-    onclick="window.print()"
->
-    Imprimir relatório
-</button>
-
-<section class="content-panel">
-    {% if registros %}
-    <div class="table-responsive">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Data e hora</th>
-                    <th>Usuário</th>
-                    <th>Módulo</th>
-                    <th>Ação</th>
-                    <th>Entidade</th>
-                    <th>ID do registro</th>
-                    <th>Resultado</th>
-                    <th>Detalhes</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for registro in registros %}
-                <tr>
-                    <td>
-                        {{ registro.data_hora.strftime('%d/%m/%Y %H:%M:%S')
-                           if registro.data_hora else '—' }}
-                    </td>
-                    <td>{{ registro.usuario_nome or 'Não identificado' }}</td>
-                    <td>{{ registro.modulo or '—' }}</td>
-                    <td>{{ registro.acao or '—' }}</td>
-                    <td>{{ registro.entidade or '—' }}</td>
-                    <td>{{ registro.registro_id or '—' }}</td>
-                    <td>{{ registro.resultado or '—' }}</td>
-                    <td>{{ registro.detalhes_resumidos or '—' }}</td>
-                </tr>
+        <div class="report-filter-group">
+            <label for="usuario">Usuário</label>
+            <select id="usuario" name="usuario">
+                <option value="">Todos os usuários</option>
+                {% for usuario in usuarios %}
+                <option value="{{ usuario.id }}"
+                    {% if filtros.usuario == usuario.id|string %}selected{% endif %}>
+                    {{ usuario.nome }}
+                </option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+        </div>
+
+        <div class="report-filter-group">
+            <label for="modulo">Módulo</label>
+            <select id="modulo" name="modulo">
+                <option value="">Todos os módulos</option>
+                {% for modulo in modulos %}
+                <option value="{{ modulo }}"
+                    {% if filtros.modulo == modulo %}selected{% endif %}>
+                    {{ modulo }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="report-filter-group">
+            <label for="acao">Ação</label>
+            <select id="acao" name="acao">
+                <option value="">Todas as ações</option>
+                {% for acao in acoes %}
+                <option value="{{ acao }}"
+                    {% if filtros.acao == acao %}selected{% endif %}>
+                    {{ acao }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="report-actions-group">
+            <button type="submit" class="report-button">Filtrar</button>
+            <a href="{{ url_for('reports.historico_acessos') }}"
+               class="report-button report-button-secondary">Limpar</a>
+        </div>
+
+    </form>
+
+    <section class="report-summary">
+        <article class="report-summary-card">
+            <strong>{{ registros|length }}</strong>
+            <span>Registros encontrados · Limite de 200 por consulta</span>
+        </article>
+    </section>
+
+    <section class="report-panel">
+
+        <div class="report-panel-header">
+            <div>
+                <h2>Histórico de operações</h2>
+                <p>Registros de auditoria conforme os filtros aplicados.</p>
+            </div>
+        </div>
+
+        {% if registros %}
+        <div class="report-table-container">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Data e hora</th>
+                        <th>Usuário</th>
+                        <th>Módulo</th>
+                        <th>Ação</th>
+                        <th>Entidade</th>
+                        <th>ID do registro</th>
+                        <th>Resultado</th>
+                        <th>Detalhes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td>
+                            {{ registro.data_hora.strftime('%d/%m/%Y %H:%M:%S')
+                               if registro.data_hora else '—' }}
+                        </td>
+                        <td>{{ registro.usuario_nome or 'Não identificado' }}</td>
+                        <td>{{ registro.modulo or '—' }}</td>
+                        <td>{{ registro.acao or '—' }}</td>
+                        <td>{{ registro.entidade or '—' }}</td>
+                        <td>{{ registro.registro_id or '—' }}</td>
+                        <td>{{ registro.resultado or '—' }}</td>
+                        <td>{{ registro.detalhes_resumidos or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="report-empty">
+            <h3>Nenhum registro encontrado</h3>
+            <p>Não existem operações correspondentes aos filtros informados.</p>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <div class="report-print-footer">
+        <span><strong>SIAAG</strong> · IFPI Campus Paulistana</span>
+        <span>Documento gerado pelo sistema para consulta institucional.</span>
     </div>
-    {% else %}
-    <div class="empty-state">
-        <h3>Nenhum registro encontrado</h3>
-        <p>Não existem operações correspondentes aos filtros informados.</p>
-    </div>
-    {% endif %}
+
 </section>
 {% endblock %}
