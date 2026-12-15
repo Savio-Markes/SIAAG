@@ -3,7 +3,7 @@
 
 from decimal import Decimal, InvalidOperation
 
-from flask import Flask, render_template
+from flask import Flask
 
 from config import Config
 from app.extensions import close_db
@@ -14,7 +14,6 @@ def formatar_quantidade(valor):
 
     try:
         numero = Decimal(str(valor if valor is not None else 0))
-
         texto = format(numero.normalize(), "f")
 
         if "." in texto:
@@ -31,11 +30,9 @@ def create_app():
     app.config.from_object(Config)
 
     app.teardown_appcontext(close_db)
-
-    # Filtro global para formatação de quantidades.
     app.add_template_filter(formatar_quantidade, "quantidade")
 
-    # Importação dos módulos.
+    # Importação dos módulos
     from app.auth.routes import auth_bp
     from app.dashboard.routes import dashboard_bp
     from app.users.routes import users_bp
@@ -44,8 +41,9 @@ def create_app():
     from app.activities.routes import activities_bp
     from app.veterinary.routes import veterinary_bp
     from app.classes.routes import class_bp
+    from app.assets.routes import assets_bp
 
-    # Registro dos módulos.
+    # Registro dos módulos
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(users_bp)
@@ -54,10 +52,6 @@ def create_app():
     app.register_blueprint(activities_bp)
     app.register_blueprint(veterinary_bp)
     app.register_blueprint(class_bp)
-
-    # ROTA TEMPORÁRIA PARA TESTE DO FORMULÁRIO DE PATRIMÔNIO.
-    @app.route("/patrimonio/novo", methods=["GET"])
-    def formulario_patrimonio():
-        return render_template("assets/form.html")
+    app.register_blueprint(assets_bp)
 
     return app

@@ -17,32 +17,32 @@
         </div>
 
         <div class="page-actions">
-            <a href="/patrimonio" class="button-secondary">
+            <a href="{{ url_for('assets.index') }}" class="button-secondary">
                 Voltar
             </a>
 
-            {% if patrimonio is defined and patrimonio %}
-            <a href="/patrimonio/{{ patrimonio.id }}/editar" class="button-primary">
+            <a
+                href="{{ url_for('assets.editar', patrimonio_id=patrimonio.id) }}"
+                class="button-primary"
+            >
                 Editar patrimônio
             </a>
-            {% endif %}
         </div>
     </header>
 
-    {% if patrimonio is defined and patrimonio %}
-
     <section class="content-panel">
+
         <div class="panel-header">
             <div>
-                <h2>{{ patrimonio.nome|default('Patrimônio sem nome') }}</h2>
+                <h2>{{ patrimonio.nome }}</h2>
                 <p>
                     Código de tombamento:
-                    {{ patrimonio.codigo_tombamento|default('Não informado') }}
+                    {{ patrimonio.codigo_tombamento or 'Não informado' }}
                 </p>
             </div>
 
             <span class="status-badge">
-                {{ patrimonio.situacao|default('Situação não informada') }}
+                {{ patrimonio.situacao or 'Não informada' }}
             </span>
         </div>
 
@@ -52,22 +52,22 @@
             <div class="detail-grid">
                 <div class="detail-item">
                     <span>Código de tombamento</span>
-                    <strong>{{ patrimonio.codigo_tombamento|default('Não informado') }}</strong>
+                    <strong>{{ patrimonio.codigo_tombamento or 'Não informado' }}</strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Nome do bem</span>
-                    <strong>{{ patrimonio.nome|default('Não informado') }}</strong>
+                    <strong>{{ patrimonio.nome }}</strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Categoria</span>
-                    <strong>{{ patrimonio.categoria|default('Não informada') }}</strong>
+                    <strong>{{ patrimonio.categoria or 'Não informada' }}</strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Modelo ou descrição</span>
-                    <strong>{{ patrimonio.modelo_descricao|default('Não informado') }}</strong>
+                    <strong>{{ patrimonio.modelo_descricao or 'Não informado' }}</strong>
                 </div>
             </div>
         </div>
@@ -78,12 +78,14 @@
             <div class="detail-grid">
                 <div class="detail-item">
                     <span>Data de aquisição</span>
-                    <strong>{{ patrimonio.data_aquisicao|default('Não informada') }}</strong>
+                    <strong>
+                        {{ patrimonio.data_aquisicao.strftime('%d/%m/%Y') if patrimonio.data_aquisicao else 'Não informada' }}
+                    </strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Localização</span>
-                    <strong>{{ patrimonio.localizacao|default('Não informada') }}</strong>
+                    <strong>{{ patrimonio.localizacao or 'Não informada' }}</strong>
                 </div>
             </div>
         </div>
@@ -94,17 +96,17 @@
             <div class="detail-grid">
                 <div class="detail-item">
                     <span>Responsável</span>
-                    <strong>{{ patrimonio.responsavel|default('Não informado') }}</strong>
+                    <strong>{{ patrimonio.responsavel or 'Não definido' }}</strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Estado de conservação</span>
-                    <strong>{{ patrimonio.estado_conservacao|default('Não informado') }}</strong>
+                    <strong>{{ patrimonio.estado_conservacao or 'Não informado' }}</strong>
                 </div>
 
                 <div class="detail-item">
                     <span>Situação</span>
-                    <strong>{{ patrimonio.situacao|default('Não informada') }}</strong>
+                    <strong>{{ patrimonio.situacao or 'Não informada' }}</strong>
                 </div>
             </div>
         </div>
@@ -113,24 +115,10 @@
             <h3>Observações</h3>
 
             <div class="detail-observations">
-                {{ patrimonio.observacoes|default('Nenhuma observação registrada.') }}
+                {{ patrimonio.observacoes or 'Nenhuma observação registrada.' }}
             </div>
         </div>
+
     </section>
-
-    {% else %}
-
-    <section class="content-panel">
-        <div class="empty-state">
-            <h2>Patrimônio não encontrado</h2>
-            <p>Não foi possível localizar as informações deste patrimônio.</p>
-            <a href="/patrimonio" class="button-primary">
-                Voltar para patrimônio
-            </a>
-        </div>
-    </section>
-
-    {% endif %}
-
 </section>
 {% endblock %}

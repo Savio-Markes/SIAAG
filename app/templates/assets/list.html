@@ -1,15 +1,116 @@
+
 {% extends "base.html" %}
+
 {% block title %}Patrimônio | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>
+{% endblock %}
+
 {% block content %}
 <section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span><h1>Patrimônio</h1><p>Controle os bens, a localização e o estado de conservação dos equipamentos.</p></div><a class="mod-btn mod-btn-primary" href="/patrimonio/novo">＋ Cadastrar bem</a></header>
-  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Bens patrimoniais</h2><p>Consulte os registros de equipamentos e instalações.</p></div><span class="mod-count">{{ patrimonios|length if patrimonios is defined else 0 }} bem(ns)</span></div>
-  <div class="mod-filters"><label>Pesquisar patrimônio<input type="search" data-filter-table="assetsTable" data-filter-column="0,1,2,3" placeholder="Código, nome, categoria ou local"></label><label>Situação<select data-filter-table="assetsTable" data-filter-column="5"><option value="">Todas</option><option>Ativo</option><option>Em manutenção</option><option>Inativo</option></select></label></div>
-  <div class="mod-table-wrap"><table class="mod-table" id="assetsTable"><thead><tr><th>Tombamento</th><th>Bem</th><th>Categoria</th><th>Localização</th><th>Conservação</th><th>Situação</th></tr></thead><tbody>
-  {% for patrimonio in patrimonios|default([]) %}<tr><td>{{ patrimonio.codigo_tombamento|default('—') }}</td><td class="mod-primary-cell">{{ patrimonio.nome|default('—') }}</td><td>{{ patrimonio.categoria|default('—') }}</td><td>{{ patrimonio.localizacao|default('—') }}</td><td>{{ patrimonio.estado_conservacao|default('—') }}</td><td><span class="mod-status">{{ patrimonio.situacao|default('Ativo') }}</span></td></tr>
-  {% else %}<tr><td colspan="6" class="mod-empty">Nenhum bem patrimonial cadastrado.</td></tr>{% endfor %}
-  </tbody></table></div><p class="mod-no-results" hidden>Nenhum bem corresponde aos filtros.</p></section>
+
+    <header class="mod-header">
+        <div>
+            <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
+            <h1>Patrimônio</h1>
+            <p>Controle os bens, a localização e o estado de conservação dos equipamentos.</p>
+        </div>
+
+        <a class="mod-btn mod-btn-primary" href="{{ url_for('assets.novo') }}">
+            ＋ Cadastrar bem
+        </a>
+    </header>
+
+    <section class="mod-panel">
+
+        <div class="mod-panel-head">
+            <div>
+                <h2>Bens patrimoniais</h2>
+                <p>Consulte os registros de equipamentos e instalações.</p>
+            </div>
+
+            <span class="mod-count">{{ patrimonios|length }} bem(ns)</span>
+        </div>
+
+        <div class="mod-filters">
+            <label>
+                Pesquisar patrimônio
+                <input
+                    type="search"
+                    data-filter-table="assetsTable"
+                    data-filter-column="0,1,2,3"
+                    placeholder="Código, nome, categoria ou local"
+                >
+            </label>
+
+            <label>
+                Situação
+                <select data-filter-table="assetsTable" data-filter-column="5">
+                    <option value="">Todas</option>
+                    <option>Ativo</option>
+                    <option>Em manutenção</option>
+                    <option>Inativo</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="mod-table-wrap">
+            <table class="mod-table" id="assetsTable">
+
+                <thead>
+                    <tr>
+                        <th>Tombamento</th>
+                        <th>Bem</th>
+                        <th>Categoria</th>
+                        <th>Localização</th>
+                        <th>Conservação</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for patrimonio in patrimonios %}
+                    <tr>
+                        <td>{{ patrimonio.codigo_tombamento or '—' }}</td>
+
+                        <td class="mod-primary-cell">
+                            <a href="{{ url_for('assets.detalhe', patrimonio_id=patrimonio.id) }}">
+                                {{ patrimonio.nome }}
+                            </a>
+                        </td>
+
+                        <td>{{ patrimonio.categoria or '—' }}</td>
+                        <td>{{ patrimonio.localizacao or '—' }}</td>
+                        <td>{{ patrimonio.estado_conservacao or '—' }}</td>
+
+                        <td>
+                            <span class="mod-status">
+                                {{ patrimonio.situacao or 'Ativo' }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="mod-empty">
+                            Nenhum bem patrimonial cadastrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="mod-no-results" hidden>
+            Nenhum bem corresponde aos filtros.
+        </p>
+
+    </section>
 </section>
 {% endblock %}

@@ -24,313 +24,249 @@
 </head>
 
 <body>
-    <div class="app-layout">
+<div class="app-layout">
 
-        <aside class="sidebar" id="menu-principal" aria-label="Navegação principal">
+    <aside class="sidebar" id="menu-principal" aria-label="Navegação principal">
 
-            <div class="sidebar-brand">
-                <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
-                    <div class="sidebar-logo-area">
-                        <img
-                            src="{{ url_for('static', filename='img/logo.jpg') }}"
-                            alt="Logo do SIAAG"
-                            class="sidebar-logo"
-                        >
-                    </div>
-                </a>
-            </div>
-
-            <nav class="sidebar-navigation">
-                <h2 class="navigation-title">MENU PRINCIPAL</h2>
-
-                <ul class="navigation-list">
-
-                    <li>
-                        <a
-                            href="{{ url_for('dashboard.index') }}"
-                            class="navigation-link menu-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
-                            {% if request.endpoint == 'dashboard.index' %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-dashboard"></i>
-                            </span>
-                            <span>Painel inicial</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('animals.painel') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/animais') %}active{% endif %}"
-                            {% if request.path.startswith('/animais') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-animals"></i>
-                            </span>
-                            <span>Animais</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('inventory.index') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}"
-                            {% if request.path.startswith('/estoque') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-stock"></i>
-                            </span>
-                            <span>Estoque</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('atividades.index') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}"
-                            {% if request.path.startswith('/atividades') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-activities"></i>
-                            </span>
-                            <span>Atividades agropecuárias</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <h2 class="navigation-title">SAÚDE ANIMAL</h2>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('veterinaria.index') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}"
-                            {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-veterinary"></i>
-                            </span>
-                            <span>Veterinária</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('veterinaria.ocorrencias') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}"
-                            {% if request.path.startswith('/veterinaria/ocorrencias') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-veterinary"></i>
-                            </span>
-                            <span>Intercorrências clínicas e sanitárias</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <h2 class="navigation-title">ENSINO E PESQUISA</h2>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('classes.index') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}"
-                            {% if request.path.startswith('/aulas-praticas') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-classes"></i>
-                            </span>
-                            <span>Aulas práticas</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
-                            <span class="navigation-icon">
-                                <i class="icon-research"></i>
-                            </span>
-                            <span>Pesquisa</span>
-                        </span>
-                    </li>
-
-                    <li>
-                        <h2 class="navigation-title">ADMINISTRAÇÃO</h2>
-                    </li>
-
-                    <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Rota principal ainda não implementada">
-                            <span class="navigation-icon">
-                                <i class="icon-property"></i>
-                            </span>
-                            <span>Patrimônio</span>
-                        </span>
-                    </li>
-
-                    <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
-                            <span class="navigation-icon">
-                                <i class="icon-maintenance"></i>
-                            </span>
-                            <span>Manutenção</span>
-                        </span>
-                    </li>
-
-                    <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
-                            <span class="navigation-icon">
-                                <i class="icon-reports"></i>
-                            </span>
-                            <span>Relatórios</span>
-                        </span>
-                    </li>
-
-                    <li>
-                        <a
-                            href="{{ url_for('users.painel') }}"
-                            class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}"
-                            {% if request.path.startswith('/usuarios') %}aria-current="page"{% endif %}
-                        >
-                            <span class="navigation-icon">
-                                <i class="icon-users"></i>
-                            </span>
-                            <span>Usuários</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <span class="navigation-link menu-link" aria-disabled="true" title="Módulo ainda não implementado">
-                            <span class="navigation-icon">
-                                <i class="icon-audit"></i>
-                            </span>
-                            <span>Auditoria</span>
-                        </span>
-                    </li>
-
-                </ul>
-            </nav>
-
-            <div class="sidebar-bottom">
-
-                <div class="sidebar-institution">
+        <div class="sidebar-brand">
+            <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
+                <div class="sidebar-logo-area">
                     <img
-                        src="{{ url_for('static', filename='img/ifpi-simbolo-transparente.png') }}"
-                        alt="Instituto Federal do Piauí"
-                        class="sidebar-ifpi-logo"
+                        src="{{ url_for('static', filename='img/logo.jpg') }}"
+                        alt="Logo do SIAAG"
+                        class="sidebar-logo"
                     >
-
-                    <div class="sidebar-institution-text">
-                        <strong>INSTITUTO FEDERAL DO PIAUÍ</strong>
-                        <span>Campus Paulistana</span>
-                    </div>
                 </div>
+            </a>
+        </div>
 
-                <div class="sidebar-version">
-                    <span>SIAAG</span>
-                    <span>Ambiente de desenvolvimento</span>
+        <nav class="sidebar-navigation">
+            <h2 class="navigation-title">MENU PRINCIPAL</h2>
+
+            <ul class="navigation-list">
+
+                <li>
+                    <a href="{{ url_for('dashboard.index') }}"
+                       class="navigation-link menu-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-dashboard"></i></span>
+                        <span>Painel inicial</span>
+                    </a>
+                </li>
+
+                <li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>
+
+                <li>
+                    <a href="{{ url_for('animals.painel') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/animais') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-animals"></i></span>
+                        <span>Animais</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('inventory.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-stock"></i></span>
+                        <span>Estoque</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('atividades.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-activities"></i></span>
+                        <span>Atividades agropecuárias</span>
+                    </a>
+                </li>
+
+                <li><h2 class="navigation-title">SAÚDE ANIMAL</h2></li>
+
+                <li>
+                    <a href="{{ url_for('veterinaria.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-veterinary"></i></span>
+                        <span>Veterinária</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('veterinaria.ocorrencias') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-veterinary"></i></span>
+                        <span>Intercorrências clínicas e sanitárias</span>
+                    </a>
+                </li>
+
+                <li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>
+
+                <li>
+                    <a href="{{ url_for('classes.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-classes"></i></span>
+                        <span>Aulas práticas</span>
+                    </a>
+                </li>
+
+                <li>
+                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                        <span class="navigation-icon"><i class="icon-research"></i></span>
+                        <span>Pesquisa — em implementação</span>
+                    </span>
+                </li>
+
+                <li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>
+
+                <li>
+                    <a href="{{ url_for('assets.index') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/patrimonio') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-property"></i></span>
+                        <span>Patrimônio</span>
+                    </a>
+                </li>
+
+                <li>
+                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                        <span class="navigation-icon"><i class="icon-maintenance"></i></span>
+                        <span>Manutenção — em implementação</span>
+                    </span>
+                </li>
+
+                <li>
+                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                        <span class="navigation-icon"><i class="icon-reports"></i></span>
+                        <span>Relatórios — em implementação</span>
+                    </span>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('users.painel') }}"
+                       class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}">
+                        <span class="navigation-icon"><i class="icon-users"></i></span>
+                        <span>Usuários</span>
+                    </a>
+                </li>
+
+                <li>
+                    <span class="navigation-link menu-link" aria-disabled="true" title="Módulo em implementação">
+                        <span class="navigation-icon"><i class="icon-audit"></i></span>
+                        <span>Auditoria — em implementação</span>
+                    </span>
+                </li>
+
+            </ul>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-institution">
+                <img
+                    src="{{ url_for('static', filename='img/ifpi-simbolo-transparente.png') }}"
+                    alt="Instituto Federal do Piauí"
+                    class="sidebar-ifpi-logo"
+                >
+
+                <div class="sidebar-institution-text">
+                    <strong>INSTITUTO FEDERAL DO PIAUÍ</strong>
+                    <span>Campus Paulistana</span>
+                </div>
+            </div>
+
+            <div class="sidebar-version">
+                <span>SIAAG</span>
+                <span>Ambiente de desenvolvimento</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay"></div>
+
+    <div class="app-main">
+
+        <header class="app-header">
+            <div class="header-left">
+
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    aria-label="Abrir menu de navegação"
+                    aria-controls="menu-principal"
+                    aria-expanded="false"
+                >☰</button>
+
+                <div class="header-title-group">
+                    <p class="header-institution">IFPI — Campus Paulistana</p>
+                    <h1 class="header-title">Fazenda Escola</h1>
                 </div>
 
             </div>
-        </aside>
 
-        <div class="sidebar-overlay"></div>
+            <div class="header-user-area">
 
-        <div class="app-main">
+                <span class="header-notifications"
+                      role="img"
+                      aria-label="Notificações"
+                      title="Notificações">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                </span>
 
-            <header class="app-header">
-                <div class="header-left">
-
-                    <button
-                        type="button"
-                        class="menu-toggle"
-                        aria-label="Abrir menu de navegação"
-                        aria-controls="menu-principal"
-                        aria-expanded="false"
-                    >
-                        ☰
-                    </button>
-
-                    <div class="header-title-group">
-                        <p class="header-institution">
-                            IFPI — Campus Paulistana
-                        </p>
-                        <h1 class="header-title">Fazenda Escola</h1>
+                <div class="header-user">
+                    <div class="user-avatar" aria-hidden="true">
+                        {{ session.get('usuario_nome', 'U')[:1]|upper }}
                     </div>
 
+                    <div class="user-information">
+                        <strong>{{ session.get('usuario_nome', 'Usuário') }}</strong>
+                        <span>{{ session.get('funcao_referencia', 'Usuário do sistema') }}</span>
+                    </div>
                 </div>
 
-                <div class="header-user-area">
-
-                    <span
-                        class="header-notifications"
-                        role="img"
-                        aria-label="Notificações"
-                        title="Notificações"
-                    >
+                {% if session.get('usuario_id') %}
+                <form
+                    action="{{ url_for('auth.logout') }}"
+                    method="POST"
+                    class="logout-form"
+                    onsubmit="return confirm('Deseja realmente sair do SIAAG?');"
+                >
+                    <button type="submit" class="logout-button">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                            <path d="M10 21h4"></path>
+                            <path d="M10 17l5-5-5-5"></path>
+                            <path d="M15 12H3"></path>
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
                         </svg>
-                    </span>
+                        <span>Sair</span>
+                    </button>
+                </form>
+                {% endif %}
 
-                    <div class="header-user">
-                        <div class="user-avatar" aria-hidden="true">
-                            {{ session.get('usuario_nome', 'U')[:1]|upper }}
-                        </div>
+            </div>
+        </header>
 
-                        <div class="user-information">
-                            <strong>
-                                {{ session.get('usuario_nome', 'Usuário') }}
-                            </strong>
-                            <span>Usuário do sistema</span>
-                        </div>
-                    </div>
+        <main class="main-content" id="conteudo-principal" tabindex="-1">
 
-                    {% if session.get('usuario_id') %}
-                    <form
-                        action="{{ url_for('auth.logout') }}"
-                        method="POST"
-                        class="logout-form"
-                        onsubmit="return confirm('Deseja realmente sair do SIAAG?');"
-                    >
-                        <button type="submit" class="logout-button">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M10 17l5-5-5-5"></path>
-                                <path d="M15 12H3"></path>
-                                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
-                            </svg>
-                            <span>Sair</span>
-                        </button>
-                    </form>
+            <section class="global-messages"
+                     aria-label="Mensagens do sistema"
+                     aria-live="polite">
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        {% for categoria, mensagem in mensagens %}
+                            <div
+                                class="message message-{{ categoria }}"
+                                role="{% if categoria == 'erro' %}alert{% else %}status{% endif %}"
+                            >
+                                {{ mensagem }}
+                            </div>
+                        {% endfor %}
                     {% endif %}
+                {% endwith %}
+            </section>
 
-                </div>
-            </header>
+            {% block content %}{% endblock %}
 
-            <main class="main-content" id="conteudo-principal" tabindex="-1">
-
-                <section class="global-messages" aria-label="Mensagens do sistema" aria-live="polite">
-                    {% with mensagens = get_flashed_messages(with_categories=true) %}
-                        {% if mensagens %}
-                            {% for categoria, mensagem in mensagens %}
-                                <div
-                                    class="message message-{{ categoria }}"
-                                    role="{% if categoria == 'erro' %}alert{% else %}status{% endif %}"
-                                >
-                                    {{ mensagem }}
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
-                </section>
-
-                {% block content %}{% endblock %}
-
-            </main>
-        </div>
+        </main>
     </div>
+</div>
 </body>
 </html>
