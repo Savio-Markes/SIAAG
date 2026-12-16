@@ -255,6 +255,56 @@
     font-weight: 700;
 }
 
+/* Ações da tabela: botões alinhados e com hierarquia visual */
+.mod-page .class-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.mod-page .class-row-actions .class-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #d8e5dc;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.mod-page .class-row-actions .class-action-view {
+    border-color: #cfe2d4;
+    background: #edf6ef;
+    color: #286b43;
+}
+
+.mod-page .class-row-actions .class-action-view:hover {
+    border-color: #286b43;
+    background: #286b43;
+    color: #fff;
+    text-decoration: none;
+}
+
+.mod-page .class-row-actions .class-action-edit {
+    border-color: #d8e1e8;
+    background: #f2f5f8;
+    color: #40586b;
+}
+
+.mod-page .class-row-actions .class-action-edit:hover {
+    border-color: #647d91;
+    background: #647d91;
+    color: #fff;
+    text-decoration: none;
+}
+
 .mod-page .inline-delete-form {
     display: inline-flex;
     margin-left: 10px;
