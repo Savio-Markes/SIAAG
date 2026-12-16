@@ -110,7 +110,9 @@ def detalhe(id):
             "research/detail.html",
             pesquisa=pesquisa,
             participantes=participantes,
-            pode_editar=possui_permissao("pesquisa.registrar")
+            pode_editar=possui_permissao("pesquisa.registrar"),
+            motivos_exclusao=service.MOTIVOS_EXCLUSAO,
+            csrf_token=_csrf_token()
         )
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
