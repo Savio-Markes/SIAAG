@@ -84,8 +84,11 @@
     width: 100%;
     max-width: 190px;
     height: 64px;
+    padding: 0;
     object-fit: contain;
     background: transparent;
+    border: 0;
+    border-radius: 0;
 }
 
 .sidebar-brand-text {
