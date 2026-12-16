@@ -67,10 +67,15 @@
     font-weight: 700;
 }
 
-.header-siaag-logo {
+.header-title-group .header-siaag-logo {
     display: block;
-    width: 148px;
-    height: 42px;
+    flex: 0 0 auto;
+    width: 112px !important;
+    min-width: 112px;
+    max-width: 112px;
+    height: 32px !important;
+    min-height: 32px;
+    max-height: 32px;
     object-fit: contain;
     object-position: left center;
 }
