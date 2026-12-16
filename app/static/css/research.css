@@ -86,3 +86,19 @@
     .research-detail-heading > * { width:100%; }
     .research-participant-list li { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Exclusão justificada de projeto */
+.research-delete-panel { margin-top:18px; border:1px solid #efdada; }
+.research-delete-form { display:flex; flex-direction:column; gap:16px; max-width:760px; }
+.research-delete-form .research-field textarea { min-height:105px; }
+.research-delete-actions { display:flex; justify-content:flex-end; }
+.research-delete-button {
+    min-height:40px; padding:9px 17px; border:1px solid #b83d3d;
+    border-radius:8px; background:#b83d3d; color:#fff;
+    font-size:13px; font-weight:700; cursor:pointer;
+}
+.research-delete-button:hover { background:#982e2e; border-color:#982e2e; }
+@media (max-width:600px) {
+    .research-delete-actions, .research-delete-button { width:100%; }
+}
