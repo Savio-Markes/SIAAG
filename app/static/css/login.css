@@ -782,3 +782,40 @@
         padding-top: 12px;
     }
 }
+
+
+/* Rodapé mais discreto, próximo à borda inferior */
+.login-panel {
+    padding-bottom: 7px;
+}
+
+.login-footer {
+    margin-bottom: -2px;
+    padding-top: 9px;
+    opacity: .58;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    margin-bottom: 7px;
+    opacity: .72;
+}
+
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #89948b;
+    font-weight: 400;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        padding-bottom: 12px;
+    }
+
+    .login-footer {
+        margin-bottom: 0;
+    }
+}
