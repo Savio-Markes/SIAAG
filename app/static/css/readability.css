@@ -1,0 +1,90 @@
+/* SIAAG — ajuste global de legibilidade
+   Aumentos discretos, preservando hierarquia e identidade visual. */
+
+body {
+    font-size: 16px;
+}
+
+/* Navegação e identificação */
+.navigation-link {
+    font-size: 14px;
+}
+
+.navigation-title {
+    font-size: 10px;
+}
+
+.sidebar-brand-text strong {
+    font-size: 21px;
+}
+
+.sidebar-brand-text span,
+.sidebar-footer,
+.sidebar-version {
+    font-size: 11px;
+}
+
+.header-institution,
+.header-user .user-information span {
+    font-size: 12px;
+}
+
+.header-user .user-information strong {
+    font-size: 14px;
+}
+
+/* Conteúdo, títulos auxiliares e formulários */
+.form-field label,
+.mod-filters label {
+    font-size: 14px;
+}
+
+.form-field small,
+.form-required-note p,
+.panel-header p,
+.mod-panel-head p {
+    font-size: 13px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    font-size: 15px;
+}
+
+.button-primary,
+.button-secondary,
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+    font-size: 14px;
+}
+
+/* Tabelas: leitura confortável sem aumentar excessivamente a altura */
+table th,
+.mod-table th {
+    font-size: 11px;
+}
+
+table td,
+.mod-table td {
+    font-size: 13px;
+}
+
+/* Textos auxiliares e mensagens */
+.message,
+.global-messages .message {
+    font-size: 14px;
+}
+
+.status-badge,
+.user-status,
+.badge {
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .navigation-link {
+        font-size: 14px;
+    }
+}
