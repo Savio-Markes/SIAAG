@@ -136,7 +136,7 @@ def listar_usuarios_ativos():
             """
             SELECT id, nome
             FROM usuarios
-            WHERE ativo = 1
+            WHERE ativo IS TRUE
             ORDER BY nome ASC
             """
         )
