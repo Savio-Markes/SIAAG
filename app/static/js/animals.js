@@ -77,15 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const container = document.createElement("div");
         container.className = "animal-identification";
 
-        const icone = document.createElement("span");
-        icone.className = "animal-species-icon";
-        icone.setAttribute("aria-hidden", "true");
-
-        const desenhoIcone = document.createElement("i");
-        desenhoIcone.setAttribute("data-lucide", obterIconeEspecie());
-        desenhoIcone.setAttribute("aria-hidden", "true");
-        icone.appendChild(desenhoIcone);
-
         const textos = document.createElement("div");
         textos.className = "animal-identification-text";
 
@@ -97,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nome.textContent = animal.nome || "Nome não informado";
 
         textos.append(identificacao, nome);
-        container.append(icone, textos);
+        container.appendChild(textos);
         celula.appendChild(container);
 
         return celula;
