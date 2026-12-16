@@ -1007,3 +1007,12 @@
     background: linear-gradient(90deg, #7f9a83 0%, #657c69 55%, #899b91 100%);
     opacity: .55;
 }
+
+
+/* Todas as letras do rodapé em branco */
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #ffffff !important;
+}
