@@ -71,5 +71,37 @@
             {% endif %}
         </div>
     </section>
+
+    {% if pode_editar %}
+    <section class="mod-panel research-delete-panel">
+        <div class="mod-panel-head">
+            <div>
+                <h2>Excluir projeto</h2>
+                <p>A exclusão remove o projeto e seus participantes. O motivo e a justificativa ficarão registrados na auditoria.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('pesquisas.excluir', id=pesquisa.id) }}" class="research-delete-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="research-field">
+                Motivo da exclusão
+                <select name="motivo" required>
+                    <option value="">Selecione o motivo</option>
+                    {% for motivo in motivos_exclusao %}
+                    <option value="{{ motivo }}">{{ motivo }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="research-field">
+                Justificativa
+                <textarea name="justificativa" rows="4" maxlength="1000" required placeholder="Explique por que este projeto precisa ser excluído."></textarea>
+                <small>Máximo de 1.000 caracteres. Esta informação será registrada na auditoria.</small>
+            </label>
+            <div class="research-delete-actions">
+                <button type="submit" class="research-delete-button" onclick="return confirm('Confirma a exclusão definitiva deste projeto? Esta ação não poderá ser desfeita.');">Excluir projeto</button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
 </section>
 {% endblock %}
