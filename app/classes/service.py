@@ -462,3 +462,23 @@ def editar_aula(
 
     except Exception as erro:
         _tratar_erro_repositorio(erro)
+
+# ============================================================
+# EXCLUSÃO
+# ============================================================
+
+def excluir_aula(aula_id, excluido_por, professor_id=None):
+    aula_id = _validar_identificador(aula_id, "aula")
+    excluido_por = _validar_usuario(excluido_por)
+
+    if professor_id is not None:
+        professor_id = _validar_identificador(professor_id, "professor")
+
+    try:
+        return class_repository.excluir_aula(
+            aula_id=aula_id,
+            excluido_por=excluido_por,
+            professor_id=professor_id
+        )
+    except Exception as erro:
+        _tratar_erro_repositorio(erro)
