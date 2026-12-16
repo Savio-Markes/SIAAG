@@ -195,27 +195,19 @@
                         <td>{{ aula.situacao or '—' }}</td>
 
                         <td>
-                            <a href="{{ url_for('classes.detalhe', id=aula.id) }}">
-                                Visualizar
-                            </a>
+                            <div class="class-row-actions">
+                                <a href="{{ url_for('classes.detalhe', id=aula.id) }}"
+                                   class="class-action-btn class-action-view">
+                                    Visualizar
+                                </a>
 
-                            {% if pode_registrar %}
-                            |
-                            <a href="{{ url_for('classes.editar', id=aula.id) }}">
-                                Editar
-                            </a>
-                            {% endif %}
-                            {% if pode_registrar %}
-                            <form method="POST"
-                                  action="{{ url_for('classes.excluir', id=aula.id) }}"
-                                  class="inline-delete-form"
-                                  onsubmit="return confirm('Deseja realmente excluir esta aula prática?');">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                <button type="submit" class="btn btn-danger">
-                                    Excluir
-                                </button>
-                            </form>
-                            {% endif %}
+                                {% if pode_registrar %}
+                                <a href="{{ url_for('classes.editar', id=aula.id) }}"
+                                   class="class-action-btn class-action-edit">
+                                    Editar
+                                </a>
+                                {% endif %}
+                            </div>
                         </td>
 
                     </tr>
