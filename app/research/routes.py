@@ -139,3 +139,26 @@ def editar(id):
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
         return redirect(url_for("pesquisas.index"))
+
+
+
+@pesquisas_bp.route("/<int:id>/excluir", methods=["POST"])
+@permission_required("pesquisa.registrar")
+def excluir(id):
+    _validar_csrf()
+    usuario_id = session.get("usuario_id")
+
+    try:
+        # Confirma que o usuário possui vínculo com este projeto.
+        service.buscar_pesquisa(id, usuario_id)
+        service.excluir_pesquisa(
+            id,
+            request.form.get("motivo"),
+            request.form.get("justificativa"),
+            usuario_id
+        )
+        flash("Projeto de pesquisa excluído com sucesso.", "sucesso")
+        return redirect(url_for("pesquisas.index"))
+    except service.ResearchServiceError as erro:
+        flash(str(erro), "erro")
+        return redirect(url_for("pesquisas.detalhe", id=id))
