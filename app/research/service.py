@@ -136,6 +136,19 @@ def _validar_dados(dados):
                 "O responsável selecionado não existe ou está inativo."
             )
 
+    participantes_ids = dados.get("participantes_ids") or []
+    if not isinstance(participantes_ids, (list, tuple)):
+        raise ResearchServiceError("A lista de participantes é inválida.")
+    participantes_validos = []
+    for valor in participantes_ids:
+        participante_id = _identificador(valor, "participante")
+        if participante_id and participante_id not in participantes_validos:
+            participantes_validos.append(participante_id)
+    if participantes_validos:
+        ids_ativos = {int(usuario["id"]) for usuario in research_repository.listar_usuarios_ativos()}
+        if any(pid not in ids_ativos for pid in participantes_validos):
+            raise ResearchServiceError("Um dos participantes não existe ou está inativo.")
+
     return {
         "titulo": titulo,
         "objetivo": _texto(dados.get("objetivo"), "objetivo"),
@@ -145,7 +158,8 @@ def _validar_dados(dados):
         "fim_em": fim_em,
         "andamento": _texto(dados.get("andamento"), "andamento"),
         "situacao": situacao or "Planejamento",
-        "referencias": _texto(dados.get("referencias"), "referências")
+        "referencias": _texto(dados.get("referencias"), "referências"),
+        "participantes_ids": participantes_validos
     }
 
 
@@ -238,8 +252,13 @@ def cadastrar_pesquisa(dados):
     try:
         dados_validados = _validar_dados(dados)
 
+        participantes = [
+            {"usuario_id": participante_id, "papel": "Participante"}
+            for participante_id in dados_validados.pop("participantes_ids")
+        ]
         return research_repository.criar_projeto(
-            dados_validados
+            dados_validados,
+            participantes
         )
 
     except ResearchServiceError:
@@ -260,9 +279,14 @@ def editar_pesquisa(projeto_id, dados):
     try:
         dados_validados = _validar_dados(dados)
 
+        participantes = [
+            {"usuario_id": participante_id, "papel": "Participante"}
+            for participante_id in dados_validados.pop("participantes_ids")
+        ]
         atualizado = research_repository.atualizar_projeto(
             projeto_id,
-            dados_validados
+            dados_validados,
+            participantes
         )
 
         if not atualizado:
