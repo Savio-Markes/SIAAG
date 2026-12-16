@@ -697,3 +697,88 @@
         margin-top: 14px;
     }
 }
+
+
+/* Rodapé institucional — alinhado à base do painel */
+.login-panel {
+    justify-content: space-between;
+    padding-bottom: 18px;
+}
+
+.login-content {
+    margin: auto;
+}
+
+.login-footer {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 500px;
+    margin: auto auto 0;
+    padding: 15px 8px 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+    opacity: 1;
+}
+
+.login-footer::before {
+    content: "";
+    display: block;
+    width: 54px;
+    height: 3px;
+    margin: 0 auto 9px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 55%, #7da8bd 100%);
+}
+
+.login-footer p {
+    margin: 3px 0;
+    line-height: 1.4;
+}
+
+.login-footer-label {
+    display: block;
+    color: #8b978d;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.login-footer-team {
+    color: #435849;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .005em;
+}
+
+.login-footer-course {
+    margin-top: 5px !important;
+    color: #66806d;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.login-footer-partner {
+    color: #287a43;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        justify-content: flex-start;
+        padding-bottom: 18px;
+    }
+
+    .login-content {
+        margin: auto;
+    }
+
+    .login-footer {
+        margin: 22px auto 0;
+        padding-top: 12px;
+    }
+}
