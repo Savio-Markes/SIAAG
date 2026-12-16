@@ -50,8 +50,9 @@
 
 .header-title-group {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
 }
 
 .header-institution {
@@ -70,14 +71,21 @@
 .header-title-group .header-siaag-logo {
     display: block;
     flex: 0 0 auto;
-    width: 132px !important;
-    min-width: 132px;
-    max-width: 132px;
-    height: 40px !important;
-    min-height: 40px;
-    max-height: 40px;
+    width: 32px !important;
+    min-width: 32px;
+    max-width: 32px;
+    height: 42px !important;
+    min-height: 42px;
+    max-height: 42px;
     object-fit: contain;
-    object-position: left center;
+}
+
+.header-title-group .header-ifpi-logo {
+    display: block;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 42px;
+    object-fit: contain;
 }
 
 /* ==================================================
