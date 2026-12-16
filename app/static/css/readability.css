@@ -36,19 +36,21 @@ body {
 .btn-secondary,
 .btn-danger { font-size: 14px; }
 
-/* Tabelas: dados com maior destaque e leitura confortável */
+/* Tabelas: padronizadas pelo tamanho já aprovado em Aulas Práticas */
 table th,
-.mod-table th { font-size: 12px; }
-
-table td,
-.mod-table td {
-    font-size: 14px;
-    line-height: 1.6;
+table th *,
+.mod-table th,
+.mod-table th * {
+    font-size: 10px !important;
 }
 
-table td .status-badge,
-table td .user-status,
-table td .badge { font-size: 13px; }
+table td,
+table td *,
+.mod-table td,
+.mod-table td * {
+    font-size: 12px !important;
+    line-height: 1.55;
+}
 
 /* Textos auxiliares e mensagens */
 .message,
@@ -61,5 +63,7 @@ table td .badge { font-size: 13px; }
 @media (max-width: 700px) {
     .navigation-link { font-size: 14px; }
     table td,
-    .mod-table td { font-size: 13px; }
+    table td *,
+    .mod-table td,
+    .mod-table td * { font-size: 12px !important; }
 }
