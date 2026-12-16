@@ -121,12 +121,12 @@
    ===================================================== */
 
 .sidebar-navigation {
-    margin-top: 24px;
+    margin-top: 12px;
 }
 
 .navigation-title {
     display: block;
-    margin: 0 11px 12px;
+    margin: 14px 11px 6px;
     color: #aab9ad;
     font-size: 9px;
     font-weight: 700;
@@ -136,7 +136,7 @@
 .navigation-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
     list-style: none;
 }
 
@@ -149,8 +149,8 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 43px;
-    padding: 9px 12px;
+    min-height: 36px;
+    padding: 7px 10px;
     color: #d5ded7;
     background: transparent;
     border: 1px solid transparent;
