@@ -1,75 +1,56 @@
-
 {% extends "base.html" %}
 
-{% block title %}Pesquisas | SIAAG{% endblock %}
+{% block title %}Pesquisa | SIAAG{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
-{% endblock %}
-
-{% block page_js %}
-<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}?v=20261216-1">
 {% endblock %}
 
 {% block content %}
-<section class="mod-page">
-
+<section class="mod-page research-page">
     <header class="mod-header">
         <div>
-            <span class="mod-eyebrow">PRODUÇÃO CIENTÍFICA</span>
+            <span class="mod-eyebrow">ENSINO E PESQUISA</span>
             <h1>Projetos de pesquisa</h1>
-            <p>Organize os projetos, responsáveis, prazos e situação de andamento.</p>
+            <p>Gerencie projetos, responsáveis, participantes, prazos e andamento.</p>
         </div>
-
-        <a class="mod-btn mod-btn-primary"
-           href="{{ url_for('pesquisas.nova') }}">
-            ＋ Cadastrar pesquisa
-        </a>
+        {% if pode_registrar %}
+        <a class="mod-btn mod-btn-primary" href="{{ url_for('pesquisas.nova') }}">＋ Cadastrar pesquisa</a>
+        {% endif %}
     </header>
 
     <section class="mod-panel">
-
         <div class="mod-panel-head">
             <div>
                 <h2>Pesquisas cadastradas</h2>
-                <p>Visão geral dos projetos registrados.</p>
+                <p>Consulte os projetos aos quais você possui acesso.</p>
             </div>
-
-            <span class="mod-count">
-                {{ pesquisas|length }} projeto(s)
-            </span>
+            <span class="mod-count">{{ pesquisas|length }} projeto(s)</span>
         </div>
 
-        <div class="mod-filters">
-
+        <form method="GET" action="{{ url_for('pesquisas.index') }}" class="mod-filters research-filters">
             <label>
                 Pesquisar projeto
-                <input
-                    type="search"
-                    data-filter-table="researchTable"
-                    data-filter-column="0,1,2"
-                    placeholder="Título, área ou responsável">
+                <input type="search" name="busca" value="{{ filtros.busca }}" placeholder="Título, área ou responsável">
             </label>
-
             <label>
                 Situação
-                <select
-                    data-filter-table="researchTable"
-                    data-filter-column="5">
+                <select name="situacao">
                     <option value="">Todas as situações</option>
-                    <option>Planejamento</option>
-                    <option>Em andamento</option>
-                    <option>Concluída</option>
-                    <option>Suspensa</option>
+                    {% for situacao in ['Planejamento', 'Em andamento', 'Concluída', 'Suspensa'] %}
+                    <option value="{{ situacao }}" {% if filtros.situacao == situacao %}selected{% endif %}>{{ situacao }}</option>
+                    {% endfor %}
                 </select>
             </label>
-
-        </div>
+            <div class="research-filter-actions">
+                <button type="submit" class="mod-btn mod-btn-primary">Filtrar</button>
+                <a href="{{ url_for('pesquisas.index') }}" class="mod-btn research-btn-light">Limpar</a>
+            </div>
+        </form>
 
         <div class="mod-table-wrap">
-
-            <table class="mod-table" id="researchTable">
-
+            <table class="mod-table research-table">
                 <thead>
                     <tr>
                         <th>Projeto</th>
@@ -81,60 +62,30 @@
                         <th>Ações</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for pesquisa in pesquisas %}
-
                     <tr>
-                        <td class="mod-primary-cell">
-                            {{ pesquisa.titulo|default('Sem título') }}
-                        </td>
-
-                        <td>{{ pesquisa.area_tema|default('—') }}</td>
-
-                        <td>{{ pesquisa.responsavel_nome|default('—') }}</td>
-
-                        <td>{{ pesquisa.inicio_em|default('—') }}</td>
-
-                        <td>{{ pesquisa.fim_em|default('—') }}</td>
-
+                        <td class="mod-primary-cell">{{ pesquisa.titulo or 'Sem título' }}</td>
+                        <td>{{ pesquisa.area_tema or '—' }}</td>
+                        <td>{{ pesquisa.responsavel_nome or '—' }}</td>
+                        <td>{{ pesquisa.inicio_em.strftime('%d/%m/%Y') if pesquisa.inicio_em else '—' }}</td>
+                        <td>{{ pesquisa.fim_em.strftime('%d/%m/%Y') if pesquisa.fim_em else '—' }}</td>
+                        <td><span class="mod-status">{{ pesquisa.situacao or 'Não informada' }}</span></td>
                         <td>
-                            <span class="mod-status">
-                                {{ pesquisa.situacao|default('Não informada') }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <a
-                                class="mod-btn mod-btn-secondary"
-                                href="{{ url_for('pesquisas.editar', id=pesquisa.id) }}">
-                                Editar
-                            </a>
+                            <div class="research-row-actions">
+                                <a class="research-action research-action-view" href="{{ url_for('pesquisas.detalhe', id=pesquisa.id) }}">Visualizar</a>
+                                {% if pode_registrar %}
+                                <a class="research-action research-action-edit" href="{{ url_for('pesquisas.editar', id=pesquisa.id) }}">Editar</a>
+                                {% endif %}
+                            </div>
                         </td>
                     </tr>
-
                     {% else %}
-
-                    <tr>
-                        <td colspan="7" class="mod-empty">
-                            Nenhum projeto de pesquisa cadastrado.
-                        </td>
-                    </tr>
-
+                    <tr><td colspan="7" class="mod-empty">Nenhum projeto de pesquisa encontrado.</td></tr>
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
-        <p class="mod-no-results" hidden>
-            Nenhum projeto corresponde aos filtros.
-        </p>
-
     </section>
-
 </section>
 {% endblock %}
