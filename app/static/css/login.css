@@ -933,3 +933,52 @@
         );
     }
 }
+
+
+/* Rodapé institucional inspirado no SUAP: verde em destaque sobre cinza */
+.login-footer {
+    max-width: 620px;
+    padding-top: 12px;
+    opacity: 1;
+}
+
+.login-footer::before {
+    width: 150px;
+    height: 2px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 60%, #75bd45 100%);
+    opacity: .9;
+}
+
+.login-footer-label {
+    color: #9ca99f;
+    font-size: 8px;
+    letter-spacing: .18em;
+}
+
+.login-footer-team {
+    color: #8fc99b;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.login-footer-course {
+    color: #b7c7ba;
+    font-size: 9px;
+}
+
+.login-footer-partner {
+    color: #75bd45;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+@media (max-width: 680px) {
+    .login-footer {
+        max-width: 100%;
+    }
+
+    .login-footer-team {
+        line-height: 1.5;
+    }
+}
