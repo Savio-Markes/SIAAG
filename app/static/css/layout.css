@@ -70,12 +70,12 @@
 .header-title-group .header-siaag-logo {
     display: block;
     flex: 0 0 auto;
-    width: 112px !important;
-    min-width: 112px;
-    max-width: 112px;
-    height: 32px !important;
-    min-height: 32px;
-    max-height: 32px;
+    width: 132px !important;
+    min-width: 132px;
+    max-width: 132px;
+    height: 40px !important;
+    min-height: 40px;
+    max-height: 40px;
     object-fit: contain;
     object-position: left center;
 }
