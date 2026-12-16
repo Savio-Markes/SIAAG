@@ -850,3 +850,43 @@
         background: #edf1ed;
     }
 }
+
+
+/* Teste visual: painel de login em cinza profundo, estilo institucional */
+.login-panel {
+    background: #343a40;
+}
+
+/* Rodapé com contraste suave sobre o fundo escuro */
+.login-footer {
+    opacity: .9;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    background: linear-gradient(90deg, #83a878 0%, #4d8a60 55%, #8ba69a 100%);
+    opacity: .8;
+}
+
+.login-footer-label {
+    color: #aeb8b0;
+}
+
+.login-footer-team {
+    color: #d5ddd6;
+}
+
+.login-footer-course {
+    color: #aebbb1;
+}
+
+.login-footer-partner {
+    color: #9fbea5;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: #343a40;
+    }
+}
