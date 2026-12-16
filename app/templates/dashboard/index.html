@@ -63,7 +63,7 @@
             <article class="metric-card metric-blue">
                 <div class="metric-top">
                     <span class="metric-label">Animais cadastrados</span>
-                    <span class="metric-icon">🐄</span>
+                    <span class="metric-icon"><i data-lucide="paw-print" aria-hidden="true"></i></span>
                 </div>
                 <strong class="metric-value">{{ dashboard.total_animais }}</strong>
                 <span class="metric-description">Total de registros</span>
@@ -73,7 +73,7 @@
             <article class="metric-card metric-green">
                 <div class="metric-top">
                     <span class="metric-label">Animais ativos</span>
-                    <span class="metric-icon">✓</span>
+                    <span class="metric-icon"><i data-lucide="check-circle-2" aria-hidden="true"></i></span>
                 </div>
                 <strong class="metric-value">{{ dashboard.animais_ativos }}</strong>
                 <span class="metric-description">Registros em atividade</span>
@@ -83,7 +83,7 @@
             <article class="metric-card metric-neutral">
                 <div class="metric-top">
                     <span class="metric-label">Animais inativos</span>
-                    <span class="metric-icon">Ⅱ</span>
+                    <span class="metric-icon"><i data-lucide="pause-circle" aria-hidden="true"></i></span>
                 </div>
                 <strong class="metric-value">{{ dashboard.animais_inativos }}</strong>
                 <span class="metric-description">Histórico preservado</span>
@@ -93,7 +93,7 @@
             <article class="metric-card metric-purple">
                 <div class="metric-top">
                     <span class="metric-label">Espécies cadastradas</span>
-                    <span class="metric-icon">◈</span>
+                    <span class="metric-icon"><i data-lucide="tags" aria-hidden="true"></i></span>
                 </div>
                 <strong class="metric-value">{{ dashboard.especies|length }}</strong>
                 <span class="metric-description">Diversidade do rebanho</span>
@@ -209,7 +209,7 @@
             <article class="metric-card metric-blue">
                 <div class="metric-top">
                     <span class="metric-label">Produtos cadastrados</span>
-                    <span class="metric-icon">▣</span>
+                    <span class="metric-icon"><i data-lucide="package" aria-hidden="true"></i></span>
                 </div>
                 <strong class="metric-value">{{ dashboard.total_produtos }}</strong>
                 <span class="metric-description">Total de registros</span>
@@ -376,21 +376,21 @@
         <div class="module-grid">
 
             <a href="{{ url_for('animals.painel') }}" class="module-card module-animals">
-                <span class="module-icon">♧</span>
+                <span class="module-icon"><i data-lucide="paw-print" aria-hidden="true"></i></span>
                 <span class="module-name">Animais</span>
                 <span class="module-description">Cadastro e acompanhamento</span>
                 <span class="module-arrow">→</span>
             </a>
 
             <div class="module-card">
-                <span class="module-icon module-orange-icon">✚</span>
+                <span class="module-icon module-orange-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span>
                 <span class="module-name">Saúde animal</span>
                 <span class="module-description">Gestão veterinária</span>
                 <span class="module-status">Em estruturação</span>
             </div>
 
             <a href="{{ url_for('inventory.index') }}" class="module-card">
-                <span class="module-icon module-blue-icon">▣</span>
+                <span class="module-icon module-blue-icon"><i data-lucide="package" aria-hidden="true"></i></span>
                 <span class="module-name">Estoque</span>
                 <span class="module-description">Produtos e movimentações</span>
                 <span class="module-arrow">→</span>
