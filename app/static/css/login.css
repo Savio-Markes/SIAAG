@@ -1016,3 +1016,17 @@
 .login-footer-partner {
     color: #ffffff !important;
 }
+
+
+/* Ajuste final do rodapé: faixa mais viva e textos em cinza-claro */
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #d1d6d2 !important;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #8bd34f 0%, #25a653 52%, #70b8a0 100%);
+    opacity: 1;
+}
