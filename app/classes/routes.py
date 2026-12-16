@@ -140,7 +140,8 @@ def index():
         "classes/list.html",
         aulas=aulas,
         professores=professores,
-        pode_registrar=possui_permissao("aulas.registrar")
+        pode_registrar=possui_permissao("aulas.registrar"),
+        csrf_token=_obter_token_csrf()
     )
 
 
@@ -214,7 +215,8 @@ def detalhe(id):
             "classes/detail.html",
             aula=aula,
             professor_nome=aula.get("professor_nome"),
-            pode_editar=possui_permissao("aulas.registrar")
+            pode_editar=possui_permissao("aulas.registrar"),
+            csrf_token=_obter_token_csrf()
         )
 
     except service.ClassServiceError as erro:
