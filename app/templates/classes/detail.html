@@ -3,8 +3,13 @@
 
 {% block title %}Detalhes da Aula | SIAAG{% endblock %}
 
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classes.css') }}?v=20261216-1">
+{% endblock %}
+
 {% block content %}
 
+<section class="classes-page">
 <section class="page-header">
 
     <div>
@@ -129,6 +134,7 @@
 
     {% endif %}
 
+</section>
 </section>
 
 {% endblock %}
