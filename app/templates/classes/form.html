@@ -5,8 +5,13 @@
     {{ 'Editar Aula Prática' if aula else 'Cadastrar Aula Prática' }} | SIAAG
 {% endblock %}
 
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classes.css') }}?v=20261216-1">
+{% endblock %}
+
 {% block content %}
 
+<section class="classes-form-page">
 <section class="page-header">
     <div>
         <h1>{{ 'Editar aula prática' if aula else 'Cadastrar aula prática' }}</h1>
@@ -199,6 +204,7 @@
 
     </form>
 
+</section>
 </section>
 
 {% endblock %}
