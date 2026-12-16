@@ -302,3 +302,43 @@ def editar_pesquisa(projeto_id, dados):
         raise ResearchServiceError(
             "Não foi possível atualizar o projeto de pesquisa."
         ) from erro
+
+
+
+# ============================================================
+# EXCLUSÃO
+# ============================================================
+
+MOTIVOS_EXCLUSAO = (
+    "Cadastro duplicado",
+    "Cadastro realizado por engano",
+    "Informações incorretas",
+    "Projeto cancelado",
+    "Outro motivo"
+)
+
+
+def excluir_pesquisa(projeto_id, motivo, justificativa, excluido_por):
+    projeto_id = _validar_id(projeto_id)
+    motivo = _texto(motivo, "motivo da exclusão", obrigatorio=True, limite=80)
+    justificativa = _texto(
+        justificativa, "justificativa", obrigatorio=True, limite=1000
+    )
+    excluido_por = _validar_id(excluido_por)
+
+    if motivo not in MOTIVOS_EXCLUSAO:
+        raise ResearchServiceError("Selecione um motivo válido para a exclusão.")
+
+    try:
+        excluida = research_repository.excluir_projeto(
+            projeto_id, motivo, justificativa, excluido_por
+        )
+        if not excluida:
+            raise ResearchServiceError("Projeto de pesquisa não encontrado.")
+        return True
+    except ResearchServiceError:
+        raise
+    except Exception as erro:
+        raise ResearchServiceError(
+            "Não foi possível excluir o projeto de pesquisa."
+        ) from erro
