@@ -890,3 +890,46 @@
         background: #343a40;
     }
 }
+
+
+/* Fundo do login igual ao background escuro do menu lateral */
+.login-panel {
+    background: linear-gradient(
+        180deg,
+        #111111 0%,
+        #1a1a1a 55%,
+        #000000 100%
+    );
+}
+
+/* Rodapé harmonizado com o fundo escuro do menu */
+.login-footer-label {
+    color: #aab9ad;
+}
+
+.login-footer-team {
+    color: #e9eee9;
+}
+
+.login-footer-course {
+    color: #b6c2b8;
+}
+
+.login-footer-partner {
+    color: #a8c5ae;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 55%, #7da8bd 100%);
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: linear-gradient(
+            180deg,
+            #111111 0%,
+            #1a1a1a 55%,
+            #000000 100%
+        );
+    }
+}
