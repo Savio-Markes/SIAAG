@@ -982,3 +982,28 @@
         line-height: 1.5;
     }
 }
+
+
+/* Rodapé discreto: textos brancos e cinza sobre o fundo escuro */
+.login-footer-label {
+    color: #aeb5b0;
+}
+
+.login-footer-team {
+    color: #f1f3f1;
+    font-weight: 500;
+}
+
+.login-footer-course {
+    color: #b8bfba;
+}
+
+.login-footer-partner {
+    color: #d0d5d1;
+    font-weight: 500;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #7f9a83 0%, #657c69 55%, #899b91 100%);
+    opacity: .55;
+}
