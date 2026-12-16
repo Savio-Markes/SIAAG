@@ -87,7 +87,7 @@
 
     {% if estoque_baixo %}
     <div class="stock-alert" role="status">
-        <strong>⚠ Atenção:</strong>
+        <strong><i data-lucide="alert-triangle" aria-hidden="true"></i> Atenção:</strong>
         {{ estoque_baixo }} produto(s) ativo(s) estão no limite ou abaixo do estoque mínimo.
     </div>
     {% endif %}
