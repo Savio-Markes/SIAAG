@@ -536,3 +536,53 @@
         border-radius: 18px;
     }
 }
+
+/* Rodapé acadêmico e institucional */
+.login-panel {
+    flex-direction: column;
+}
+
+.login-footer {
+    width: 100%;
+    margin-top: auto;
+    padding: 22px 10px 4px;
+    text-align: center;
+    border-top: 1px solid #e1e8e1;
+}
+
+.login-footer p {
+    margin: 4px 0;
+    line-height: 1.45;
+}
+
+.login-footer-label {
+    color: #718076;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.login-footer-team {
+    color: #34483a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.login-footer-course {
+    color: #5e6e62;
+    font-size: 11px;
+}
+
+.login-footer-partner {
+    color: #28723c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media (max-width: 680px) {
+    .login-footer {
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+}
