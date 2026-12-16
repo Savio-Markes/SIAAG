@@ -67,6 +67,14 @@
     font-weight: 700;
 }
 
+.header-siaag-logo {
+    display: block;
+    width: 148px;
+    height: 42px;
+    object-fit: contain;
+    object-position: left center;
+}
+
 /* ==================================================
    BOTÃO DO MENU
    ================================================== */
