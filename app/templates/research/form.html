@@ -1,127 +1,103 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ 'Editar pesquisa' if pesquisa else 'Nova pesquisa' }} | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}?v=20261216-1">
 {% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div>
-        <h1>{{ 'Editar pesquisa' if pesquisa else 'Cadastrar pesquisa' }}</h1>
-        <p>Preencha os dados do projeto de pesquisa.</p>
-    </div>
-</section>
-
-<section class="content-panel">
-    <form method="POST"
-          action="{{ request.url }}"
-          class="form-grid">
-
-        <div class="form-group">
-            <label for="titulo">Título da pesquisa *</label>
-            <input
-                type="text"
-                id="titulo"
-                name="titulo"
-                maxlength="200"
-                value="{{ pesquisa.titulo if pesquisa else '' }}"
-                required
-                placeholder="Digite o título do projeto">
+<section class="mod-page research-page">
+    <header class="mod-header">
+        <div>
+            <span class="mod-eyebrow">ENSINO E PESQUISA</span>
+            <h1>{{ 'Editar projeto de pesquisa' if pesquisa else 'Cadastrar projeto de pesquisa' }}</h1>
+            <p>Informe os dados acadêmicos, responsáveis, participantes e acompanhamento.</p>
         </div>
+    </header>
 
-        <div class="form-group">
-            <label for="area_tema">Área ou tema</label>
-            <input
-                type="text"
-                id="area_tema"
-                name="area_tema"
-                maxlength="150"
-                value="{{ pesquisa.area_tema if pesquisa else '' }}"
-                placeholder="Informe a área ou tema da pesquisa">
-        </div>
+    <section class="mod-panel research-form-panel">
+        <form method="POST" action="{{ request.url }}" class="research-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-        <div class="form-group">
-            <label for="responsavel_id">Responsável</label>
-            <select id="responsavel_id" name="responsavel_id">
-                <option value="">Selecione o responsável</option>
-                {% for responsavel in responsaveis %}
-                <option
-                    value="{{ responsavel.id }}"
-                    {% if pesquisa and pesquisa.responsavel_id == responsavel.id %}selected{% endif %}>
-                    {{ responsavel.nome }}
-                </option>
-                {% endfor %}
-            </select>
-        </div>
+            <fieldset class="research-fieldset">
+                <legend>Identificação do projeto</legend>
+                <div class="research-form-grid">
+                    <label class="research-field research-field-wide">
+                        Título do projeto *
+                        <input type="text" name="titulo" maxlength="200" required value="{{ (dados.titulo if dados is defined else pesquisa.titulo if pesquisa else '') or '' }}" placeholder="Nome do projeto">
+                    </label>
+                    <label class="research-field">
+                        Área / tema
+                        <input type="text" name="area_tema" maxlength="150" value="{{ (dados.area_tema if dados is defined else pesquisa.area_tema if pesquisa else '') or '' }}" placeholder="Ex.: Produção animal">
+                    </label>
+                    <label class="research-field">
+                        Responsável
+                        <select name="responsavel_id" required>
+                            <option value="">Selecione</option>
+                            {% for responsavel in responsaveis %}
+                            <option value="{{ responsavel.id }}" {% if (dados.responsavel_id|string if dados is defined else pesquisa.responsavel_id|string if pesquisa and pesquisa.responsavel_id else '') == responsavel.id|string %}selected{% endif %}>{{ responsavel.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="research-field">
+                        Data de início
+                        <input type="date" name="inicio_em" value="{{ (dados.inicio_em if dados is defined else pesquisa.inicio_em.isoformat() if pesquisa and pesquisa.inicio_em else '') or '' }}">
+                    </label>
+                    <label class="research-field">
+                        Data prevista de encerramento
+                        <input type="date" name="fim_em" value="{{ (dados.fim_em if dados is defined else pesquisa.fim_em.isoformat() if pesquisa and pesquisa.fim_em else '') or '' }}">
+                    </label>
+                    <label class="research-field">
+                        Situação
+                        <select name="situacao">
+                            {% for situacao in ['Planejamento', 'Em andamento', 'Concluída', 'Suspensa'] %}
+                            <option value="{{ situacao }}" {% if (dados.situacao if dados is defined else pesquisa.situacao if pesquisa else 'Planejamento') == situacao %}selected{% endif %}>{{ situacao }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+            </fieldset>
 
-        <div class="form-group">
-            <label for="inicio_em">Data de início</label>
-            <input
-                type="date"
-                id="inicio_em"
-                name="inicio_em"
-                value="{{ pesquisa.inicio_em if pesquisa and pesquisa.inicio_em else '' }}">
-        </div>
+            <fieldset class="research-fieldset">
+                <legend>Equipe do projeto</legend>
+                <label class="research-field">
+                    Participantes
+                    <select name="participantes_ids" multiple size="5" class="research-multiselect">
+                        {% for responsavel in responsaveis %}
+                        {% if responsavel.id|string != (dados.responsavel_id|string if dados is defined and dados.responsavel_id else pesquisa.responsavel_id|string if pesquisa and pesquisa.responsavel_id else '') %}
+                        <option value="{{ responsavel.id }}" {% if responsavel.id|string in (participantes_ids or []) %}selected{% endif %}>{{ responsavel.nome }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <small>Use Ctrl (Windows) ou Command (Mac) para selecionar mais de uma pessoa.</small>
+                </label>
+            </fieldset>
 
-        <div class="form-group">
-            <label for="fim_em">Data de encerramento</label>
-            <input
-                type="date"
-                id="fim_em"
-                name="fim_em"
-                value="{{ pesquisa.fim_em if pesquisa and pesquisa.fim_em else '' }}">
-        </div>
+            <fieldset class="research-fieldset">
+                <legend>Desenvolvimento e acompanhamento</legend>
+                <div class="research-form-grid">
+                    <label class="research-field research-field-wide">
+                        Objetivo
+                        <textarea name="objetivo" rows="4" placeholder="Descreva o objetivo da pesquisa">{{ (dados.objetivo if dados is defined else pesquisa.objetivo if pesquisa else '') or '' }}</textarea>
+                    </label>
+                    <label class="research-field research-field-wide">
+                        Andamento
+                        <textarea name="andamento" rows="4" placeholder="Registre o estágio atual e as atividades desenvolvidas">{{ (dados.andamento if dados is defined else pesquisa.andamento if pesquisa else '') or '' }}</textarea>
+                    </label>
+                    <label class="research-field research-field-wide">
+                        Referências
+                        <textarea name="referencias" rows="4" placeholder="Registre referências bibliográficas ou fontes consultadas">{{ (dados.referencias if dados is defined else pesquisa.referencias if pesquisa else '') or '' }}</textarea>
+                    </label>
+                </div>
+            </fieldset>
 
-        <div class="form-group">
-            <label for="situacao">Situação</label>
-            <input
-                type="text"
-                id="situacao"
-                name="situacao"
-                maxlength="50"
-                value="{{ pesquisa.situacao if pesquisa else '' }}"
-                placeholder="Informe a situação do projeto">
-        </div>
-
-        <div class="form-group form-group-full">
-            <label for="objetivo">Objetivo</label>
-            <textarea
-                id="objetivo"
-                name="objetivo"
-                rows="4"
-                placeholder="Descreva o objetivo da pesquisa">{{ pesquisa.objetivo if pesquisa else '' }}</textarea>
-        </div>
-
-        <div class="form-group form-group-full">
-            <label for="andamento">Andamento</label>
-            <textarea
-                id="andamento"
-                name="andamento"
-                rows="4"
-                placeholder="Descreva o andamento do projeto">{{ pesquisa.andamento if pesquisa else '' }}</textarea>
-        </div>
-
-        <div class="form-group form-group-full">
-            <label for="referencias">Referências</label>
-            <textarea
-                id="referencias"
-                name="referencias"
-                rows="4"
-                placeholder="Informe as referências utilizadas">{{ pesquisa.referencias if pesquisa else '' }}</textarea>
-        </div>
-
-        <div class="form-actions form-group-full">
-            <a href="{{ url_for('pesquisas.index') }}" class="btn btn-secondary">
-                Cancelar
-            </a>
-
-            <button type="submit" class="btn btn-primary">
-                {{ 'Salvar alterações' if pesquisa else 'Cadastrar pesquisa' }}
-            </button>
-        </div>
-    </form>
+            <div class="research-form-actions">
+                <a href="{{ url_for('pesquisas.index') }}" class="research-btn-light">Cancelar</a>
+                <button type="submit" class="research-btn-primary">{{ 'Salvar alterações' if pesquisa else 'Cadastrar projeto' }}</button>
+            </div>
+        </form>
+    </section>
 </section>
 {% endblock %}
