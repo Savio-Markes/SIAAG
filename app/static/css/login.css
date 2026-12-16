@@ -819,3 +819,34 @@
         margin-bottom: 0;
     }
 }
+
+
+/* Teste visual: fundo cinza do menu na tela de login */
+.login-panel {
+    background: #edf1ed;
+}
+
+/* Rodapé integrado à nova superfície cinza */
+.login-footer {
+    opacity: .72;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    background: linear-gradient(90deg, #78966f 0%, #527b5d 55%, #849b91 100%);
+    opacity: .55;
+}
+
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #657268;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: #edf1ed;
+    }
+}
