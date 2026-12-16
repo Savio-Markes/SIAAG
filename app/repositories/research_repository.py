@@ -298,3 +298,61 @@ def atualizar_projeto(projeto_id, dados, participantes=None):
     except Exception:
         conexao.rollback()
         raise
+
+
+
+# ============================================================
+# EXCLUSÃO DE PROJETOS
+# ============================================================
+
+def excluir_projeto(projeto_id, motivo, justificativa, excluido_por):
+    """Exclui projeto e vínculos em transação, registrando a justificativa."""
+    conexao = get_db()
+
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, titulo
+                FROM projetos_pesquisa
+                WHERE id = %s
+                FOR UPDATE
+            """, (projeto_id,))
+            projeto = cursor.fetchone()
+
+            if not projeto:
+                conexao.rollback()
+                return False
+
+            cursor.execute("""
+                DELETE FROM participantes_projeto
+                WHERE projeto_id = %s
+            """, (projeto_id,))
+
+            cursor.execute("""
+                DELETE FROM projetos_pesquisa
+                WHERE id = %s
+            """, (projeto_id,))
+
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao,
+                    entidade, registro_id, resultado, detalhes_resumidos
+                ) VALUES (
+                    %s, NOW(), 'pesquisa', 'excluir_projeto',
+                    'projetos_pesquisa', %s, 'sucesso', %s
+                )
+            """, (
+                excluido_por,
+                projeto_id,
+                (
+                    f"Projeto '{projeto['titulo']}' excluído. "
+                    f"Motivo: {motivo}. Justificativa: {justificativa}"
+                )[:500]
+            ))
+
+        conexao.commit()
+        return True
+
+    except Exception:
+        conexao.rollback()
+        raise
