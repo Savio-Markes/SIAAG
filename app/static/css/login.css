@@ -586,3 +586,67 @@
         padding-top: 16px;
     }
 }
+
+
+/* Refinamento do rodapé: integrado ao fundo, sem caixa ou divisória */
+.login-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.login-content {
+    margin: auto;
+}
+
+.login-footer {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 18px auto 0;
+    padding: 10px 8px 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+}
+
+.login-footer-label {
+    margin-bottom: 5px;
+    color: #89948b;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .14em;
+}
+
+.login-footer-team {
+    color: #536257;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.login-footer-course,
+.login-footer-partner {
+    color: #7b887e;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.login-footer-partner {
+    margin-top: 3px;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        justify-content: flex-start;
+    }
+
+    .login-content {
+        margin: auto;
+    }
+
+    .login-footer {
+        margin-top: 20px;
+        padding: 10px 4px 0;
+    }
+}
