@@ -107,6 +107,17 @@
         </a>
         {% endif %}
 
+        {% if pode_editar %}
+        <form method="POST"
+              action="{{ url_for('classes.excluir', id=aula.id) }}"
+              onsubmit="return confirm('Deseja realmente excluir esta aula prática?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-danger">
+                Excluir aula
+            </button>
+        </form>
+        {% endif %}
+
     </div>
 
     {% else %}
