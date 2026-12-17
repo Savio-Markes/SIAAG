@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Usuários | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}?v=20261216-2">{% endblock %}
 {% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="mod-page">
+<section class="mod-page users-admin-page">
   <header class="mod-header"><div><span class="mod-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span><h1>Usuários e permissões</h1><p>Consulte as contas e acompanhe a situação de acesso ao SIAAG.</p></div></header>
   <section class="mod-panel"><div class="mod-panel-head"><div><h2>Usuários cadastrados</h2><p>Os dados abaixo são carregados pela rota de listagem existente.</p></div><span class="mod-count">Acesso restrito</span></div>
     <div class="mod-filters"><label>Pesquisar usuário<input type="search" id="usersSearch" placeholder="Nome ou login"></label></div>
