@@ -1,83 +1,36 @@
-
 {% extends "base.html" %}
-
-{% block title %}Permissões do usuário | SIAAG{% endblock %}
-
-{% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">
-{% endblock %}
-
+{% block title %}Permissões | SIAAG{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">{% endblock %}
 {% block content %}
 <div class="users-page">
-    <header class="users-header">
-        <div>
-            <h1>Permissões do usuário</h1>
-            <p>Consulte e gerencie as permissões de acesso.</p>
-        </div>
-
-        <a href="{{ url_for('users.painel') }}" class="users-button">
-            Voltar
-        </a>
-    </header>
-
-    <section class="users-panel">
-        <div class="users-toolbar">
-            <div>
-                <h2>Permissões concedidas</h2>
-                <p>Usuário ID: {{ usuario_id }}</p>
-            </div>
-        </div>
-
-        <div id="permissionsLoading">
-            Carregando permissões...
-        </div>
-
-        <div id="permissionsError" hidden>
-            <p id="permissionsErrorMessage">
-                Não foi possível carregar as permissões.
-            </p>
-            <button type="button" id="btnRetryPermissions">
-                Tentar novamente
-            </button>
-        </div>
-
-        <div id="permissionsEmpty" hidden>
-            <p>Este usuário ainda não possui permissões concedidas.</p>
-        </div>
-
-        <div id="permissionsList" hidden>
-            <ul id="permissionsItems"></ul>
-        </div>
-    </section>
-
-    <section class="users-panel">
-        <h2>Conceder permissão</h2>
-        <p>Informe o código de uma permissão existente no sistema.</p>
-
-        <form id="permissionForm">
-            <div class="users-search">
-                <label for="permissionCode">Código da permissão</label>
-                <input
-                    type="text"
-                    id="permissionCode"
-                    name="codigo"
-                    placeholder="Ex.: animais.visualizar"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="users-button" id="btnGrantPermission">
-                Conceder permissão
-            </button>
-        </form>
-
-        <p id="permissionFeedback" role="status" aria-live="polite"></p>
-    </section>
+<header class="users-header"><div><h1>Permissões de {{ usuario.nome }}</h1><p>Login: {{ usuario.login }} · Função: {{ usuario.funcao_referencia or 'Não definida' }}</p></div><a class="users-button users-button--secondary" href="{{ url_for('users.painel') }}">Voltar</a></header>
+<section class="users-panel"><h2>Acessos concedidos</h2><p>Revogue apenas permissões que não devem mais estar disponíveis.</p><div id="permissionsLoading">Carregando permissões…</div><ul id="permissionsItems"></ul><p id="permissionFeedback" role="status"></p></section>
+<section class="users-panel"><h2>Conceder acesso</h2><form id="permissionForm"><label for="permissionCode">Permissão disponível</label><select id="permissionCode" required><option value="">Selecione uma permissão</option>{% for p in permissoes_disponiveis %}<option value="{{ p.codigo }}">{{ p.modulo }} · {{ p.acao }} ({{ p.codigo }})</option>{% endfor %}</select><button class="users-button users-button--primary" type="submit">Conceder permissão</button></form></section>
 </div>
-
 <script>
-    window.SIAAG_USER_ID = {{ usuario_id | tojson }};
+document.addEventListener("DOMContentLoaded",()=>{
+ const uid={{ usuario.id|tojson }}, list=document.getElementById("permissionsItems"), feedback=document.getElementById("permissionFeedback"), loading=document.getElementById("permissionsLoading");
+ const api='/usuarios/'+uid+'/permissoes';
+ async function load(){
+  loading.hidden=false; list.replaceChildren();
+  try{
+   const r=await fetch(api,{headers:{Accept:'application/json'}}); if(!r.ok) throw new Error('Falha ao consultar permissões.');
+   const d=await r.json(); loading.hidden=true;
+   if(!d.permissoes.length){const li=document.createElement('li');li.textContent='Nenhuma permissão concedida.';list.append(li);return;}
+   d.permissoes.forEach(code=>{
+    const li=document.createElement('li'), span=document.createElement('span'), button=document.createElement('button');
+    span.textContent=code;button.type='button';button.textContent='Revogar';button.className='users-action';
+    button.addEventListener('click',async()=>{if(!confirm('Revogar '+code+'?'))return;const res=await fetch(api+'/'+encodeURIComponent(code),{method:'DELETE'});const data=await res.json();feedback.textContent=data.mensagem||data.erro||'Operação concluída.';if(res.ok)load();});
+    li.append(span,button);list.append(li);
+   });
+  }catch(e){loading.textContent=e.message;}
+ }
+ document.getElementById('permissionForm').addEventListener('submit',async e=>{
+  e.preventDefault();const codigo=document.getElementById('permissionCode').value;if(!codigo)return;
+  const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({codigo})});
+  const d=await r.json();feedback.textContent=d.mensagem||d.erro||'Operação concluída.';if(r.ok){e.target.reset();load();}
+ });
+ load();
+});
 </script>
-
-<script src="{{ url_for('static', filename='js/user-permissions.js') }}"></script>
 {% endblock %}
