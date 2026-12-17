@@ -6,7 +6,8 @@ from flask import (
     Blueprint,
     render_template,
     flash,
-    request
+    request,
+    session
 )
 
 from app.permissions import permission_required, possui_permissao
@@ -36,6 +37,7 @@ def index():
 
 @reports_bp.route("/atividades")
 @permission_required("relatorios.visualizar")
+@permission_required("atividades.visualizar")
 def atividades():
     try:
         registros = service.listar_atividades()
@@ -62,6 +64,7 @@ def atividades():
 
 @reports_bp.route("/estoque")
 @permission_required("relatorios.visualizar")
+@permission_required("estoque.visualizar")
 def estoque():
     try:
         dados = service.obter_relatorio_estoque()
@@ -146,6 +149,7 @@ def _render_relatorio_modulo(titulo, descricao, registros, campos):
 
 @reports_bp.route("/animais")
 @permission_required("relatorios.visualizar")
+@permission_required("animais.visualizar")
 def animais():
     try:
         registros = service.listar_animais()
@@ -170,6 +174,7 @@ def animais():
 
 @reports_bp.route("/veterinaria")
 @permission_required("relatorios.visualizar")
+@permission_required("veterinaria.consultar_historico")
 def veterinaria():
     try:
         registros = service.listar_atendimentos_veterinarios()
@@ -194,9 +199,12 @@ def veterinaria():
 
 @reports_bp.route("/aulas-praticas")
 @permission_required("relatorios.visualizar")
+@permission_required("aulas.visualizar")
 def aulas_praticas():
     try:
-        registros = service.listar_aulas_praticas()
+        registros = service.listar_aulas_praticas(
+            professor_id=(session.get("usuario_id") if session.get("funcao_referencia") == "Professor" else None)
+        )
     except service.ReportServiceError as erro:
         flash(str(erro), "erro")
         registros = []
@@ -219,9 +227,10 @@ def aulas_praticas():
 
 @reports_bp.route("/pesquisa")
 @permission_required("relatorios.visualizar")
+@permission_required("pesquisa.visualizar")
 def pesquisa():
     try:
-        registros = service.listar_projetos_pesquisa()
+        registros = service.listar_pesquisas(session.get("usuario_id"), {})
     except service.ReportServiceError as erro:
         flash(str(erro), "erro")
         registros = []
@@ -243,6 +252,7 @@ def pesquisa():
 
 @reports_bp.route("/patrimonio")
 @permission_required("relatorios.visualizar")
+@permission_required("patrimonio.visualizar")
 def patrimonio():
     try:
         registros = service.listar_patrimonios()
