@@ -102,11 +102,16 @@ def listar_atendimentos_veterinarios():
     )
 
 
-def listar_aulas_praticas():
-    return _listar_relatorio(
-        "aulas práticas",
-        report_repository.listar_aulas_praticas
-    )
+def listar_aulas_praticas(professor_id=None):
+    try:
+        return report_repository.listar_aulas_praticas(
+            limite=500,
+            professor_id=professor_id
+        )
+    except Exception as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar o relatório de aulas práticas."
+        ) from erro
 
 
 def listar_projetos_pesquisa():
