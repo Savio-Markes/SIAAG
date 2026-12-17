@@ -69,6 +69,11 @@ def test_revogar_permissao(monkeypatch):
         "revogar_permissao_usuario",
         lambda usuario_id, codigo, revogado_por: True
     )
+    monkeypatch.setattr(
+        users_routes.user_repository,
+        "buscar_por_id",
+        lambda usuario_id: {"id": usuario_id}
+    )
 
     cliente = preparar_cliente(monkeypatch)
 
