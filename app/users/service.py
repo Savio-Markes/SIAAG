@@ -28,7 +28,7 @@ FUNCOES_REFERENCIA = (
 
 
 def _validar_dados(dados, exigir_senha=False):
-    if not isinstance(dados, dict):
+    if not hasattr(dados, "get"):
         raise UserServiceError("Dados do usuário inválidos.")
     nome = str(dados.get("nome") or "").strip()
     login = str(dados.get("login") or "").strip()
