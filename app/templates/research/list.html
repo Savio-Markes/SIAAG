@@ -4,7 +4,7 @@
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}?v=20261216-2">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/research.css') }}?v=20261216-3">
 {% endblock %}
 
 {% block content %}
@@ -59,6 +59,7 @@
                         <th>Início</th>
                         <th>Encerramento</th>
                         <th>Situação</th>
+                        <th>Andamento</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -71,6 +72,7 @@
                         <td>{{ pesquisa.inicio_em.strftime('%d/%m/%Y') if pesquisa.inicio_em else '—' }}</td>
                         <td>{{ pesquisa.fim_em.strftime('%d/%m/%Y') if pesquisa.fim_em else '—' }}</td>
                         <td><span class="mod-status">{{ pesquisa.situacao or 'Não informada' }}</span></td>
+                        <td class="research-progress-cell">{{ pesquisa.andamento or '—' }}</td>
                         <td>
                             <div class="research-row-actions">
                                 <a class="research-action research-action-view" href="{{ url_for('pesquisas.detalhe', id=pesquisa.id) }}">Visualizar</a>
@@ -81,7 +83,7 @@
                         </td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="7" class="mod-empty">Nenhum projeto de pesquisa encontrado.</td></tr>
+                    <tr><td colspan="8" class="mod-empty">Nenhum projeto de pesquisa encontrado.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
