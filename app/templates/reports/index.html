@@ -41,8 +41,7 @@
         </a>
 
 
-        {% if possui_permissao("veterinaria.consultar_historico") %}
-<a href="{{ url_for('reports.veterinaria') }}" class="report-card">
+        <a href="{{ url_for('reports.veterinaria') }}" class="report-card">
             <span class="report-card-icon">✚</span>
             <span class="report-card-arrow">→</span>
             <h2>Saúde animal</h2>
