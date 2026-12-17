@@ -31,6 +31,27 @@ def create_app():
     app.teardown_appcontext(close_db)
     app.add_template_filter(formatar_quantidade, "quantidade")
 
+    @app.context_processor
+    def disponibilizar_permissoes_interface():
+        """Disponibiliza permissões atuais para controlar a navegação e ações visuais."""
+        from flask import session
+        from app.auth.permission_service import listar_permissoes_usuario
+        from app.repositories.user_repository import usuario_esta_ativo
+
+        usuario_id = session.get("usuario_id")
+        if not usuario_id:
+            return {"permissoes_interface": set()}
+
+        if not usuario_esta_ativo(usuario_id):
+            session.clear()
+            return {"permissoes_interface": set()}
+
+        return {
+            "permissoes_interface": set(
+                listar_permissoes_usuario(usuario_id)
+            )
+        }
+
     # Importação dos módulos
     from app.auth.routes import auth_bp
     from app.dashboard.routes import dashboard_bp
