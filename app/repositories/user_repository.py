@@ -64,7 +64,7 @@ def criar_usuario(nome, login, senha_hash, funcao_referencia, criado_por):
             cursor.execute("""
                 INSERT INTO usuarios
                     (nome, login, senha_hash, funcao_referencia, ativo, criado_em, atualizado_em)
-                VALUES (%s, %s, %s, %s, 1, NOW(), NOW())
+                VALUES (%s, %s, %s, %s, TRUE, NOW(), NOW())
                 RETURNING id
             """, (nome, login, senha_hash, funcao_referencia))
             usuario_id = cursor.fetchone()["id"]
@@ -116,7 +116,7 @@ def atualizar_status_usuario(usuario_id, ativo, alterado_por):
                 SET ativo = %s, atualizado_em = NOW()
                 WHERE id = %s
                 RETURNING login
-            """, (1 if ativo else 0, usuario_id))
+            """, (bool(ativo), usuario_id))
             registro = cursor.fetchone()
             if not registro:
                 conexao.rollback()
