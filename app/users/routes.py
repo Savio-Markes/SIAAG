@@ -17,7 +17,7 @@ users_bp = Blueprint("users", __name__, url_prefix="/usuarios")
 @users_bp.route("/painel")
 @permission_required("usuarios.visualizar")
 def painel():
-    return render_template("users/index.html")
+    return render_template("users/index.html", possui_permissao=__import__("app.permissions", fromlist=["possui_permissao"]).possui_permissao)
 
 
 @users_bp.route("/")
