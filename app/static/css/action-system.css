@@ -10,7 +10,7 @@
   --siaag-action-radius: 8px;
   --siaag-action-height: 40px;
 }
-:where(
+.app-layout .app-main :is(
   .btn-primary, .btn-secondary, .btn-danger, .btn-action, .btn-status,
   .button-primary, .button-secondary, .button-danger, .mod-btn,
   .users-button, .report-button, .report-button-secondary,
@@ -37,47 +37,47 @@
   cursor: pointer;
   transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-:where(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button) {
+.app-layout .app-main :is(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button) {
   color: #fff;
   background: var(--siaag-action-primary);
   border-color: var(--siaag-action-primary);
 }
-:where(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button):hover:not(:disabled) {
+.app-layout .app-main :is(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button):hover:not(:disabled) {
   color: #fff;
   background: var(--siaag-action-primary-hover);
   border-color: var(--siaag-action-primary-hover);
 }
-:where(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button) {
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button) {
   color: var(--siaag-action-secondary-text);
   background: var(--siaag-action-secondary-bg);
   border-color: var(--siaag-action-secondary-border);
 }
-:where(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button):hover:not(:disabled) {
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button):hover:not(:disabled) {
   color: #173f2b;
   background: #e0eee3;
   border-color: #b9d5c0;
 }
-:where(.btn-danger, .button-danger, .research-delete-button) {
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button) {
   color: #fff;
   background: var(--siaag-action-danger);
   border-color: var(--siaag-action-danger);
 }
-:where(.btn-danger, .button-danger, .research-delete-button):hover:not(:disabled) {
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button):hover:not(:disabled) {
   color: #fff;
   background: var(--siaag-action-danger-hover);
   border-color: var(--siaag-action-danger-hover);
 }
-:where(.table-detail-button, .research-action, .veterinary-action-link, .class-action-btn) {
+.app-layout .app-main :is(.table-detail-button, .research-action, .veterinary-action-link, .class-action-btn) {
   min-height: 34px;
   padding: 7px 11px;
   font-size: 12px;
 }
-:where(button, input[type="submit"], input[type="button"], .btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button, .report-button, .report-button-secondary, .research-btn-primary, .research-btn-light, .research-action, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-save-button, .animal-cancel-button):focus-visible {
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"], .btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button, .report-button, .report-button-secondary, .research-btn-primary, .research-btn-light, .research-action, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-save-button, .animal-cancel-button):focus-visible {
   outline: 3px solid rgba(36, 115, 70, .28);
   outline-offset: 2px;
 }
-:where(button, input[type="submit"], input[type="button"]):disabled,
-:where(.btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button):disabled {
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"]):disabled,
+.app-layout .app-main :is(.btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button):disabled {
   opacity: .55;
   cursor: not-allowed;
 }
