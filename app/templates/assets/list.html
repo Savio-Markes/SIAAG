@@ -12,9 +12,9 @@
 {% endblock %}
 
 {% block content %}
-<section class="assets-page">
+<section class="mod-page assets-page">
 
-    <header class="page-header module-page-header">
+    <header class="mod-header">
         <div>
             <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
             <h1>Patrimônio</h1>
@@ -26,18 +26,18 @@
         </a>
     </header>
 
-    <section class="content-panel">
+    <section class="mod-panel content-panel">
 
-        <div class="panel-header">
+        <div class="mod-panel-head panel-header">
             <div>
                 <h2>Bens patrimoniais</h2>
                 <p>Consulte os registros de equipamentos e instalações.</p>
             </div>
 
-            <span class="status-badge">{{ patrimonios|length }} bem(ns)</span>
+            <span class="mod-count">{{ patrimonios|length }} bem(ns)</span>
         </div>
 
-        <div class="asset-list-filters">
+        <div class="mod-filters asset-list-filters">
             <label>
                 Pesquisar patrimônio
                 <input
@@ -59,8 +59,8 @@
             </label>
         </div>
 
-        <div class="table-responsive">
-            <table class="data-table" id="assetsTable">
+        <div class="mod-table-wrap table-responsive">
+            <table class="mod-table data-table" id="assetsTable">
 
                 <thead>
                     <tr>
@@ -90,7 +90,7 @@
                         <td>{{ patrimonio.estado_conservacao or '—' }}</td>
 
                         <td>
-                            <span class="status-badge">
+                            <span class="mod-status status-badge">
                                 {{ patrimonio.situacao or 'Ativo' }}
                             </span>
                         </td>
