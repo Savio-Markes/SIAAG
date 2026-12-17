@@ -4,7 +4,7 @@
 {% block title %}Detalhes da Manutenção | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/maintenance.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -16,7 +16,7 @@
             <p>Consulte as informações do serviço registrado.</p>
         </div>
 
-        <a href="/patrimonio/manutencoes" class="detail-back-button">
+        <a href="{{ url_for('assets.listar_manutencoes_geral') }}" class="detail-back-button">
             Voltar
         </a>
     </header>
@@ -93,11 +93,7 @@
 
         {% endif %}
 
-        <div class="form-actions">
-            <a href="/patrimonio/manutencoes" class="button-secondary">
-                Voltar às manutenções
-            </a>
-        </div>
+
 
     </section>
 </section>
