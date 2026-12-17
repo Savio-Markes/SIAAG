@@ -6,6 +6,7 @@ from functools import wraps
 from flask import session, redirect, url_for, flash
 
 from app.auth.permission_service import verificar_permissao_usuario
+from app.repositories.user_repository import usuario_esta_ativo
 
 
 # Códigos de permissões utilizados pelo SIAAG.
@@ -42,6 +43,10 @@ def possui_permissao(codigo):
     usuario_id = session.get("usuario_id")
 
     if not usuario_id or codigo not in PERMISSOES:
+        return False
+
+    if not usuario_esta_ativo(usuario_id):
+        session.clear()
         return False
 
     return verificar_permissao_usuario(usuario_id, codigo)
