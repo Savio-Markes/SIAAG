@@ -431,23 +431,3 @@
     }
 }
 
-
-/* Cabeçalho claro da gestão administrativa de usuários */
-.users-admin-page .mod-header {
-    background: #ffffff;
-    border: 1px solid var(--border, #e0e8e1);
-    border-left: 4px solid var(--primary, #286b43);
-    box-shadow: var(--shadow, 0 4px 18px rgba(31, 68, 42, 0.06));
-}
-
-.users-admin-page .mod-header h1 {
-    color: var(--text, #26352a);
-}
-
-.users-admin-page .mod-header p {
-    color: var(--muted, #718075);
-}
-
-.users-admin-page .mod-eyebrow {
-    color: var(--primary, #286b43);
-}
