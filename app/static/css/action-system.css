@@ -81,3 +81,78 @@
   opacity: .55;
   cursor: not-allowed;
 }
+
+
+/* =========================================================
+   IDENTIDADE VISUAL GLOBAL DOS MÓDULOS
+   Cabeçalhos, títulos, superfícies e destaques institucionais.
+   Cores de status (sucesso/atenção/erro) e gráficos permanecem
+   semânticas; cores decorativas por módulo não devem ser criadas.
+   ========================================================= */
+.app-layout .app-main :is(
+  .dashboard-welcome,
+  .animals-header,
+  .activities-page .page-header,
+  .page-header,
+  .veterinary-header,
+  .mod-header,
+  .users-header,
+  .reports-header
+) {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.16), transparent 42%),
+    linear-gradient(115deg, #111816, #1b2920 65%, #063e23);
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 4px solid #91c99b;
+  border-radius: 11px;
+  box-shadow: 0 5px 17px rgba(15,55,30,.10);
+}
+.app-layout .app-main :is(
+  .dashboard-welcome, .animals-header, .activities-page .page-header,
+  .page-header, .veterinary-header, .mod-header, .users-header, .reports-header
+) :is(h1, h2) {
+  color: #fff;
+}
+.app-layout .app-main :is(
+  .dashboard-welcome, .animals-header, .activities-page .page-header,
+  .page-header, .veterinary-header, .mod-header, .users-header, .reports-header
+) p {
+  color: rgba(255,255,255,.72);
+}
+.app-layout .app-main :is(
+  .section-eyebrow, .veterinary-eyebrow, .reports-eyebrow,
+  .welcome-label, .mod-eyebrow
+) {
+  color: #a9d9b2;
+}
+.app-layout .app-main :is(
+  .panel-kicker, .section-eyebrow, .veterinary-eyebrow, .reports-eyebrow,
+  .welcome-label, .mod-eyebrow
+) {
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+/* Paleta institucional para cartões e superfícies de conteúdo. */
+.app-layout .app-main :is(
+  .dashboard-panel, .animals-card, .activities-panel, .content-panel,
+  .users-panel, .reports-panel, .mod-panel, .panel, .content-card
+) {
+  border-color: #e0e8e1;
+  box-shadow: 0 2px 8px rgba(20,50,30,.04);
+}
+.app-layout .app-main :is(
+  .dashboard-panel, .animals-card, .activities-panel, .content-panel,
+  .users-panel, .reports-panel, .mod-panel, .panel, .content-card
+) :is(h2, h3) {
+  color: #193d29;
+}
+
+/* A cor institucional dos módulos é sempre verde; não usar azul,
+   roxo ou laranja como cor principal de botões ou cabeçalhos. */
+.app-layout .app-main :is(
+  .report-card-icon, .metric-icon, .panel-symbol, .module-icon
+) {
+  border-color: #d5e5d8;
+}
