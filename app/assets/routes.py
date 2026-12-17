@@ -106,7 +106,7 @@ def novo():
         patrimonio = _dados_formulario()
 
         try:
-            service.cadastrar_patrimonio(patrimonio)
+            service.cadastrar_patrimonio(patrimonio, session['usuario_id'])
 
             flash(
                 "Patrimônio cadastrado com sucesso.",
@@ -160,7 +160,7 @@ def detalhe(patrimonio_id):
 @permission_required("patrimonio.excluir")
 def excluir(patrimonio_id):
     try:
-        service.excluir_patrimonio(patrimonio_id)
+        service.excluir_patrimonio(patrimonio_id, session['usuario_id'])
 
         flash(
             "Patrimônio excluído com sucesso.",
@@ -199,7 +199,8 @@ def editar(patrimonio_id):
 
             service.atualizar_patrimonio(
                 patrimonio_id,
-                dados
+                dados,
+                session['usuario_id']
             )
 
             flash(
