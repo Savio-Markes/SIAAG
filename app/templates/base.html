@@ -127,7 +127,7 @@
                     </a>
                 </li>{% endif %}
 
-                {% if permissoes_interface.intersection({'patrimonio.visualizar','relatorios.visualizar','usuarios.visualizar'}) %}<li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>{% endif %}
+                {% if permissoes_interface.intersection({'patrimonio.visualizar','relatorios.visualizar','usuarios.visualizar','auditoria.visualizar'}) %}<li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>{% endif %}
 
                 <!-- PATRIMÔNIO -->
                 {% if 'patrimonio.visualizar' in permissoes_interface %}<li>
@@ -166,7 +166,7 @@
                 </li>{% endif %}
 
                 <!-- AUDITORIA -->
-                {% if 'relatorios.visualizar' in permissoes_interface %}<li>
+                {% if 'auditoria.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('reports.historico_acessos') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="history" aria-hidden="true"></i></span>
