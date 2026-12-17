@@ -47,12 +47,12 @@
   background: var(--siaag-action-primary-hover);
   border-color: var(--siaag-action-primary-hover);
 }
-.app-layout .app-main :is(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button) {
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .btn-action, .research-action, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button) {
   color: var(--siaag-action-secondary-text);
   background: var(--siaag-action-secondary-bg);
   border-color: var(--siaag-action-secondary-border);
 }
-.app-layout .app-main :is(.btn-secondary, .button-secondary, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button):hover:not(:disabled) {
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .btn-action, .research-action, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button):hover:not(:disabled) {
   color: #173f2b;
   background: #e0eee3;
   border-color: #b9d5c0;
