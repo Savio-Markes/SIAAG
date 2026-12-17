@@ -43,6 +43,8 @@ def ficha(animal_id):
             "veterinaria.consultar_historico"
         )
 
+        pode_editar_animal = possui_permissao("animais.editar")
+
         atendimentos = []
         ocorrencias = []
         pesagens = []
@@ -67,6 +69,7 @@ def ficha(animal_id):
             ocorrencias=ocorrencias,
             pesagens=pesagens,
             pode_consultar_veterinaria=pode_consultar_veterinaria,
+            pode_editar_animal=pode_editar_animal,
             historico_erro=historico_erro
         )
 
