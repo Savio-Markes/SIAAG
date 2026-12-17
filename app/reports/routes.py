@@ -37,7 +37,6 @@ def index():
 
 @reports_bp.route("/atividades")
 @permission_required("relatorios.visualizar")
-@permission_required("atividades.visualizar")
 def atividades():
     try:
         registros = service.listar_atividades()
@@ -64,7 +63,6 @@ def atividades():
 
 @reports_bp.route("/estoque")
 @permission_required("relatorios.visualizar")
-@permission_required("estoque.visualizar")
 def estoque():
     try:
         dados = service.obter_relatorio_estoque()
@@ -97,7 +95,7 @@ def estoque():
 
 
 @reports_bp.route("/historico-acessos")
-@permission_required("auditoria.visualizar")
+@permission_required("relatorios.visualizar")
 def historico_acessos():
     filtros = {
         "data_inicio": request.args.get("data_inicio", "").strip(),
@@ -149,7 +147,6 @@ def _render_relatorio_modulo(titulo, descricao, registros, campos):
 
 @reports_bp.route("/animais")
 @permission_required("relatorios.visualizar")
-@permission_required("animais.visualizar")
 def animais():
     try:
         registros = service.listar_animais()
@@ -174,7 +171,6 @@ def animais():
 
 @reports_bp.route("/veterinaria")
 @permission_required("relatorios.visualizar")
-@permission_required("veterinaria.consultar_historico")
 def veterinaria():
     try:
         registros = service.listar_atendimentos_veterinarios()
@@ -199,7 +195,6 @@ def veterinaria():
 
 @reports_bp.route("/aulas-praticas")
 @permission_required("relatorios.visualizar")
-@permission_required("aulas.visualizar")
 def aulas_praticas():
     try:
         registros = service.listar_aulas_praticas(
@@ -227,7 +222,6 @@ def aulas_praticas():
 
 @reports_bp.route("/pesquisa")
 @permission_required("relatorios.visualizar")
-@permission_required("pesquisa.visualizar")
 def pesquisa():
     try:
         registros = service.listar_pesquisas(session.get("usuario_id"), {})
@@ -251,7 +245,6 @@ def pesquisa():
 
 @reports_bp.route("/patrimonio")
 @permission_required("relatorios.visualizar")
-@permission_required("patrimonio.visualizar")
 def patrimonio():
     try:
         registros = service.listar_patrimonios()
