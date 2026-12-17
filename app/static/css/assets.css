@@ -715,3 +715,9 @@
     color: rgba(255,255,255,.72);
     font-size: 13px;
 }
+
+
+/* Rótulo superior do cabeçalho de Patrimônio — mesma tonalidade clara dos demais */
+.assets-page .page-header.module-page-header .mod-eyebrow {
+    color: #a9d9b2;
+}
