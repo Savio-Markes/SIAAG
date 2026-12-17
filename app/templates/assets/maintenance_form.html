@@ -7,8 +7,13 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}">
 {% endblock %}
 
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-5">
+{% endblock %}
+
 {% block content %}
-<section class="assets-page">
+<section class="mod-page assets-page">
 
     <header class="page-header">
         <div>
@@ -21,8 +26,8 @@
         </a>
     </header>
 
-    <section class="content-panel">
-        <div class="panel-header">
+    <section class="mod-panel content-panel">
+        <div class="mod-panel-head panel-header">
             <div>
                 <h2>Dados da manutenção</h2>
                 <p>Preencha os campos abaixo para registrar o serviço.</p>
