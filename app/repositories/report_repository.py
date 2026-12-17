@@ -78,24 +78,6 @@ def listar_aulas_praticas(limite=500, professor_id=None):
         return cursor.fetchall()
 
 
-def listar_projetos_pesquisa(limite=500):
-    limite = max(1, min(int(limite), 500))
-    with get_db().cursor() as cursor:
-        cursor.execute("""
-            SELECT p.id, p.titulo, p.area_tema,
-                   u.nome AS responsavel_nome, p.inicio_em,
-                   p.fim_em, p.situacao, p.andamento,
-                   (SELECT COUNT(*)
-                    FROM participantes_projeto pp
-                    WHERE pp.projeto_id = p.id) AS total_participantes
-            FROM projetos_pesquisa p
-            LEFT JOIN usuarios u ON u.id = p.responsavel_id
-            ORDER BY p.inicio_em DESC NULLS LAST, p.id DESC
-            LIMIT %s
-        """, (limite,))
-        return cursor.fetchall()
-
-
 def listar_patrimonios(limite=500):
     limite = max(1, min(int(limite), 500))
     with get_db().cursor() as cursor:
