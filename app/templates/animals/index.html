@@ -202,5 +202,5 @@
 
 {% block page_js %}
 <script>window.SIAAG_ANIMALS_CONFIG = { canEdit: {{ ('animais.editar' in permissoes_interface) | tojson }} };</script>
-<script src="{{ url_for('static', filename='js/animals.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/animals.js') }}?v=20261217-1" defer></script>
 {% endblock %}
