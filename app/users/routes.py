@@ -78,7 +78,7 @@ def alterar_status(usuario_id):
     return redirect(url_for("users.painel"))
 
 
-@users_bp.route("/<int:usuario_id>/permissoes", methods=["GET"])
+@users_bp.route("/<int:usuario_id>/permissoes/gerenciar", methods=["GET"])
 @permission_required("usuarios.administrar")
 def pagina_permissoes(usuario_id):
     usuario = user_repository.buscar_por_id(usuario_id)
