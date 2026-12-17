@@ -266,11 +266,18 @@ def _save(table, data, user_id, record_id=None):
                     f"""
                     INSERT INTO {table} ({", ".join(colunas)})
                     VALUES ({", ".join(valores_sql)})
+                    RETURNING id
                     """,
                     valores,
                 )
 
-                saved_id = cursor.lastrowid
+                registro_criado = cursor.fetchone()
+                if not registro_criado:
+                    raise VeterinaryRepositoryError(
+                        "Não foi possível recuperar o ID do registro criado."
+                    )
+
+                saved_id = registro_criado["id"]
                 action = configuracao["acao_criar"]
 
             _audit(
