@@ -62,6 +62,7 @@ def listar_projetos(usuario_id, filtros=None):
         LEFT JOIN usuarios u ON u.id = p.responsavel_id
         WHERE {" AND ".join(condicoes)}
         ORDER BY p.inicio_em DESC NULLS LAST, p.titulo ASC
+        LIMIT 200
     """
 
     conexao = get_db()
