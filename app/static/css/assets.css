@@ -534,3 +534,52 @@
         min-width: 850px;
     }
 }
+
+/* Alinhamento final ao padrão compartilhado dos módulos SIAAG */
+.assets-page .mod-header,
+.maintenance-page .mod-header {
+    margin-bottom: 22px;
+}
+
+.assets-page .mod-panel,
+.maintenance-page .mod-panel {
+    padding: 24px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e0e8e1);
+    border-radius: 12px;
+    box-shadow: var(--shadow, 0 4px 18px rgba(31,68,42,.06));
+}
+
+.assets-page .mod-panel-head,
+.maintenance-page .mod-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.assets-page .mod-panel-head h2,
+.maintenance-page .mod-panel-head h2 {
+    margin: 0 0 5px;
+    color: #2a4733;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.assets-page .mod-panel-head p,
+.maintenance-page .mod-panel-head p {
+    margin: 0;
+    color: var(--muted, #718075);
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .assets-page .mod-panel,
+    .maintenance-page .mod-panel {
+        padding: 17px;
+    }
+}
