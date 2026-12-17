@@ -29,7 +29,7 @@ def _validar_csrf():
 
 
 def _dados_formulario():
-    return {
+    dados = {
         "titulo": request.form.get("titulo"),
         "area_tema": request.form.get("area_tema"),
         "responsavel_id": request.form.get("responsavel_id") or session.get("usuario_id"),
@@ -41,6 +41,16 @@ def _dados_formulario():
         "referencias": request.form.get("referencias"),
         "participantes_ids": request.form.getlist("participantes_ids")
     }
+
+    # Quem cadastra o projeto também deve conseguir consultá-lo,
+    # mesmo quando indicar outra pessoa como responsável.
+    usuario_atual = session.get("usuario_id")
+    responsavel = request.form.get("responsavel_id") or usuario_atual
+    participantes = request.form.getlist("participantes_ids")
+    if usuario_atual and str(usuario_atual) != str(responsavel):
+        participantes.append(str(usuario_atual))
+    dados["participantes_ids"] = participantes
+    return dados
 
 
 def _contexto_formulario(pesquisa=None, participantes_ids=None):
@@ -140,7 +150,15 @@ def editar(id):
         return redirect(url_for("pesquisas.detalhe", id=id))
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
-        return redirect(url_for("pesquisas.index"))
+        try:
+            participantes_ids = dados.get("participantes_ids", []) if "dados" in locals() else []
+            return render_template(
+                "research/form.html",
+                **_contexto_formulario(pesquisa if "pesquisa" in locals() else None, participantes_ids),
+                dados=dados if "dados" in locals() else {}
+            )
+        except service.ResearchServiceError:
+            return redirect(url_for("pesquisas.index"))
 
 
 
