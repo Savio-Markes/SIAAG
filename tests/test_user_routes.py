@@ -47,6 +47,11 @@ def test_conceder_permissao(monkeypatch):
         "conceder_permissao_usuario",
         lambda usuario_id, codigo, concedido_por: True
     )
+    monkeypatch.setattr(
+        users_routes.user_repository,
+        "buscar_por_id",
+        lambda usuario_id: {"id": usuario_id}
+    )
 
     cliente = preparar_cliente(monkeypatch)
 
