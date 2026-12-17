@@ -69,7 +69,7 @@ def listar_animais():
         """
         SELECT id, identificacao, nome, especie, raca
         FROM animais
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
         ORDER BY identificacao
         """
     )
@@ -80,7 +80,7 @@ def listar_responsaveis():
         """
         SELECT id, nome
         FROM usuarios
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
         ORDER BY nome
         """
     )
@@ -91,7 +91,7 @@ def animal_ativo(animal_id):
         """
         SELECT 1
         FROM animais
-        WHERE id = %s AND ativo = 1
+        WHERE id = %s AND ativo IS TRUE
         LIMIT 1
         """,
         (animal_id,),
@@ -103,7 +103,7 @@ def usuario_ativo(user_id):
         """
         SELECT 1
         FROM usuarios
-        WHERE id = %s AND ativo = 1
+        WHERE id = %s AND ativo IS TRUE
         LIMIT 1
         """,
         (user_id,),
