@@ -81,3 +81,43 @@ def listar_historico_acessos():
         raise ReportServiceError(
             "Não foi possível consultar o histórico de acessos."
         ) from erro
+
+def _listar_relatorio(nome, consulta):
+    try:
+        return consulta(limite=500)
+    except Exception as erro:
+        raise ReportServiceError(
+            f"Não foi possível consultar o relatório de {nome}."
+        ) from erro
+
+
+def listar_animais():
+    return _listar_relatorio("animais", report_repository.listar_animais)
+
+
+def listar_atendimentos_veterinarios():
+    return _listar_relatorio(
+        "saúde animal",
+        report_repository.listar_atendimentos_veterinarios
+    )
+
+
+def listar_aulas_praticas():
+    return _listar_relatorio(
+        "aulas práticas",
+        report_repository.listar_aulas_praticas
+    )
+
+
+def listar_projetos_pesquisa():
+    return _listar_relatorio(
+        "pesquisa",
+        report_repository.listar_projetos_pesquisa
+    )
+
+
+def listar_patrimonios():
+    return _listar_relatorio(
+        "patrimônio",
+        report_repository.listar_patrimonios
+    )
