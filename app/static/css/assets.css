@@ -679,3 +679,39 @@
     .module-page-header .button-primary { width: 100%; }
     .asset-list-filters { grid-template-columns: 1fr; }
 }
+
+
+/* Correção de especificidade: cabeçalho escuro prevalece sobre estilos-base */
+.assets-page .page-header.module-page-header,
+.maintenance-page .page-header.module-page-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    overflow: hidden;
+    margin: 0 0 24px;
+    padding: 25px 28px;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
+        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #91c99b;
+    border-radius: 11px;
+    box-shadow: 0 5px 17px rgba(15,55,30,.10);
+}
+.assets-page .page-header.module-page-header h1,
+.maintenance-page .page-header.module-page-header h1 {
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -.5px;
+}
+.assets-page .page-header.module-page-header p,
+.maintenance-page .page-header.module-page-header p {
+    margin: 0;
+    color: rgba(255,255,255,.72);
+    font-size: 13px;
+}
