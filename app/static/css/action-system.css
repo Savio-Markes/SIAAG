@@ -371,3 +371,10 @@
 }
 .app-layout .app-main table td:last-child :is(a, button, form) { vertical-align: middle; }
 
+/* REGRA FINAL: aparência única para ações em qualquer módulo. */
+html body .app-layout .app-main :is(button,input[type="button"],input[type="submit"],a[class*="btn"],a[class*="button"],a[class*="action"],a[class*="detail"],a[class*="edit"],a[class*="delete"],a[class*="save"],a[class*="cancel"],a[class*="back"],a[class*="view"],a[class*="link-button"],table td:last-child a,table td:last-child button) {
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;padding:7px 12px!important;color:#344238!important;background:#fff!important;border:1px solid #d9e1da!important;border-radius:6px!important;box-shadow:none!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1.25!important;text-decoration:none!important;text-transform:none!important;transform:none!important;transition:background-color .15s ease,border-color .15s ease,color .15s ease!important;
+}
+html body .app-layout .app-main :is(button,input[type="button"],input[type="submit"],a[class*="btn"],a[class*="button"],a[class*="action"],a[class*="detail"],a[class*="edit"],a[class*="delete"],a[class*="save"],a[class*="cancel"],a[class*="back"],a[class*="view"],a[class*="link-button"],table td:last-child a,table td:last-child button):hover:not(:disabled) {
+  color:#26382c!important;background:#f5f7f5!important;border-color:#bdc9bf!important;box-shadow:none!important;transform:none!important;
+}
