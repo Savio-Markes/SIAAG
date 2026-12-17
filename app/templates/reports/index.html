@@ -3,44 +3,75 @@
 {% block title %}Relatórios | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}?v=20261217-1">
 {% endblock %}
 
 {% block content %}
 <section class="reports-page">
-
     <header class="reports-header">
         <div>
             <span class="reports-eyebrow">CONSULTAS E INDICADORES</span>
             <h1>Relatórios</h1>
-            <p>Consulte informações e acompanhe os registros da Fazenda Escola.</p>
+            <p>Consulte informações consolidadas dos módulos da Fazenda Escola.</p>
         </div>
     </header>
 
     <section class="reports-grid">
-
         <a href="{{ url_for('reports.atividades') }}" class="report-card">
             <span class="report-card-icon">▤</span>
             <span class="report-card-arrow">→</span>
             <h2>Atividades agropecuárias</h2>
-            <p>Consulte os registros de atividades realizadas na Fazenda Escola.</p>
+            <p>Registros, responsáveis, áreas e situação das atividades.</p>
         </a>
 
         <a href="{{ url_for('reports.estoque') }}" class="report-card">
-            <span class="report-card-icon blue">▦</span>
+            <span class="report-card-icon">▦</span>
             <span class="report-card-arrow">→</span>
             <h2>Estoque</h2>
-            <p>Acompanhe produtos cadastrados, saldos e níveis de estoque.</p>
+            <p>Produtos, saldos atuais, níveis mínimos e itens zerados.</p>
+        </a>
+
+        <a href="{{ url_for('reports.animais') }}" class="report-card">
+            <span class="report-card-icon">♧</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Animais</h2>
+            <p>Identificação, espécie, raça, situação e localização.</p>
+        </a>
+
+        <a href="{{ url_for('reports.veterinaria') }}" class="report-card">
+            <span class="report-card-icon">✚</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Saúde animal</h2>
+            <p>Atendimentos, procedimentos, responsáveis e retornos.</p>
+        </a>
+
+        <a href="{{ url_for('reports.aulas_praticas') }}" class="report-card">
+            <span class="report-card-icon">▣</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Aulas práticas</h2>
+            <p>Disciplinas, turmas, professores, datas e situações.</p>
+        </a>
+
+        <a href="{{ url_for('reports.pesquisa') }}" class="report-card">
+            <span class="report-card-icon">⌕</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Pesquisa</h2>
+            <p>Projetos, áreas temáticas, responsáveis e participantes.</p>
+        </a>
+
+        <a href="{{ url_for('reports.patrimonio') }}" class="report-card">
+            <span class="report-card-icon">▤</span>
+            <span class="report-card-arrow">→</span>
+            <h2>Patrimônio</h2>
+            <p>Bens, tombamento, conservação e manutenções registradas.</p>
         </a>
 
         <a href="{{ url_for('reports.historico_acessos') }}" class="report-card">
-            <span class="report-card-icon orange">◷</span>
+            <span class="report-card-icon">◷</span>
             <span class="report-card-arrow">→</span>
-            <h2>Histórico de acessos</h2>
-            <p>Consulte as operações registradas pelos usuários no sistema.</p>
+            <h2>Auditoria de operações</h2>
+            <p>Histórico de operações registradas pelos usuários.</p>
         </a>
-
     </section>
-
 </section>
 {% endblock %}
