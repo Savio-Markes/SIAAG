@@ -159,12 +159,9 @@ def obter_indicadores():
         """
         SELECT
             COUNT(*) AS total_atendimentos,
-            COALESCE(
-                SUM(
-                    data_retorno IS NOT NULL
-                    AND data_retorno >= CURDATE()
-                ),
-                0
+            COUNT(*) FILTER (
+                WHERE data_retorno IS NOT NULL
+                  AND data_retorno >= CURRENT_DATE
             ) AS retornos_previstos,
             COUNT(DISTINCT animal_id) AS animais_atendidos
         FROM atendimentos_veterinarios
