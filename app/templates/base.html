@@ -35,7 +35,7 @@
     <aside class="sidebar" id="menu-principal" aria-label="Navegação principal">
 
         <div class="sidebar-brand">
-            <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
+            <a href="{{ url_for('dashboard.index') if 'dashboard.visualizar' in permissoes_interface else url_for('animals.painel') if 'animais.visualizar' in permissoes_interface else '#' }}" class="sidebar-brand-link">
                 <img
                     src="{{ url_for('static', filename='img/SIAAG_logo_branca_transparente.png') }}"
                     alt="Logo do SIAAG"
@@ -45,134 +45,134 @@
         </div>
 
         <nav class="sidebar-navigation">
-            <h2 class="navigation-title">MENU PRINCIPAL</h2>
+            {% if permissoes_interface %}<h2 class="navigation-title">MENU PRINCIPAL</h2>{% endif %}
 
             <ul class="navigation-list">
 
                 <!-- PAINEL INICIAL -->
-                <li>
+                {% if 'dashboard.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('dashboard.index') }}"
                        class="navigation-link menu-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
                         <span>Painel inicial</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
-                <li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>
+                {% if permissoes_interface.intersection({'animais.visualizar','estoque.visualizar','atividades.visualizar'}) %}<li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>{% endif %}
 
                 <!-- ANIMAIS -->
-                <li>
+                {% if 'animais.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('animals.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/animais') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="paw-print" aria-hidden="true"></i></span>
                         <span>Animais</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- ESTOQUE -->
-                <li>
+                {% if 'estoque.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('inventory.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="package" aria-hidden="true"></i></span>
                         <span>Estoque</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- ATIVIDADES -->
-                <li>
+                {% if 'atividades.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('atividades.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="clipboard-list" aria-hidden="true"></i></span>
                         <span>Atividades agropecuárias</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
-                <li><h2 class="navigation-title">SAÚDE ANIMAL</h2></li>
+                {% if 'veterinaria.consultar_historico' in permissoes_interface %}<li><h2 class="navigation-title">SAÚDE ANIMAL</h2></li>{% endif %}
 
                 <!-- VETERINÁRIA -->
-                <li>
+                {% if 'veterinaria.consultar_historico' in permissoes_interface %}<li>
                     <a href="{{ url_for('veterinaria.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span>
                         <span>Veterinária</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- INTERCORRÊNCIAS -->
-                <li>
+                {% if 'veterinaria.consultar_historico' in permissoes_interface %}<li>
                     <a href="{{ url_for('veterinaria.ocorrencias') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span>
                         <span>Intercorrências clínicas e sanitárias</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
-                <li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>
+                {% if permissoes_interface.intersection({'aulas.visualizar','pesquisa.visualizar'}) %}<li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>{% endif %}
 
                 <!-- AULAS PRÁTICAS -->
-                <li>
+                {% if 'aulas.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('classes.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span>
                         <span>Aulas práticas</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- PESQUISA -->
-                <li>
+                {% if 'pesquisa.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('pesquisas.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/pesquisas') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="microscope" aria-hidden="true"></i></span>
                         <span>Pesquisa</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
-                <li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>
+                {% if permissoes_interface.intersection({'patrimonio.visualizar','relatorios.visualizar','usuarios.visualizar'}) %}<li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>{% endif %}
 
                 <!-- PATRIMÔNIO -->
-                <li>
+                {% if 'patrimonio.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('assets.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/patrimonio') and request.path != '/patrimonio/manutencoes' %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="warehouse" aria-hidden="true"></i></span>
                         <span>Patrimônio</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- MANUTENÇÕES -->
-                <li>
+                {% if 'patrimonio.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('assets.listar_manutencoes_geral') }}"
                        class="navigation-link menu-link {% if request.path == '/patrimonio/manutencoes' %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="wrench" aria-hidden="true"></i></span>
                         <span>Manutenções</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- RELATÓRIOS -->
-                <li>
+                {% if 'relatorios.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('reports.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/relatorios') and not request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="file-chart-column" aria-hidden="true"></i></span>
                         <span>Relatórios</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- USUÁRIOS -->
-                <li>
+                {% if 'usuarios.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('users.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="users" aria-hidden="true"></i></span>
                         <span>Usuários</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
                 <!-- AUDITORIA -->
-                <li>
+                {% if 'relatorios.visualizar' in permissoes_interface %}<li>
                     <a href="{{ url_for('reports.historico_acessos') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
                         <span class="navigation-icon"><i data-lucide="history" aria-hidden="true"></i></span>
                         <span>Auditoria</span>
                     </a>
-                </li>
+                </li>{% endif %}
 
             </ul>
         </nav>
