@@ -25,4 +25,4 @@ jobs:
       - name: Verificar sintaxe
         run: python -m compileall -q app scripts
       - name: Testar relatórios e usuários
-        run: pytest -q tests/test_reports.py tests/test_user_routes.py
+        run: python -m pytest -q tests/test_reports.py tests/test_user_routes.py
