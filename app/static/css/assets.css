@@ -461,385 +461,76 @@
     border: 1px solid #f0c3bf;
 }
 
-/* =====================================================
-   CABEÇALHO DE MANUTENÇÕES
-   Padrão visual do Dashboard e Animais
-   ===================================================== */
-
-.maintenance-page .page-header {
-    position: relative;
-    overflow: hidden;
-    padding: 25px 27px;
-    background:
-        radial-gradient(
-            ellipse at 95% 0%,
-            rgba(91, 174, 112, .18),
-            transparent 42%
-        ),
-        linear-gradient(
-            115deg,
-            #111111,
-            #1b1b1b 65%,
-            #063e23
-        );
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-left: 4px solid #91c99b;
-    border-radius: 11px;
-    box-shadow: 0 5px 17px rgba(15, 55, 30, .10);
+/* Integração com o design system compartilhado dos módulos */
+.assets-page,
+.maintenance-page {
+    box-sizing: border-box;
 }
-
-.maintenance-page .page-header h1 {
-    margin: 0 0 7px;
-    color: #ffffff;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -.5px;
+.assets-page *,
+.assets-page *::before,
+.assets-page *::after,
+.maintenance-page *,
+.maintenance-page *::before,
+.maintenance-page *::after {
+    box-sizing: border-box;
 }
-
-.maintenance-page .page-header p {
-    margin: 0;
-    color: rgba(255, 255, 255, .70);
-    font-size: 12px;
-    line-height: 1.5;
+.assets-page .mod-panel,
+.maintenance-page .mod-panel {
+    margin-bottom: 22px;
 }
-
-.maintenance-page .page-header .button-secondary {
-    color: #ffffff;
-    background: rgba(255, 255, 255, .08);
-    border: 1px solid rgba(255, 255, 255, .22);
+.assets-page .mod-table,
+.maintenance-page .mod-table {
+    min-width: 850px;
 }
-
-.maintenance-page .page-header .button-secondary:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, .16);
-    border-color: rgba(255, 255, 255, .4);
+.assets-page .mod-table th,
+.maintenance-page .mod-table th {
+    padding: 13px 15px;
 }
-
-/* Responsividade */
-
-@media (max-width: 900px) {
-    .assets-page .content-panel,
-    .maintenance-page .content-panel {
-        padding: 20px;
-    }
-
-    .assets-page .page-header,
-    .maintenance-page .page-header {
-        padding: 21px;
-    }
+.assets-page .mod-table td,
+.maintenance-page .mod-table td {
+    padding: 13px 15px;
 }
-
-@media (max-width: 650px) {
-    .assets-page .page-header,
-    .maintenance-page .page-header {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 19px;
-    }
-
-    .assets-page .page-header h1,
-    .maintenance-page .page-header h1 {
-        font-size: 21px;
-    }
-
-    .page-actions {
-        width: 100%;
-    }
-
-    .detail-grid,
-    .form-grid,
-    .form-section {
-        grid-template-columns: 1fr;
-    }
-
-    .form-section .form-field:has(textarea),
-    .form-group-full {
-        grid-column: 1;
-    }
-
-    .assets-page .content-panel,
-    .maintenance-page .content-panel {
-        padding: 17px 13px;
-    }
-
-    .assets-page .panel-header,
-    .maintenance-page .panel-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .form-actions {
-        flex-direction: column-reverse;
-        align-items: stretch;
-    }
-
-    .form-actions button,
-    .form-actions a {
-        width: 100%;
-    }
-}
-
-
-/* PADRÃO DE LISTAGEM — PATRIMÔNIO E MANUTENÇÕES */
-.module-page-header {
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 24px;
-    background:
-        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
-        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
-    border: 1px solid rgba(255,255,255,.08);
-    border-left: 4px solid #91c99b;
-    border-radius: 11px;
-    box-shadow: 0 5px 17px rgba(15,55,30,.10);
-}
-.module-page-header h1 {
-    margin: 0 0 7px;
-    color: #fff;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -.5px;
-}
-.module-page-header p {
-    margin: 0;
-    color: rgba(255,255,255,.72);
-    font-size: 13px;
-}
-.module-page-header .button-primary {
-    flex: 0 0 auto;
-}
-.asset-list-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
-}
-.asset-list-filters label {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    color: #34483a;
-    font-size: 12px;
-    font-weight: 700;
-}
-.asset-list-filters input,
-.asset-list-filters select {
-    width: 100%;
-    min-height: 42px;
-    padding: 10px 12px;
-    border: 1px solid #d9e3da;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--asset-text);
-    font: inherit;
-    font-size: 13px;
-}
-.table-detail-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 34px;
-    padding: 7px 12px;
-    color: #245c38 !important;
-    background: #edf6ef;
-    border: 1px solid #d8e9dc;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 750;
-    text-decoration: none !important;
-    white-space: nowrap;
-    transition: .18s ease;
-}
-.table-detail-button:hover {
-    color: #fff !important;
-    background: #245c38;
-    border-color: #245c38;
-    text-decoration: none !important;
-}
-.asset-primary-cell {
-    color: var(--asset-primary-dark);
-    font-weight: 700;
-}
-.asset-primary-cell a {
-    color: var(--asset-primary);
-    text-decoration: none;
-}
-.asset-primary-cell a:hover { text-decoration: underline; }
-.asset-no-results {
-    margin-top: 13px;
-    color: var(--asset-muted);
-    font-size: 13px;
-}
-@media (max-width: 650px) {
-    .module-page-header {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 19px;
-    }
-    .module-page-header .button-primary { width: 100%; }
-    .asset-list-filters { grid-template-columns: 1fr; }
-}
-
-
-/* Correção de especificidade: cabeçalho escuro prevalece sobre estilos-base */
-.assets-page .page-header.module-page-header,
-.maintenance-page .page-header.module-page-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    overflow: hidden;
-    margin: 0 0 24px;
-    padding: 25px 28px;
-    background:
-        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
-        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
-    border: 1px solid rgba(255,255,255,.08);
-    border-left: 4px solid #91c99b;
-    border-radius: 11px;
-    box-shadow: 0 5px 17px rgba(15,55,30,.10);
-}
-.assets-page .page-header.module-page-header h1,
-.maintenance-page .page-header.module-page-header h1 {
-    margin: 0 0 7px;
-    color: #fff;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -.5px;
-}
-.assets-page .page-header.module-page-header p,
-.maintenance-page .page-header.module-page-header p {
-    margin: 0;
-    color: rgba(255,255,255,.72);
-    font-size: 13px;
-}
-
-
-/* Rótulo superior do cabeçalho de Patrimônio — mesma tonalidade clara dos demais */
-.assets-page .page-header.module-page-header .mod-eyebrow {
-    color: #a9d9b2;
-}
-
-
-/* =====================================================
-   PADRÃO ÚNICO — PATRIMÔNIO E MANUTENÇÕES
-   Cabeçalhos, rótulos e ações das listagens/detalhes
-   ===================================================== */
-
-/* Cabeçalho escuro compartilhado */
-.assets-page .page-header.module-page-header,
-.maintenance-page .page-header.module-page-header,
-.assets-page .page-header.detail-page-header,
-.maintenance-page .page-header.detail-page-header {
-    color: #fff;
-    background:
-        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
-        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
-    border: 1px solid rgba(255,255,255,.08);
-    border-left: 4px solid #91c99b;
-    border-radius: 11px;
-    box-shadow: 0 5px 17px rgba(15,55,30,.10);
-}
-
-/* Rótulo superior: força o mesmo verde-claro em todos os cabeçalhos */
-.assets-page .page-header.module-page-header .mod-eyebrow,
-.maintenance-page .page-header.module-page-header .mod-eyebrow,
-.assets-page .page-header.detail-page-header .mod-eyebrow,
-.maintenance-page .page-header.detail-page-header .mod-eyebrow {
-    display: inline-block;
-    margin-bottom: 5px;
-    color: #a9d9b2 !important;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.25px;
-    line-height: 1.4;
-    text-transform: uppercase;
-}
-
-.assets-page .page-header.module-page-header h1,
-.maintenance-page .page-header.module-page-header h1,
-.assets-page .page-header.detail-page-header h1,
-.maintenance-page .page-header.detail-page-header h1 {
-    color: #fff;
-}
-
-.assets-page .page-header.module-page-header p,
-.maintenance-page .page-header.module-page-header p,
-.assets-page .page-header.detail-page-header p,
-.maintenance-page .page-header.detail-page-header p {
-    color: rgba(255,255,255,.72);
-}
-
-/* Ações nos cabeçalhos de detalhe */
-.assets-page .detail-page-header .page-actions,
-.maintenance-page .detail-page-header .page-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 9px;
-}
-
-.assets-page .detail-page-header .button-primary,
-.assets-page .detail-page-header .button-secondary,
-.assets-page .detail-page-header .button-danger,
-.maintenance-page .detail-page-header .button-primary,
-.maintenance-page .detail-page-header .button-secondary,
-.maintenance-page .detail-page-header .button-danger {
-    min-height: 40px;
-    padding: 9px 14px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 750;
-}
-
-/* Botões Detalhar padronizados nas duas tabelas */
-.assets-page .data-table .table-detail-button,
-.maintenance-page .data-table .table-detail-button {
+.assets-page .mod-table .table-detail-button,
+.maintenance-page .mod-table .table-detail-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 82px;
     min-height: 34px;
     padding: 7px 12px;
-    color: #245c38 !important;
+    color: #245c38;
     background: #edf6ef;
     border: 1px solid #d8e9dc;
     border-radius: 7px;
     font-size: 11px;
     font-weight: 750;
     line-height: 1.2;
-    text-decoration: none !important;
+    text-decoration: none;
     white-space: nowrap;
-    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
 }
-
-.assets-page .data-table .table-detail-button:hover,
-.maintenance-page .data-table .table-detail-button:hover {
-    color: #fff !important;
+.assets-page .mod-table .table-detail-button:hover,
+.maintenance-page .mod-table .table-detail-button:hover {
+    color: #fff;
     background: #245c38;
     border-color: #245c38;
-    text-decoration: none !important;
-    transform: translateY(-1px);
 }
-
-.assets-page .data-table .table-detail-button:focus-visible,
-.maintenance-page .data-table .table-detail-button:focus-visible {
+.assets-page .mod-table .table-detail-button:focus-visible,
+.maintenance-page .mod-table .table-detail-button:focus-visible {
     outline: 3px solid #91c99b;
     outline-offset: 2px;
 }
-
-@media (max-width: 650px) {
-    .assets-page .detail-page-header .page-actions,
-    .maintenance-page .detail-page-header .page-actions {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
+.assets-page .mod-filters,
+.maintenance-page .mod-filters {
+    margin-bottom: 20px;
+}
+@media (max-width: 720px) {
+    .assets-page .mod-panel,
+    .maintenance-page .mod-panel {
+        padding: 17px;
     }
-    .assets-page .detail-page-header .page-actions > *,
-    .maintenance-page .detail-page-header .page-actions > * {
-        width: 100%;
+    .assets-page .mod-table,
+    .maintenance-page .mod-table {
+        min-width: 850px;
     }
 }
