@@ -244,8 +244,7 @@ def pesquisa():
             {"key": "responsavel_nome", "label": "Responsável"},
             {"key": "inicio_em", "label": "Início"},
             {"key": "fim_em", "label": "Encerramento"},
-            {"key": "situacao", "label": "Situação"},
-            {"key": "total_participantes", "label": "Participantes"}
+            {"key": "situacao", "label": "Situação"}
         ]
     )
 
