@@ -164,6 +164,9 @@ def animais():
             {"key": "raca", "label": "Raça"},
             {"key": "situacao", "label": "Situação"},
             {"key": "localizacao", "label": "Localização"},
+            {"key": "nascimento", "label": "Nascimento"},
+            {"key": "ultimo_peso_kg", "label": "Último peso (kg)"},
+            {"key": "data_ultima_pesagem", "label": "Data da pesagem"},
             {"key": "ativo", "label": "Ativo"}
         ]
     )
@@ -183,6 +186,7 @@ def veterinaria():
         registros,
         [
             {"key": "data_hora", "label": "Data"},
+            {"key": "tipo_registro", "label": "Registro"},
             {"key": "identificacao", "label": "Identificação"},
             {"key": "animal_nome", "label": "Animal"},
             {"key": "motivo", "label": "Motivo"},
