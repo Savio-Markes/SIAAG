@@ -1,5 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
+from app.research import service as research_service
+
 from app.repositories import (
     activity_repository,
     inventory_repository,
@@ -114,11 +116,16 @@ def listar_aulas_praticas(professor_id=None):
         ) from erro
 
 
-def listar_projetos_pesquisa():
-    return _listar_relatorio(
-        "pesquisa",
-        report_repository.listar_projetos_pesquisa
-    )
+def listar_pesquisas(usuario_id, filtros=None):
+    try:
+        return research_service.listar_pesquisas(
+            usuario_id,
+            filtros or {}
+        )
+    except research_service.ResearchServiceError as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar os projetos de pesquisa autorizados."
+        ) from erro
 
 
 def listar_patrimonios():
