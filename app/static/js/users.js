@@ -1,202 +1,64 @@
-
-/* =========================================
-   SIAAG - GERENCIAMENTO DE USUÁRIOS
-   ========================================= */
-
 document.addEventListener("DOMContentLoaded", () => {
-    const campoPesquisa = document.getElementById("campoPesquisa");
-    const tabelaBody = document.getElementById("usersTableBody");
+  const body = document.getElementById("usersTableBody");
+  const feedback = document.getElementById("usersFeedback");
+  const search = document.getElementById("usersSearch");
+  const count = document.getElementById("usersCount");
+  const config = window.SIAAG_USERS_CONFIG || {canAdmin:false};
+  let users = [];
+  const norm = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const active = value => value === true || value === 1 || value === "1";
 
-    const tabelaContainer = document.getElementById("usersTableContainer");
-    const estadoVazio = document.getElementById("usersEmpty");
-    const pesquisaVazia = document.getElementById("usersSearchEmpty");
-
-    const carregamento = document.getElementById("usersLoading");
-    const erro = document.getElementById("usersError");
-
-    const botaoTentarNovamente =
-        document.getElementById("btnTentarNovamente");
-
-    let usuarios = [];
-
-    function exibirEstado(estado) {
-        carregamento.hidden = estado !== "loading";
-        erro.hidden = estado !== "error";
-        estadoVazio.hidden = estado !== "empty";
-        pesquisaVazia.hidden = estado !== "search-empty";
-        tabelaContainer.hidden = estado !== "table";
+  function cell(value, cls="") {
+    const td=document.createElement("td"); td.textContent=value ?? "—"; if(cls) td.className=cls; return td;
+  }
+  function action(label, cls, handler) {
+    const btn=document.createElement("button"); btn.type="button"; btn.className=cls; btn.textContent=label; btn.addEventListener("click",handler); return btn;
+  }
+  function render() {
+    const term=norm(search.value);
+    const filtered=users.filter(u=>norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
+    body.replaceChildren();
+    count.textContent=String(filtered.length)+" usuário(s)";
+    if(!filtered.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=config.canAdmin?5:4; td.className="users-empty-cell";
+      td.textContent=users.length?"Nenhum usuário encontrado.":"Nenhum usuário cadastrado.";
+      tr.appendChild(td);body.appendChild(tr);return;
     }
-
-    function usuarioEstaAtivo(valor) {
-        return valor === true ||
-            valor === 1 ||
-            valor === "1" ||
-            valor === "true";
-    }
-
-    function criarCelula(conteudo, classe = "") {
-        const celula = document.createElement("td");
-
-        if (classe) {
-            celula.className = classe;
+    filtered.forEach(u=>{
+      const tr=document.createElement("tr");
+      tr.append(cell(u.nome,"users-primary-cell"),cell(u.login),cell(u.funcao_referencia));
+      const status=cell(""); const badge=document.createElement("span");
+      badge.className=active(u.ativo)?"users-status users-status--active":"users-status users-status--inactive";
+      badge.textContent=active(u.ativo)?"Ativo":"Inativo";status.appendChild(badge);tr.appendChild(status);
+      if(config.canAdmin){
+        const td=cell(""); const group=document.createElement("div");group.className="users-actions";
+        group.appendChild(action("Editar","users-action",()=>location.href="/usuarios/"+u.id+"/editar"));
+        group.appendChild(action("Permissões","users-action",()=>location.href="/usuarios/"+u.id+"/permissoes/gerenciar"));
+        if(String(u.id)!==String(config.currentUserId)){
+          group.appendChild(action(active(u.ativo)?"Bloquear":"Ativar","users-action users-action--muted",()=>toggleStatus(u)));
         }
-
-        celula.textContent = conteudo ?? "—";
-
-        return celula;
-    }
-
-    function criarSituacao(ativo) {
-        const badge = document.createElement("span");
-
-        badge.className = ativo
-            ? "user-status user-status--active"
-            : "user-status user-status--blocked";
-
-        badge.textContent = ativo ? "Ativo" : "Inativo";
-
-        return badge;
-    }
-
-    function renderizarUsuarios(lista) {
-        tabelaBody.replaceChildren();
-
-        lista.forEach((usuario) => {
-            const linha = document.createElement("tr");
-
-            linha.appendChild(
-                criarCelula(usuario.nome, "user-name")
-            );
-
-            linha.appendChild(
-                criarCelula(usuario.login, "user-login")
-            );
-
-            linha.appendChild(
-                criarCelula(usuario.funcao_referencia)
-            );
-
-            const celulaSituacao = document.createElement("td");
-            const ativo = usuarioEstaAtivo(usuario.ativo);
-
-            celulaSituacao.appendChild(criarSituacao(ativo));
-            linha.appendChild(celulaSituacao);
-
-            const celulaAcoes = document.createElement("td");
-            const grupoAcoes = document.createElement("div");
-
-            grupoAcoes.className = "users-actions";
-
-            const botaoEditar = document.createElement("button");
-            botaoEditar.type = "button";
-            botaoEditar.className = "users-action";
-            botaoEditar.textContent = "Editar";
-            botaoEditar.disabled = true;
-            botaoEditar.title =
-                "Aguardando implementação da rota de edição";
-
-            const botaoPermissoes = document.createElement("button");
-            botaoPermissoes.type = "button";
-            botaoPermissoes.className = "users-action";
-            botaoPermissoes.textContent = "Permissões";
-            botaoPermissoes.disabled = true;
-            botaoPermissoes.title =
-                "Aguardando rota para exibir a página de permissões";
-
-            grupoAcoes.append(botaoEditar, botaoPermissoes);
-            celulaAcoes.appendChild(grupoAcoes);
-            linha.appendChild(celulaAcoes);
-
-            tabelaBody.appendChild(linha);
-        });
-
-        exibirEstado("table");
-    }
-
-    function pesquisarUsuarios() {
-        const termo = campoPesquisa.value
-            .trim()
-            .toLocaleLowerCase("pt-BR");
-
-        const filtrados = usuarios.filter((usuario) => {
-            const nome = String(usuario.nome || "")
-                .toLocaleLowerCase("pt-BR");
-
-            const login = String(usuario.login || "")
-                .toLocaleLowerCase("pt-BR");
-
-            return nome.includes(termo) || login.includes(termo);
-        });
-
-        if (filtrados.length === 0) {
-            tabelaBody.replaceChildren();
-
-            exibirEstado(
-                usuarios.length === 0 ? "empty" : "search-empty"
-            );
-
-            return;
-        }
-
-        renderizarUsuarios(filtrados);
-    }
-
-    async function atualizarLista() {
-        exibirEstado("loading");
-        tabelaBody.replaceChildren();
-
-        try {
-            const resposta = await fetch("/usuarios/", {
-                method: "GET",
-                headers: {
-                    "Accept": "application/json"
-                },
-                credentials: "same-origin"
-            });
-
-            if (!resposta.ok) {
-                throw new Error(
-                    `Erro ao carregar usuários: ${resposta.status}`
-                );
-            }
-
-            const dados = await resposta.json();
-
-            if (!Array.isArray(dados.usuarios)) {
-                throw new Error(
-                    "Formato de resposta inválido."
-                );
-            }
-
-            usuarios = dados.usuarios;
-
-            if (usuarios.length === 0) {
-                exibirEstado("empty");
-                return;
-            }
-
-            pesquisarUsuarios();
-
-        } catch (erroApi) {
-            console.error(
-                "Erro na listagem de usuários:",
-                erroApi
-            );
-
-            usuarios = [];
-            exibirEstado("error");
-        }
-    }
-
-    campoPesquisa.addEventListener(
-        "input",
-        pesquisarUsuarios
-    );
-
-    botaoTentarNovamente.addEventListener(
-        "click",
-        atualizarLista
-    );
-
-    atualizarLista();
+        td.appendChild(group);tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    });
+  }
+  async function toggleStatus(u) {
+    const next=!active(u.ativo);
+    if(!confirm((next?"Ativar":"Bloquear")+" a conta de "+u.nome+"?")) return;
+    try{
+      const r=await fetch("/usuarios/"+u.id+"/status",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},credentials:"same-origin",body:JSON.stringify({ativo:next})});
+      const data=await r.json();if(!r.ok)throw new Error(data.erro||"Não foi possível alterar a situação.");
+      u.ativo=next;feedback.textContent=data.mensagem;render();
+    }catch(e){feedback.textContent=e.message;feedback.classList.add("users-feedback--error");}
+  }
+  async function load(){
+    feedback.textContent="";body.innerHTML='<tr><td colspan="'+(config.canAdmin?5:4)+'" class="users-empty-cell">Carregando usuários…</td></tr>';
+    try{
+      const r=await fetch("/usuarios/",{headers:{"Accept":"application/json"},credentials:"same-origin"});
+      const data=await r.json();if(!r.ok)throw new Error(data.erro||"Falha ao consultar usuários (HTTP "+r.status+").");
+      users=Array.isArray(data.usuarios)?data.usuarios:[];render();
+    }catch(e){body.innerHTML='<tr><td colspan="'+(config.canAdmin?5:4)+'" class="users-empty-cell"></td></tr>';body.querySelector("td").textContent=e.message;feedback.textContent="Verifique sua sessão e as permissões usuarios.visualizar.";feedback.classList.add("users-feedback--error");}
+  }
+  search.addEventListener("input",render);load();
 });
