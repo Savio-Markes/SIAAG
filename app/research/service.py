@@ -149,6 +149,12 @@ def _validar_dados(dados):
         if any(pid not in ids_ativos for pid in participantes_validos):
             raise ResearchServiceError("Um dos participantes não existe ou está inativo.")
 
+    # O responsável já integra a equipe; não deve ser duplicado como participante.
+    if responsavel_id:
+        participantes_validos = [
+            pid for pid in participantes_validos if pid != responsavel_id
+        ]
+
     return {
         "titulo": titulo,
         "objetivo": _texto(dados.get("objetivo"), "objetivo"),
