@@ -4,7 +4,7 @@
 .research-page .mod-header { margin-bottom:22px; }
 .research-page .mod-panel { padding:25px; }
 
-.research-filters { grid-template-columns:minmax(0,2fr) minmax(220px,1fr); align-items:end; }
+.research-filters { grid-template-columns:minmax(0,2fr) minmax(200px,1fr) auto; align-items:end; }
 .research-filter-actions { display:flex; gap:9px; align-items:center; }
 .research-btn-primary,
 .research-btn-light {
