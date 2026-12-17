@@ -9,12 +9,13 @@
 
 {% block content %}
 <section class="mod-page research-page">
-    <header class="mod-header">
+    <header class="mod-header detail-page-header">
         <div>
             <span class="mod-eyebrow">ENSINO E PESQUISA</span>
             <h1>Detalhes do projeto</h1>
             <p>Consulte as informações e o acompanhamento do projeto de pesquisa.</p>
         </div>
+        <a href="{{ url_for('pesquisas.index') }}" class="detail-back-button"><span aria-hidden="true">←</span> Voltar às pesquisas</a>
     </header>
 
     <section class="mod-panel">
