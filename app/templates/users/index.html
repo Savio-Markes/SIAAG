@@ -7,80 +7,34 @@
     <div class="users-header__text">
       <span class="users-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span>
       <h1>Usuários e permissões</h1>
-      <p>Consulte as contas cadastradas e acompanhe a situação de acesso ao SIAAG.</p>
+      <p>Gerencie contas, situação de acesso e permissões individuais.</p>
     </div>
+    {% if pode_administrar %}
+    <a href="{{ url_for('users.novo') }}" class="users-button users-button--primary">Novo usuário</a>
+    {% endif %}
   </header>
-
   <section class="users-panel" aria-labelledby="users-list-title">
     <div class="users-panel__header">
-      <div>
-        <h2 id="users-list-title">Usuários cadastrados</h2>
-        <p>Consulte os dados e a situação das contas registradas no sistema.</p>
-      </div>
-      <span class="users-count">Acesso restrito</span>
+      <div><h2 id="users-list-title">Usuários cadastrados</h2><p>Contas registradas no SIAAG.</p></div>
+      <span class="users-count" id="usersCount">Carregando…</span>
     </div>
-
     <div class="users-panel__body">
       <div class="users-toolbar">
         <label class="users-field users-search-field" for="usersSearch">
           <span>Pesquisar usuário</span>
-          <input type="search" id="usersSearch" placeholder="Digite nome, login ou função" autocomplete="off">
+          <input type="search" id="usersSearch" placeholder="Nome, login ou função" autocomplete="off">
         </label>
       </div>
-
       <div class="users-table-container">
         <table class="users-table" id="usersTable">
-          <thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead>
-          <tbody id="usersTableBody"><tr><td colspan="4" class="users-empty-cell">Carregando usuários…</td></tr></tbody>
+          <thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th>{% if pode_administrar %}<th>Ações</th>{% endif %}</tr></thead>
+          <tbody id="usersTableBody"><tr><td colspan="{{ 5 if pode_administrar else 4 }}" class="users-empty-cell">Carregando usuários…</td></tr></tbody>
         </table>
       </div>
       <p id="usersFeedback" class="users-feedback" role="status" aria-live="polite"></p>
     </div>
   </section>
 </section>
-
-<script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const body = document.getElementById("usersTableBody");
-  const feedback = document.getElementById("usersFeedback");
-  const search = document.getElementById("usersSearch");
-  let users = [];
-  const norm = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  function render() {
-    const term = norm(search.value);
-    const filtered = users.filter(u => norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
-    body.replaceChildren();
-    if (!filtered.length) {
-      const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 4; td.className = "users-empty-cell";
-      td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
-      tr.appendChild(td); body.appendChild(tr); return;
-    }
-    filtered.forEach(u => {
-      const tr = document.createElement("tr");
-      [u.nome, u.login, u.funcao_referencia || "—", Number(u.ativo) ? "Ativo" : "Inativo"].forEach((value, i) => {
-        const td = document.createElement("td"); td.textContent = value ?? "—";
-        if (i === 0) td.className = "users-primary-cell";
-        if (i === 3) {
-          const status = document.createElement("span");
-          status.className = Number(u.ativo) ? "users-status users-status--active" : "users-status users-status--inactive";
-          status.textContent = value; td.replaceChildren(status);
-        }
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-  }
-  search.addEventListener("input", render);
-  try {
-    const response = await fetch("/usuarios/", {headers: {"Accept":"application/json"}});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const payload = await response.json(); users = payload.usuarios || []; render();
-  } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="users-empty-cell">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
-    feedback.textContent = "A listagem depende de uma sessão válida e da permissão usuarios.visualizar.";
-    feedback.classList.add("users-feedback--error");
-  }
-});
-</script>
+<script>window.SIAAG_USERS_CONFIG = { canAdmin: {{ pode_administrar | tojson }}, currentUserId: {{ session.get('usuario_id') | tojson }} };</script>
+<script src="{{ url_for('static', filename='js/users.js') }}"></script>
 {% endblock %}
