@@ -1,16 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Usuários | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">{% endblock %}
 {% block content %}
-<section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span><h1>Usuários e permissões</h1><p>Consulte as contas e acompanhe a situação de acesso ao SIAAG.</p></div></header>
-  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Usuários cadastrados</h2><p>Os dados abaixo são carregados pela rota de listagem existente.</p></div><span class="mod-count">Acesso restrito</span></div>
-    <div class="mod-filters"><label>Pesquisar usuário<input type="search" id="usersSearch" placeholder="Nome ou login"></label></div>
-    <div class="mod-table-wrap"><table class="mod-table" id="usersTable"><thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="4" class="mod-empty">Carregando usuários…</td></tr></tbody></table></div>
-    <p id="usersFeedback" class="mod-note" role="status"></p>
+<section class="users-page">
+  <header class="users-header">
+    <div class="users-header__text">
+      <span class="users-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span>
+      <h1>Usuários e permissões</h1>
+      <p>Consulte as contas cadastradas e acompanhe a situação de acesso ao SIAAG.</p>
+    </div>
+  </header>
+
+  <section class="users-panel" aria-labelledby="users-list-title">
+    <div class="users-panel__header">
+      <div>
+        <h2 id="users-list-title">Usuários cadastrados</h2>
+        <p>Consulte os dados e a situação das contas registradas no sistema.</p>
+      </div>
+      <span class="users-count">Acesso restrito</span>
+    </div>
+
+    <div class="users-panel__body">
+      <div class="users-toolbar">
+        <label class="users-field users-search-field" for="usersSearch">
+          <span>Pesquisar usuário</span>
+          <input type="search" id="usersSearch" placeholder="Digite nome, login ou função" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="users-table-container">
+        <table class="users-table" id="usersTable">
+          <thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead>
+          <tbody id="usersTableBody"><tr><td colspan="4" class="users-empty-cell">Carregando usuários…</td></tr></tbody>
+        </table>
+      </div>
+      <p id="usersFeedback" class="users-feedback" role="status" aria-live="polite"></p>
+    </div>
   </section>
 </section>
+
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
   const body = document.getElementById("usersTableBody");
@@ -24,15 +52,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     body.replaceChildren();
     if (!filtered.length) {
       const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 4; td.className = "mod-empty"; td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
+      td.colSpan = 4; td.className = "users-empty-cell";
+      td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
       tr.appendChild(td); body.appendChild(tr); return;
     }
     filtered.forEach(u => {
       const tr = document.createElement("tr");
       [u.nome, u.login, u.funcao_referencia || "—", Number(u.ativo) ? "Ativo" : "Inativo"].forEach((value, i) => {
         const td = document.createElement("td"); td.textContent = value ?? "—";
-        if (i === 0) td.className = "mod-primary-cell";
-        if (i === 3) { const s = document.createElement("span"); s.className = "mod-status"; s.textContent = value; td.replaceChildren(s); }
+        if (i === 0) td.className = "users-primary-cell";
+        if (i === 3) {
+          const status = document.createElement("span");
+          status.className = Number(u.ativo) ? "users-status users-status--active" : "users-status users-status--inactive";
+          status.textContent = value; td.replaceChildren(status);
+        }
         tr.appendChild(td);
       });
       body.appendChild(tr);
@@ -44,8 +77,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const payload = await response.json(); users = payload.usuarios || []; render();
   } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="mod-empty">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
+    body.innerHTML = '<tr><td colspan="4" class="users-empty-cell">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
     feedback.textContent = "A listagem depende de uma sessão válida e da permissão usuarios.visualizar.";
+    feedback.classList.add("users-feedback--error");
   }
 });
 </script>
