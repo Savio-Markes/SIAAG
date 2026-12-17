@@ -60,18 +60,21 @@ def listar_atendimentos_veterinarios(limite=500):
         return cursor.fetchall()
 
 
-def listar_aulas_praticas(limite=500):
+def listar_aulas_praticas(limite=500, professor_id=None):
     limite = max(1, min(int(limite), 500))
+    condicao = "WHERE a.professor_id = %s" if professor_id is not None else ""
+    parametros = (professor_id, limite) if professor_id is not None else (limite,)
     with get_db().cursor() as cursor:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT a.id, a.titulo, a.disciplina, a.turma,
                    a.data_aula, a.hora_inicio, a.hora_fim,
                    u.nome AS professor_nome, a.local, a.situacao
             FROM aulas_praticas a
             LEFT JOIN usuarios u ON u.id = a.professor_id
+            {condicao}
             ORDER BY a.data_aula DESC NULLS LAST, a.id DESC
             LIMIT %s
-        """, (limite,))
+        """, parametros)
         return cursor.fetchall()
 
 
