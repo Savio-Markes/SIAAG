@@ -2,7 +2,7 @@
 
 from flask import Blueprint, jsonify, request, session, render_template, redirect, url_for, flash
 
-from app.permissions import permission_required, PERMISSOES
+from app.permissions import permission_required, possui_permissao, PERMISSOES
 from app.users import service
 from app.repositories import user_repository
 from app.auth.permission_service import (
@@ -17,7 +17,7 @@ users_bp = Blueprint("users", __name__, url_prefix="/usuarios")
 @users_bp.route("/painel")
 @permission_required("usuarios.visualizar")
 def painel():
-    return render_template("users/index.html", possui_permissao=__import__("app.permissions", fromlist=["possui_permissao"]).possui_permissao)
+    return render_template("users/index.html", possui_permissao=possui_permissao)
 
 
 @users_bp.route("/")
