@@ -29,7 +29,13 @@
 .research-action-view:hover { color:#fff !important; background:#286b43; text-decoration:none !important; }
 .research-action-edit { color:#40586b !important; background:#f2f5f8; border-color:#d8e1e8; }
 .research-action-edit:hover { color:#fff !important; background:#647d91; text-decoration:none !important; }
-.research-table { min-width:900px; }
+.research-table { min-width:1040px; }
+.research-progress-cell { max-width:240px; color:#5c6b61; font-size:12px; line-height:1.5; white-space:normal; }
+.research-page .mod-filters label { min-width:0; }
+.research-page .mod-filters input,
+.research-page .mod-filters select { width:100%; }
+.research-page .research-filter-actions { justify-content:flex-end; }
+.research-page .research-btn-light { min-height:40px; }
 
 .research-form-panel { padding:26px; }
 .research-form { display:flex; flex-direction:column; gap:20px; }
@@ -70,6 +76,7 @@
 
 @media (max-width:800px) {
     .research-filters { grid-template-columns:1fr; }
+    .research-filter-actions { justify-content:stretch; }
     .research-detail-grid { grid-template-columns:1fr 1fr; }
 }
 @media (max-width:600px) {
