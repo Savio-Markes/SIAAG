@@ -4,7 +4,7 @@
 {% block title %}Patrimônio | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}">
 {% endblock %}
 
 {% block page_js %}
@@ -14,30 +14,30 @@
 {% block content %}
 <section class="mod-page">
 
-    <header class="mod-header">
+    <header class="page-header module-page-header">
         <div>
             <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
             <h1>Patrimônio</h1>
             <p>Controle os bens, a localização e o estado de conservação dos equipamentos.</p>
         </div>
 
-        <a class="mod-btn mod-btn-primary" href="{{ url_for('assets.novo') }}">
+        <a class="button-primary" href="{{ url_for('assets.novo') }}">
             ＋ Cadastrar bem
         </a>
     </header>
 
     <section class="mod-panel">
 
-        <div class="mod-panel-head">
+        <div class="panel-header">
             <div>
                 <h2>Bens patrimoniais</h2>
                 <p>Consulte os registros de equipamentos e instalações.</p>
             </div>
 
-            <span class="mod-count">{{ patrimonios|length }} bem(ns)</span>
+            <span class="status-badge">{{ patrimonios|length }} bem(ns)</span>
         </div>
 
-        <div class="mod-filters">
+        <div class="asset-list-filters">
             <label>
                 Pesquisar patrimônio
                 <input
@@ -59,8 +59,8 @@
             </label>
         </div>
 
-        <div class="mod-table-wrap">
-            <table class="mod-table" id="assetsTable">
+        <div class="table-responsive">
+            <table class="data-table" id="assetsTable">
 
                 <thead>
                     <tr>
@@ -70,6 +70,7 @@
                         <th>Localização</th>
                         <th>Conservação</th>
                         <th>Situação</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
 
@@ -78,7 +79,7 @@
                     <tr>
                         <td>{{ patrimonio.codigo_tombamento or '—' }}</td>
 
-                        <td class="mod-primary-cell">
+                        <td class="asset-primary-cell">
                             <a href="{{ url_for('assets.detalhe', patrimonio_id=patrimonio.id) }}">
                                 {{ patrimonio.nome }}
                             </a>
@@ -89,15 +90,23 @@
                         <td>{{ patrimonio.estado_conservacao or '—' }}</td>
 
                         <td>
-                            <span class="mod-status">
+                            <span class="status-badge">
                                 {{ patrimonio.situacao or 'Ativo' }}
                             </span>
+                        </td>
+                        <td>
+                            <a
+                                href="{{ url_for('assets.detalhe', patrimonio_id=patrimonio.id) }}"
+                                class="table-detail-button"
+                            >
+                                Detalhar
+                            </a>
                         </td>
                     </tr>
 
                     {% else %}
                     <tr>
-                        <td colspan="6" class="mod-empty">
+                        <td colspan="7" class="mod-empty">
                             Nenhum bem patrimonial cadastrado.
                         </td>
                     </tr>
@@ -107,7 +116,7 @@
             </table>
         </div>
 
-        <p class="mod-no-results" hidden>
+        <p class="asset-no-results" hidden>
             Nenhum bem corresponde aos filtros.
         </p>
 
