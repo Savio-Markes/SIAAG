@@ -35,9 +35,17 @@ def listar_animais(limite=500):
     limite = max(1, min(int(limite), 500))
     with get_db().cursor() as cursor:
         cursor.execute("""
-            SELECT id, identificacao, nome, especie, raca, sexo,
-                   situacao, ativo, localizacao, nascimento, data_entrada
-            FROM animais
+            SELECT a.id, a.identificacao, a.nome, a.especie, a.raca, a.sexo,
+                   a.situacao, a.ativo, a.localizacao, a.nascimento, a.data_entrada,
+                   (SELECT pa.peso_kg FROM pesagens_animal pa
+                    WHERE pa.animal_id = a.id
+                    ORDER BY pa.data_pesagem DESC NULLS LAST, pa.id DESC
+                    LIMIT 1) AS ultimo_peso_kg,
+                   (SELECT pa.data_pesagem FROM pesagens_animal pa
+                    WHERE pa.animal_id = a.id
+                    ORDER BY pa.data_pesagem DESC NULLS LAST, pa.id DESC
+                    LIMIT 1) AS data_ultima_pesagem
+            FROM animais a
             ORDER BY identificacao ASC, id ASC
             LIMIT %s
         """, (limite,))
@@ -48,13 +56,28 @@ def listar_atendimentos_veterinarios(limite=500):
     limite = max(1, min(int(limite), 500))
     with get_db().cursor() as cursor:
         cursor.execute("""
-            SELECT v.id, v.data_hora, a.identificacao,
-                   a.nome AS animal_nome, v.motivo, v.procedimento,
-                   u.nome AS responsavel_nome, v.data_retorno
-            FROM atendimentos_veterinarios v
-            INNER JOIN animais a ON a.id = v.animal_id
-            LEFT JOIN usuarios u ON u.id = v.responsavel_id
-            ORDER BY v.data_hora DESC NULLS LAST, v.id DESC
+            SELECT h.id, h.data_hora, h.identificacao, h.animal_nome,
+                   h.motivo, h.procedimento, h.responsavel_nome,
+                   h.data_retorno, h.tipo_registro
+            FROM (
+                SELECT v.id, v.data_hora, a.identificacao,
+                       a.nome AS animal_nome, v.motivo, v.procedimento,
+                       u.nome AS responsavel_nome, v.data_retorno,
+                       'Atendimento veterinário' AS tipo_registro
+                FROM atendimentos_veterinarios v
+                INNER JOIN animais a ON a.id = v.animal_id
+                LEFT JOIN usuarios u ON u.id = v.responsavel_id
+                UNION ALL
+                SELECT o.id, o.data_hora, a.identificacao,
+                       a.nome AS animal_nome, o.tipo AS motivo,
+                       o.descricao AS procedimento, u.nome AS responsavel_nome,
+                       o.proximo_acompanhamento AS data_retorno,
+                       'Ocorrência animal' AS tipo_registro
+                FROM ocorrencias_animais o
+                INNER JOIN animais a ON a.id = o.animal_id
+                LEFT JOIN usuarios u ON u.id = o.responsavel_id
+            ) h
+            ORDER BY h.data_hora DESC NULLS LAST, h.id DESC
             LIMIT %s
         """, (limite,))
         return cursor.fetchall()
