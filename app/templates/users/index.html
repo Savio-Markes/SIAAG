@@ -5,7 +5,7 @@
 <div class="users-page">
   <header class="users-header">
     <div><h1>Usuários e permissões</h1><p>Administração das contas e dos acessos ao SIAAG.</p></div>
-    {% if possui_permissao('usuarios.administrar') %}
+    {% if pode_administrar %}
       <a class="users-button users-button--primary" href="{{ url_for('users.novo') }}">Cadastrar usuário</a>
     {% endif %}
   </header>
@@ -20,7 +20,7 @@
           <td class="user-name">{{ usuario.nome }}</td><td>{{ usuario.login }}</td><td>{{ usuario.funcao_referencia or 'Não informada' }}</td>
           <td>{% if usuario.ativo %}<span class="user-status user-status--active">Ativo</span>{% else %}<span class="user-status user-status--blocked">Bloqueado</span>{% endif %}</td>
           <td>
-          {% if possui_permissao('usuarios.administrar') %}
+          {% if pode_administrar %}
             <div class="users-actions">
               <a class="users-action" href="{{ url_for('users.editar', usuario_id=usuario.id) }}">Editar</a>
               <a class="users-action" href="{{ url_for('users.pagina_permissoes', usuario_id=usuario.id) }}">Permissões</a>
