@@ -25,6 +25,14 @@ def buscar_usuario_por_id(usuario_id):
         return cursor.fetchone()
 
 
+def usuario_esta_ativo(usuario_id):
+    conexao = get_db()
+    with conexao.cursor() as cursor:
+        cursor.execute("SELECT ativo FROM usuarios WHERE id = %s LIMIT 1", (usuario_id,))
+        registro = cursor.fetchone()
+    return bool(registro and registro["ativo"])
+
+
 def listar_usuarios():
     conexao = get_db()
     with conexao.cursor() as cursor:
