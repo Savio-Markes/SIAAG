@@ -17,61 +17,77 @@
     </header>
 
     <section class="reports-grid">
-        <a href="{{ url_for('reports.atividades') }}" class="report-card">
+        {% if possui_permissao("atividades.visualizar") %}
+<a href="{{ url_for('reports.atividades') }}" class="report-card">
             <span class="report-card-icon">▤</span>
             <span class="report-card-arrow">→</span>
             <h2>Atividades agropecuárias</h2>
             <p>Registros, responsáveis, áreas e situação das atividades.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.estoque') }}" class="report-card">
+        {% if possui_permissao("estoque.visualizar") %}
+<a href="{{ url_for('reports.estoque') }}" class="report-card">
             <span class="report-card-icon">▦</span>
             <span class="report-card-arrow">→</span>
             <h2>Estoque</h2>
             <p>Produtos, saldos atuais, níveis mínimos e itens zerados.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.animais') }}" class="report-card">
+        {% if possui_permissao("animais.visualizar") %}
+<a href="{{ url_for('reports.animais') }}" class="report-card">
             <span class="report-card-icon">♧</span>
             <span class="report-card-arrow">→</span>
             <h2>Animais</h2>
             <p>Identificação, espécie, raça, situação e localização.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.veterinaria') }}" class="report-card">
+        {% if possui_permissao("veterinaria.consultar_historico") %}
+<a href="{{ url_for('reports.veterinaria') }}" class="report-card">
             <span class="report-card-icon">✚</span>
             <span class="report-card-arrow">→</span>
             <h2>Saúde animal</h2>
             <p>Atendimentos, procedimentos, responsáveis e retornos.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.aulas_praticas') }}" class="report-card">
+        {% if possui_permissao("aulas.visualizar") %}
+<a href="{{ url_for('reports.aulas_praticas') }}" class="report-card">
             <span class="report-card-icon">▣</span>
             <span class="report-card-arrow">→</span>
             <h2>Aulas práticas</h2>
             <p>Disciplinas, turmas, professores, datas e situações.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.pesquisa') }}" class="report-card">
+        {% if possui_permissao("pesquisa.visualizar") %}
+<a href="{{ url_for('reports.pesquisa') }}" class="report-card">
             <span class="report-card-icon">⌕</span>
             <span class="report-card-arrow">→</span>
             <h2>Pesquisa</h2>
             <p>Projetos, áreas temáticas, responsáveis e participantes.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.patrimonio') }}" class="report-card">
+        {% if possui_permissao("patrimonio.visualizar") %}
+<a href="{{ url_for('reports.patrimonio') }}" class="report-card">
             <span class="report-card-icon">▤</span>
             <span class="report-card-arrow">→</span>
             <h2>Patrimônio</h2>
             <p>Bens, tombamento, conservação e manutenções registradas.</p>
         </a>
+{% endif %}
 
-        <a href="{{ url_for('reports.historico_acessos') }}" class="report-card">
+        {% if possui_permissao("auditoria.visualizar") %}
+<a href="{{ url_for('reports.historico_acessos') }}" class="report-card">
             <span class="report-card-icon">◷</span>
             <span class="report-card-arrow">→</span>
             <h2>Auditoria de operações</h2>
             <p>Histórico de operações registradas pelos usuários.</p>
         </a>
+{% endif %}
     </section>
 </section>
 {% endblock %}
