@@ -156,3 +156,53 @@
 ) {
   border-color: #d5e5d8;
 }
+
+/* AÇÕES EM TABELAS — padrão único, branco e neutro em todos os módulos.
+   A aparência não muda conforme a ação executada. */
+.app-layout .app-main table :is(
+  td:last-child a, td:last-child button,
+  td:last-child input[type="button"], td:last-child input[type="submit"],
+  td .header-actions a, td .header-actions button,
+  td .table-actions a, td .table-actions button,
+  td .actions a, td .actions button,
+  td .action-buttons a, td .action-buttons button
+) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 11px;
+  color: #344238 !important;
+  background: #fff !important;
+  border: 1px solid #dce4dd !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.app-layout .app-main table :is(
+  td:last-child a, td:last-child button,
+  td:last-child input[type="button"], td:last-child input[type="submit"],
+  td .header-actions a, td .header-actions button,
+  td .table-actions a, td .table-actions button,
+  td .actions a, td .actions button,
+  td .action-buttons a, td .action-buttons button
+):hover:not(:disabled) {
+  color: #173f2b !important;
+  background: #f5f8f5 !important;
+  border-color: #bfcfc2 !important;
+}
+.app-layout .app-main table td:last-child form { display: inline-flex; margin: 0; }
+.app-layout .app-main table :is(td:last-child button, td:last-child input[type="button"], td:last-child input[type="submit"]):disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
