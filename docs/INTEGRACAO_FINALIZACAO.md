@@ -29,7 +29,7 @@ O script sincroniza a tabela `permissoes` com os códigos definidos em `app/perm
 pip install -r requirements.txt
 pip install pytest
 python -m compileall -q app scripts
-pytest -q tests/test_reports.py tests/test_user_routes.py
+python -m pytest -q tests/test_reports.py tests/test_user_routes.py
 ```
 
 Os testes precisam ser executados em ambiente com as dependências instaladas. A validação de integração com PostgreSQL e a publicação na Vercel ainda precisam ser confirmadas no ambiente do projeto.
