@@ -583,3 +583,59 @@
         padding: 17px;
     }
 }
+
+/* Cabeçalho administrativo: mesma identidade visual dos módulos de referência */
+.assets-page .mod-header,
+.maintenance-page .mod-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 0 0 26px;
+    padding: 25px 27px;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
+        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #91c99b;
+    border-radius: 11px;
+    box-shadow: 0 5px 17px rgba(15,55,30,.10);
+}
+
+.assets-page .mod-header .mod-eyebrow,
+.maintenance-page .mod-header .mod-eyebrow {
+    display: inline-block;
+    color: #a9d9b2 !important;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+.assets-page .mod-header h1,
+.maintenance-page .mod-header h1 {
+    margin: 4px 0 7px;
+    color: #fff !important;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -.45px;
+}
+
+.assets-page .mod-header p,
+.maintenance-page .mod-header p {
+    margin: 0;
+    color: rgba(255,255,255,.70) !important;
+    font-size: 14px;
+    max-width: 720px;
+}
+
+@media (max-width: 720px) {
+    .assets-page .mod-header,
+    .maintenance-page .mod-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 21px;
+    }
+}
