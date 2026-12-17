@@ -25,6 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
         graficoSituacoes: document.getElementById("graficoSituacoes")
     };
 
+    const permissoes = window.SIAAG_ANIMALS_CONFIG || { canEdit: false };
+
     let pagina = 1;
     let totalRegistros = 0;
     let carregando = false;
@@ -221,24 +223,28 @@ document.addEventListener("DOMContentLoaded", () => {
         link.className = "btn-action";
         link.textContent = "Abrir ficha";
 
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "btn-action btn-status";
+        celula.appendChild(link);
 
-        const ativo = Number(animal.ativo) === 1;
-        const acao = ativo ? "inativar" : "reativar";
+        if (permissoes.canEdit) {
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "btn-action btn-status";
 
-        botao.textContent = ativo ? "Inativar" : "Reativar";
-        botao.setAttribute(
-            "aria-label",
-            `${acao} animal ${animal.identificacao || animal.id}`
-        );
+            const ativo = Number(animal.ativo) === 1;
+            const acao = ativo ? "inativar" : "reativar";
 
-        botao.addEventListener("click", () => {
-            alterarStatus(animal, acao, botao);
-        });
+            botao.textContent = ativo ? "Inativar" : "Reativar";
+            botao.setAttribute(
+                "aria-label",
+                `${acao} animal ${animal.identificacao || animal.id}`
+            );
 
-        celula.append(link, botao);
+            botao.addEventListener("click", () => {
+                alterarStatus(animal, acao, botao);
+            });
+
+            celula.appendChild(botao);
+        }
         return celula;
     }
 
@@ -422,9 +428,11 @@ document.addEventListener("DOMContentLoaded", () => {
         carregarAnimais();
     }
 
-    elementos.novoAnimal.addEventListener("click", () => {
-        window.location.href = "/animais/novo";
-    });
+    if (elementos.novoAnimal) {
+        elementos.novoAnimal.addEventListener("click", () => {
+            window.location.href = "/animais/novo";
+        });
+    }
 
     elementos.filtroIdentificacao.addEventListener("input", () => {
         clearTimeout(temporizadorBusca);
