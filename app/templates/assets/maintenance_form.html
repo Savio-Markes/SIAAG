@@ -4,10 +4,6 @@
 {% block title %}Registrar Manutenção | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}">
-{% endblock %}
-
-{% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-5">
 {% endblock %}
@@ -15,8 +11,9 @@
 {% block content %}
 <section class="mod-page assets-page">
 
-    <header class="page-header">
+    <header class="mod-header">
         <div>
+            <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
             <h1>Registrar manutenção</h1>
             <p>Registre informações sobre a manutenção de um patrimônio.</p>
         </div>
