@@ -1,79 +1,28 @@
 {% extends "base.html" %}
-
-{% block title %}Permissões do usuário | SIAAG{% endblock %}
-
-{% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">
-{% endblock %}
-
+{% block title %}Permissões | SIAAG{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">{% endblock %}
 {% block content %}
 <section class="users-page">
-    <header class="users-header">
-        <div class="users-header__text">
-            <span class="users-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span>
-            <h1>Permissões do usuário</h1>
-            <p>Consulte e gerencie as permissões de acesso concedidas à conta.</p>
-        </div>
-        <a href="{{ url_for('users.painel') }}" class="users-button users-button--secondary">
-            <i data-lucide="arrow-left" aria-hidden="true"></i>
-            Voltar
-        </a>
-    </header>
-
-    <section class="users-panel">
-        <div class="users-panel__header">
-            <div>
-                <h2>Permissões concedidas</h2>
-                <p>Visualize os acessos atualmente associados ao usuário.</p>
-            </div>
-            <span class="users-count">Usuário ID: {{ usuario_id }}</span>
-        </div>
-        <div class="users-panel__body">
-            <div id="permissionsLoading" class="users-state">
-                <span class="users-spinner" aria-hidden="true"></span>
-                <p>Carregando permissões...</p>
-            </div>
-            <div id="permissionsError" class="users-state users-state--error" hidden>
-                <p id="permissionsErrorMessage">Não foi possível carregar as permissões.</p>
-                <button type="button" id="btnRetryPermissions" class="users-button users-button--secondary">Tentar novamente</button>
-            </div>
-            <div id="permissionsEmpty" class="users-state" hidden>
-                <i data-lucide="shield-check" aria-hidden="true"></i>
-                <p>Este usuário ainda não possui permissões concedidas.</p>
-            </div>
-            <div id="permissionsList" class="users-permissions-list" hidden>
-                <ul id="permissionsItems"></ul>
-            </div>
-        </div>
-    </section>
-
-    <section class="users-panel users-grant-panel">
-        <div class="users-panel__header">
-            <div>
-                <h2>Conceder permissão</h2>
-                <p>Informe o código de uma permissão existente no sistema.</p>
-            </div>
-        </div>
-        <div class="users-panel__body">
-            <form id="permissionForm" class="users-grant-form">
-                <div class="users-field">
-                    <label for="permissionCode">Código da permissão</label>
-                    <input type="text" id="permissionCode" name="codigo"
-                           placeholder="Ex.: animais.visualizar" required>
-                    <small>Digite o código exatamente como está cadastrado no sistema.</small>
-                </div>
-                <button type="submit" class="users-button users-button--primary" id="btnGrantPermission">
-                    <i data-lucide="shield-plus" aria-hidden="true"></i>
-                    Conceder permissão
-                </button>
-            </form>
-            <p id="permissionFeedback" class="users-feedback" role="status" aria-live="polite"></p>
-        </div>
-    </section>
+  <header class="users-header">
+    <div class="users-header__text"><span class="users-eyebrow">CONTROLE DE ACESSO</span><h1>Permissões do usuário</h1><p>{{ usuario.nome }} · {{ usuario.login }}</p></div>
+    <a href="{{ url_for('users.painel') }}" class="users-button users-button--secondary">Voltar</a>
+  </header>
+  <section class="users-panel">
+    <div class="users-panel__header"><div><h2>Permissões por módulo e ação</h2><p>Marque somente os acessos necessários para esta conta.</p></div></div>
+    <div class="users-panel__body">
+      {% if not pode_editar %}<p class="users-feedback">Por segurança, não é permitido alterar as próprias permissões.</p>{% endif %}
+      <div id="permissionsLoading" class="users-state">Carregando permissões…</div>
+      <div id="permissionsList" class="users-permissions-grid" hidden></div>
+      <p id="permissionsFeedback" class="users-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 </section>
-
 <script>
-    window.SIAAG_USER_ID = {{ usuario_id | tojson }};
+window.SIAAG_PERMISSIONS_CONFIG = {
+  userId: {{ usuario_id | tojson }},
+  canEdit: {{ pode_editar | tojson }},
+  available: {{ permissoes_disponiveis | tojson }}
+};
 </script>
 <script src="{{ url_for('static', filename='js/user-permissions.js') }}"></script>
 {% endblock %}
