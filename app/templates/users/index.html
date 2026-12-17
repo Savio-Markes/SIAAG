@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const feedback = document.getElementById("usersFeedback");
   const search = document.getElementById("usersSearch");
   let users = [];
-  const norm = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const norm = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function render() {
     const term = norm(search.value);
     const filtered = users.filter(u => norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
