@@ -69,7 +69,11 @@ def alterar_status(usuario_id):
     if usuario_id == session.get("usuario_id"):
         flash("Não é permitido bloquear ou desativar a própria conta.", "erro")
         return redirect(url_for("users.painel"))
-    ativo = request.form.get("ativo") == "true"
+    ativo_raw = request.form.get("ativo")
+    if ativo_raw not in ("true", "false"):
+        flash("Situação de conta inválida.", "erro")
+        return redirect(url_for("users.painel"))
+    ativo = ativo_raw == "true"
     try:
         service.alterar_status(usuario_id, ativo, session["usuario_id"])
         flash("Conta ativada." if ativo else "Conta bloqueada.", "sucesso")
@@ -91,6 +95,8 @@ def pagina_permissoes(usuario_id):
 @users_bp.route("/<int:usuario_id>/permissoes", methods=["GET"])
 @permission_required("usuarios.administrar")
 def listar_permissoes(usuario_id):
+    if not user_repository.buscar_por_id(usuario_id):
+        return jsonify({"erro": "Usuário não encontrado."}), 404
     return jsonify({"usuario_id": usuario_id,
                     "permissoes": listar_permissoes_usuario(usuario_id)}), 200
 
@@ -113,6 +119,8 @@ def conceder_permissao(usuario_id):
 @users_bp.route("/<int:usuario_id>/permissoes/<string:codigo>", methods=["DELETE"])
 @permission_required("usuarios.administrar")
 def revogar_permissao(usuario_id, codigo):
+    if not user_repository.buscar_por_id(usuario_id):
+        return jsonify({"erro": "Usuário não encontrado."}), 404
     if codigo not in PERMISSOES:
         return jsonify({"erro": "Código de permissão inválido."}), 400
     resultado = revogar_permissao_usuario(usuario_id, codigo, session["usuario_id"])
