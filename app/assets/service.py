@@ -224,7 +224,8 @@ def excluir_patrimonio(patrimonio_id, usuario_id):
 
     try:
         resultado = asset_repository.excluir_patrimonio(
-            patrimonio_id
+            patrimonio_id,
+            usuario_id
         )
 
         if resultado == "excluido":
