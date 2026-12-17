@@ -63,10 +63,12 @@ def cadastrar_usuario(dados, criado_por):
 def editar_usuario(usuario_id, dados, alterado_por):
     if login_existe(dados["login"], ignorar_usuario_id=usuario_id):
         return False, "Este login já está em uso."
-    persistir_edicao(
+    atualizado = persistir_edicao(
         usuario_id, dados["nome"], dados["login"],
         dados["funcao_referencia"], dados["senha_hash"], alterado_por
     )
+    if not atualizado:
+        return False, "Usuário não encontrado."
     return True, None
 
 
