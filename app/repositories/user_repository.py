@@ -96,6 +96,7 @@ def atualizar_usuario(usuario_id, nome, login, funcao_referencia, senha_hash, al
                     WHERE id = %s
                 """, (nome, login, funcao_referencia, usuario_id))
             if cursor.rowcount == 0:
+                conexao.rollback()
                 return False
             registrar_auditoria(cursor, alterado_por, "editar_usuario", usuario_id,
                                 f"Dados da conta {login} atualizados.")
@@ -118,6 +119,7 @@ def atualizar_status_usuario(usuario_id, ativo, alterado_por):
             """, (1 if ativo else 0, usuario_id))
             registro = cursor.fetchone()
             if not registro:
+                conexao.rollback()
                 return False
             acao = "desbloquear_usuario" if ativo else "bloquear_usuario"
             registrar_auditoria(cursor, alterado_por, acao, usuario_id,
