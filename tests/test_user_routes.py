@@ -33,6 +33,11 @@ def test_consultar_permissoes_usuario(monkeypatch):
         "listar_permissoes_usuario",
         lambda usuario_id: ["animais.visualizar"]
     )
+    monkeypatch.setattr(
+        users_routes.user_repository,
+        "buscar_por_id",
+        lambda usuario_id: {"id": usuario_id}
+    )
 
     cliente = preparar_cliente(monkeypatch)
     resposta = cliente.get("/usuarios/2/permissoes")
