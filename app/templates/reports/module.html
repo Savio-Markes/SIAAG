@@ -72,7 +72,7 @@
                                 {{ valor.strftime('%d/%m/%Y %H:%M') }}
                             {% elif campo.key in ['data_aula'] and valor %}
                                 {{ valor.strftime('%d/%m/%Y') }}
-                            {% elif campo.key in ['data_retorno', 'inicio_em', 'fim_em'] and valor %}
+                            {% elif campo.key in ['data_retorno', 'inicio_em', 'fim_em', 'nascimento', 'data_ultima_pesagem'] and valor %}
                                 {{ valor.strftime('%d/%m/%Y') }}
                             {% else %}
                                 {{ valor }}
