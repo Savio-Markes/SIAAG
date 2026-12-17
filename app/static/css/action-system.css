@@ -206,3 +206,103 @@
   cursor: not-allowed;
 }
 
+/* =========================================================
+   PADRÃO ABSOLUTO DE BOTÕES E AÇÕES — TODOS OS MÓDULOS
+   Uma única aparência para qualquer função: branco, simples,
+   borda neutra e texto escuro. Inclui formulários, detalhes,
+   ações de tabela, paginação e classes legadas por módulo.
+   ========================================================= */
+.app-layout .app-main :is(
+  button,
+  input[type="submit"],
+  input[type="button"],
+  a[class*="btn"],
+  a[class*="button"],
+  a[class*="action"],
+  a[class*="link-button"],
+  a.detail-back-button,
+  a.animal-back-button,
+  a.animal-cancel-button,
+  a.table-detail-button,
+  a.class-action-btn,
+  a.research-action,
+  a.veterinary-action-link
+),
+.app-layout .app-main table td:last-child a,
+.app-layout .app-main table td:last-child button,
+.app-layout .app-main table td:last-child input[type="submit"],
+.app-layout .app-main table td:last-child input[type="button"] {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 34px !important;
+  padding: 7px 12px !important;
+  color: #344238 !important;
+  background: #fff !important;
+  border: 1px solid #dce4dd !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  transform: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease !important;
+}
+.app-layout .app-main :is(
+  button,
+  input[type="submit"],
+  input[type="button"],
+  a[class*="btn"],
+  a[class*="button"],
+  a[class*="action"],
+  a[class*="link-button"],
+  a.detail-back-button,
+  a.animal-back-button,
+  a.animal-cancel-button,
+  a.table-detail-button,
+  a.class-action-btn,
+  a.research-action,
+  a.veterinary-action-link
+):hover:not(:disabled),
+.app-layout .app-main table td:last-child a:hover,
+.app-layout .app-main table td:last-child button:hover:not(:disabled),
+.app-layout .app-main table td:last-child input[type="submit"]:hover:not(:disabled),
+.app-layout .app-main table td:last-child input[type="button"]:hover:not(:disabled) {
+  color: #173f2b !important;
+  background: #f6f8f6 !important;
+  border-color: #c7d4c9 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"]):disabled {
+  opacity: .5 !important;
+  cursor: not-allowed !important;
+}
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"], a[class*="btn"], a[class*="button"], a[class*="action"], a.detail-back-button, a.animal-back-button, a.animal-cancel-button, a.table-detail-button, a.class-action-btn, a.research-action, a.veterinary-action-link):focus-visible {
+  outline: 3px solid rgba(36, 115, 70, .22) !important;
+  outline-offset: 2px !important;
+}
+.app-layout .app-main table td:last-child form {
+  display: inline-flex;
+  margin: 0;
+}
+.app-layout .app-main table td:last-child .header-actions,
+.app-layout .app-main table td:last-child .table-actions,
+.app-layout .app-main table td:last-child .actions,
+.app-layout .app-main table td:last-child .action-buttons,
+.app-layout .app-main table td:last-child .class-row-actions,
+.app-layout .app-main table td:last-child .research-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
