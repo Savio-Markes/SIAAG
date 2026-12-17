@@ -384,3 +384,26 @@ html body .app-layout .app-main :is(.table-detail-button,.veterinary-action-link
 html body .app-layout .app-main :is(.table-detail-button,.veterinary-action-link,.action-link,.class-action-btn,.research-action,a[class*="detail"],a[class*="edit"],a[class*="action"],a[class*="view"],a[class*="link-button"],table td:last-child a:not(.btn-primary):not(.button-primary):not(.mod-btn-primary),table td:last-child button:not(.btn-primary):not(.button-primary):not(.mod-btn-primary)):hover:not(:disabled) {
  color:#173f2b!important;background:#dceade!important;border-color:#a9c7ae!important;
 }
+
+/* RESTAURAÇÃO DOS BOTÕES DE CADASTRO — preservar o verde original. */
+html body .app-layout .app-main a.mod-btn.mod-btn-primary,
+html body .app-layout .app-main a.btn-primary,
+html body .app-layout .app-main button.btn-primary,
+html body .app-layout .app-main input.btn-primary,
+html body .app-layout .app-main .button-primary,
+html body .app-layout .app-main .mod-btn-primary {
+  color:#ffffff !important;
+  background:#176b3a !important;
+  border-color:#176b3a !important;
+  box-shadow:none !important;
+}
+html body .app-layout .app-main a.mod-btn.mod-btn-primary:hover,
+html body .app-layout .app-main a.btn-primary:hover,
+html body .app-layout .app-main button.btn-primary:hover,
+html body .app-layout .app-main input.btn-primary:hover,
+html body .app-layout .app-main .button-primary:hover,
+html body .app-layout .app-main .mod-btn-primary:hover {
+  color:#ffffff !important;
+  background:#10552d !important;
+  border-color:#10552d !important;
+}
