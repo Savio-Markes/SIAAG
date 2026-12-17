@@ -41,10 +41,12 @@
             <p>Acompanhe o rebanho e os registros da Fazenda Escola.</p>
         </div>
 
+        {% if 'animais.criar' in permissoes_interface %}
         <button type="button" id="btnNovoAnimal" class="btn-primary">
             <span aria-hidden="true">+</span>
             Cadastrar animal
         </button>
+        {% endif %}
     </header>
 
     <section class="animals-kpis" aria-label="Indicadores dos animais">
@@ -199,5 +201,6 @@
 {% endblock %}
 
 {% block page_js %}
+<script>window.SIAAG_ANIMALS_CONFIG = { canEdit: {{ ('animais.editar' in permissoes_interface) | tojson }} };</script>
 <script src="{{ url_for('static', filename='js/animals.js') }}" defer></script>
 {% endblock %}
