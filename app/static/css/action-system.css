@@ -371,10 +371,70 @@
 }
 .app-layout .app-main table td:last-child :is(a, button, form) { vertical-align: middle; }
 
-/* REGRA FINAL: aparência única para ações em qualquer módulo. */
-html body .app-layout .app-main :is(button,input[type="button"],input[type="submit"],a[class*="btn"],a[class*="button"],a[class*="action"],a[class*="detail"],a[class*="edit"],a[class*="delete"],a[class*="save"],a[class*="cancel"],a[class*="back"],a[class*="view"],a[class*="link-button"],table td:last-child a,table td:last-child button) {
-  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;padding:7px 12px!important;color:#24583a!important;background:#eaf3ec!important;border:1px solid #c6d9ca!important;border-radius:6px!important;box-shadow:none!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1.25!important;text-decoration:none!important;text-transform:none!important;transform:none!important;transition:background-color .15s ease,border-color .15s ease,color .15s ease!important;
+/* PADRÃO DIVIDIDO: cadastro permanece verde; ações de edição/detalhe ficam em verde suave. */
+.app-layout .app-main :is(
+  .btn-primary, .button-primary, .mod-btn-primary,
+  .users-button--primary, .report-button, .research-btn-primary,
+  .animal-save-button
+) {
+  color:#fff!important;
+  background:#176b3a!important;
+  border-color:#176b3a!important;
 }
-html body .app-layout .app-main :is(button,input[type="button"],input[type="submit"],a[class*="btn"],a[class*="button"],a[class*="action"],a[class*="detail"],a[class*="edit"],a[class*="delete"],a[class*="save"],a[class*="cancel"],a[class*="back"],a[class*="view"],a[class*="link-button"],table td:last-child a,table td:last-child button):hover:not(:disabled) {
-  color:#173f2b!important;background:#dceade!important;border-color:#a9c7ae!important;box-shadow:none!important;transform:none!important;
+.app-layout .app-main :is(
+  .btn-primary, .button-primary, .mod-btn-primary,
+  .users-button--primary, .report-button, .research-btn-primary,
+  .animal-save-button
+):hover:not(:disabled) {
+  color:#fff!important;
+  background:#10552d!important;
+  border-color:#10552d!important;
+}
+
+/* Ações secundárias/edição: mesma aparência em todos os módulos. */
+html body .app-layout .app-main :is(
+  a[class*="detail"], a[class*="edit"], a[class*="action"],
+  a[class*="view"], a[class*="link-button"],
+  .table-detail-button, .veterinary-action-link,
+  .action-link, .class-action-btn, .research-action,
+  table td:last-child a:not([class*="primary"]),
+  table td:last-child button:not([class*="primary"]),
+  table td:last-child input[type="button"],
+  table td:last-child input[type="submit"]
+):not(.btn-primary):not(.button-primary):not(.mod-btn-primary) {
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:34px!important;
+  padding:7px 12px!important;
+  color:#24583a!important;
+  background:#eaf3ec!important;
+  border:1px solid #c6d9ca!important;
+  border-radius:6px!important;
+  box-shadow:none!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  text-decoration:none!important;
+  text-transform:none!important;
+  transform:none!important;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease!important;
+}
+html body .app-layout .app-main :is(
+  a[class*="detail"], a[class*="edit"], a[class*="action"],
+  a[class*="view"], a[class*="link-button"],
+  .table-detail-button, .veterinary-action-link,
+  .action-link, .class-action-btn, .research-action,
+  table td:last-child a:not([class*="primary"]),
+  table td:last-child button:not([class*="primary"]),
+  table td:last-child input[type="button"],
+  table td:last-child input[type="submit"]
+):not(.btn-primary):not(.button-primary):not(.mod-btn-primary):hover:not(:disabled) {
+  color:#173f2b!important;
+  background:#dceade!important;
+  border-color:#a9c7ae!important;
+  box-shadow:none!important;
+  transform:none!important;
 }
