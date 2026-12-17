@@ -589,3 +589,39 @@
         transition: none;
     }
 }
+
+/* PADRONIZAÇÃO TIPOGRÁFICA E DE FORMULÁRIOS */
+.veterinary-page {
+    font-family: inherit;
+    color: #26352b;
+    line-height: 1.6;
+}
+
+.veterinary-page .form-field label {
+    color: #34483a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.veterinary-page .form-field input,
+.veterinary-page .form-field select,
+.veterinary-page .form-field textarea {
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.veterinary-page .form-section-header h3 {
+    color: #24583a;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.veterinary-page .form-actions {
+    padding-top: 20px;
+    border-top: 1px solid #e1e9e2;
+}
+
+.veterinary-page .btn-danger:focus-visible {
+    outline: 2px solid #a52e28;
+    outline-offset: 3px;
+}
