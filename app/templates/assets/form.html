@@ -5,18 +5,26 @@
     {% if patrimonio %}Editar Patrimônio{% else %}Cadastro de Patrimônio{% endif %} | SIAAG
 {% endblock %}
 
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-6">
+{% endblock %}
+
 {% block content %}
-<section class="page-header">
-    <div class="page-header-content">
-        <h2>
+<section class="mod-page assets-page">
+<header class="mod-header">
+    <div><span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span></div>
+
+    <div>
+        <h1>
             {% if patrimonio %}Editar Patrimônio{% else %}Cadastro de Patrimônio{% endif %}
-        </h2>
+        </h1>
         <p>Gerencie os bens e equipamentos pertencentes à Fazenda Escola.</p>
     </div>
-</section>
+</header>
 
-<section class="content-panel">
-    <header class="panel-header">
+<section class="mod-panel content-panel">
+    <header class="mod-panel-head panel-header">
         <h3>Dados do patrimônio</h3>
         <p>Preencha as informações para identificar e acompanhar o bem.</p>
     </header>
@@ -179,5 +187,6 @@
             </button>
         </div>
     </form>
+</section>
 </section>
 {% endblock %}

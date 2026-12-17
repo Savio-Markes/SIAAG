@@ -110,7 +110,8 @@ def listar_patrimonios():
 def buscar_patrimonio(patrimonio_id):
     try:
         patrimonio = asset_repository.buscar_patrimonio(
-            patrimonio_id
+            patrimonio_id,
+            usuario_id
         )
 
         if not patrimonio:
@@ -134,7 +135,7 @@ def buscar_patrimonio(patrimonio_id):
         ) from erro
 
 
-def cadastrar_patrimonio(dados):
+def cadastrar_patrimonio(dados, usuario_id):
     dados_validos = _normalizar_dados_patrimonio(dados)
 
     try:
@@ -149,7 +150,8 @@ def cadastrar_patrimonio(dados):
             )
 
         patrimonio_id = asset_repository.cadastrar_patrimonio(
-            dados_validos
+            dados_validos,
+            usuario_id
         )
 
         if not patrimonio_id:
@@ -173,7 +175,7 @@ def cadastrar_patrimonio(dados):
         ) from erro
 
 
-def atualizar_patrimonio(patrimonio_id, dados):
+def atualizar_patrimonio(patrimonio_id, dados, usuario_id):
     dados_validos = _normalizar_dados_patrimonio(dados)
 
     try:
@@ -192,7 +194,8 @@ def atualizar_patrimonio(patrimonio_id, dados):
 
         atualizado = asset_repository.atualizar_patrimonio(
             patrimonio_id,
-            dados_validos
+            dados_validos,
+            usuario_id
         )
 
         if not atualizado:
@@ -216,12 +219,13 @@ def atualizar_patrimonio(patrimonio_id, dados):
         ) from erro
 
 
-def excluir_patrimonio(patrimonio_id):
+def excluir_patrimonio(patrimonio_id, usuario_id):
     """Exclui patrimônio somente se não houver histórico de manutenção."""
 
     try:
         resultado = asset_repository.excluir_patrimonio(
-            patrimonio_id
+            patrimonio_id,
+            usuario_id
         )
 
         if resultado == "excluido":

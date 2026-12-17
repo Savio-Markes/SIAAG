@@ -1,5 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
+from app.research import service as research_service
+
 from app.repositories import (
     activity_repository,
     inventory_repository,
@@ -81,3 +83,53 @@ def listar_historico_acessos():
         raise ReportServiceError(
             "Não foi possível consultar o histórico de acessos."
         ) from erro
+
+def _listar_relatorio(nome, consulta):
+    try:
+        return consulta(limite=500)
+    except Exception as erro:
+        raise ReportServiceError(
+            f"Não foi possível consultar o relatório de {nome}."
+        ) from erro
+
+
+def listar_animais():
+    return _listar_relatorio("animais", report_repository.listar_animais)
+
+
+def listar_atendimentos_veterinarios():
+    return _listar_relatorio(
+        "saúde animal",
+        report_repository.listar_atendimentos_veterinarios
+    )
+
+
+def listar_aulas_praticas(professor_id=None):
+    try:
+        return report_repository.listar_aulas_praticas(
+            limite=500,
+            professor_id=professor_id
+        )
+    except Exception as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar o relatório de aulas práticas."
+        ) from erro
+
+
+def listar_pesquisas(usuario_id, filtros=None):
+    try:
+        return research_service.listar_pesquisas(
+            usuario_id,
+            filtros or {}
+        )
+    except research_service.ResearchServiceError as erro:
+        raise ReportServiceError(
+            "Não foi possível consultar os projetos de pesquisa autorizados."
+        ) from erro
+
+
+def listar_patrimonios():
+    return _listar_relatorio(
+        "patrimônio",
+        report_repository.listar_patrimonios
+    )

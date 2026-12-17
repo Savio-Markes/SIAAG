@@ -3,16 +3,21 @@
 
 {% block title %}Detalhes da Aula | SIAAG{% endblock %}
 
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classes.css') }}?v=20261216-1">
+{% endblock %}
+
 {% block content %}
 
-<section class="page-header">
+<section class="classes-page">
+<section class="page-header detail-page-header">
 
     <div>
         <h1>Detalhes da aula prática</h1>
         <p>Visualize as informações da atividade cadastrada.</p>
     </div>
 
-    <a href="{{ url_for('classes.index') }}" class="button-secondary">
+    <a href="{{ url_for('classes.index') }}" class="detail-back-button">
         Voltar às aulas
     </a>
 
@@ -107,6 +112,17 @@
         </a>
         {% endif %}
 
+        {% if pode_editar %}
+        <form method="POST"
+              action="{{ url_for('classes.excluir', id=aula.id) }}"
+              onsubmit="return confirm('Deseja realmente excluir esta aula prática?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-danger">
+                Excluir aula
+            </button>
+        </form>
+        {% endif %}
+
     </div>
 
     {% else %}
@@ -118,6 +134,7 @@
 
     {% endif %}
 
+</section>
 </section>
 
 {% endblock %}

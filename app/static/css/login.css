@@ -536,3 +536,497 @@
         border-radius: 18px;
     }
 }
+
+/* Rodapé acadêmico e institucional */
+.login-panel {
+    flex-direction: column;
+}
+
+.login-footer {
+    width: 100%;
+    margin-top: auto;
+    padding: 22px 10px 4px;
+    text-align: center;
+    border-top: 1px solid #e1e8e1;
+}
+
+.login-footer p {
+    margin: 4px 0;
+    line-height: 1.45;
+}
+
+.login-footer-label {
+    color: #718076;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.login-footer-team {
+    color: #34483a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.login-footer-course {
+    color: #5e6e62;
+    font-size: 11px;
+}
+
+.login-footer-partner {
+    color: #28723c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media (max-width: 680px) {
+    .login-footer {
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+}
+
+
+/* Refinamento do rodapé: integrado ao fundo, sem caixa ou divisória */
+.login-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.login-content {
+    margin: auto;
+}
+
+.login-footer {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 18px auto 0;
+    padding: 10px 8px 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+}
+
+.login-footer-label {
+    margin-bottom: 5px;
+    color: #89948b;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .14em;
+}
+
+.login-footer-team {
+    color: #536257;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.login-footer-course,
+.login-footer-partner {
+    color: #7b887e;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.login-footer-partner {
+    margin-top: 3px;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        justify-content: flex-start;
+    }
+
+    .login-content {
+        margin: auto;
+    }
+
+    .login-footer {
+        margin-top: 20px;
+        padding: 10px 4px 0;
+    }
+}
+
+
+/* Rodapé compacto e minimalista */
+.login-footer {
+    width: 100%;
+    max-width: 500px;
+    margin: 12px auto 0;
+    padding: 0 6px 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+    opacity: .82;
+}
+
+.login-footer p {
+    margin: 2px 0;
+    line-height: 1.35;
+}
+
+.login-footer-label {
+    display: none;
+}
+
+.login-footer-team {
+    color: #68766c;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.login-footer-course {
+    color: #879188;
+    font-size: 9px;
+}
+
+.login-footer-partner {
+    color: #66816b;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+@media (max-width: 680px) {
+    .login-footer {
+        margin-top: 14px;
+    }
+}
+
+
+/* Rodapé institucional — alinhado à base do painel */
+.login-panel {
+    justify-content: space-between;
+    padding-bottom: 18px;
+}
+
+.login-content {
+    margin: auto;
+}
+
+.login-footer {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 500px;
+    margin: auto auto 0;
+    padding: 15px 8px 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+    opacity: 1;
+}
+
+.login-footer::before {
+    content: "";
+    display: block;
+    width: 54px;
+    height: 3px;
+    margin: 0 auto 9px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 55%, #7da8bd 100%);
+}
+
+.login-footer p {
+    margin: 3px 0;
+    line-height: 1.4;
+}
+
+.login-footer-label {
+    display: block;
+    color: #8b978d;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.login-footer-team {
+    color: #435849;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .005em;
+}
+
+.login-footer-course {
+    margin-top: 5px !important;
+    color: #66806d;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.login-footer-partner {
+    color: #287a43;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        justify-content: flex-start;
+        padding-bottom: 18px;
+    }
+
+    .login-content {
+        margin: auto;
+    }
+
+    .login-footer {
+        margin: 22px auto 0;
+        padding-top: 12px;
+    }
+}
+
+
+/* Rodapé mais discreto, próximo à borda inferior */
+.login-panel {
+    padding-bottom: 7px;
+}
+
+.login-footer {
+    margin-bottom: -2px;
+    padding-top: 9px;
+    opacity: .58;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    margin-bottom: 7px;
+    opacity: .72;
+}
+
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #89948b;
+    font-weight: 400;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        padding-bottom: 12px;
+    }
+
+    .login-footer {
+        margin-bottom: 0;
+    }
+}
+
+
+/* Teste visual: fundo cinza do menu na tela de login */
+.login-panel {
+    background: #edf1ed;
+}
+
+/* Rodapé integrado à nova superfície cinza */
+.login-footer {
+    opacity: .72;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    background: linear-gradient(90deg, #78966f 0%, #527b5d 55%, #849b91 100%);
+    opacity: .55;
+}
+
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #657268;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: #edf1ed;
+    }
+}
+
+
+/* Teste visual: painel de login em cinza profundo, estilo institucional */
+.login-panel {
+    background: #343a40;
+}
+
+/* Rodapé com contraste suave sobre o fundo escuro */
+.login-footer {
+    opacity: .9;
+}
+
+.login-footer::before {
+    width: 112px;
+    height: 2px;
+    background: linear-gradient(90deg, #83a878 0%, #4d8a60 55%, #8ba69a 100%);
+    opacity: .8;
+}
+
+.login-footer-label {
+    color: #aeb8b0;
+}
+
+.login-footer-team {
+    color: #d5ddd6;
+}
+
+.login-footer-course {
+    color: #aebbb1;
+}
+
+.login-footer-partner {
+    color: #9fbea5;
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: #343a40;
+    }
+}
+
+
+/* Fundo do login igual ao background escuro do menu lateral */
+.login-panel {
+    background: linear-gradient(
+        180deg,
+        #111111 0%,
+        #1a1a1a 55%,
+        #000000 100%
+    );
+}
+
+/* Rodapé harmonizado com o fundo escuro do menu */
+.login-footer-label {
+    color: #aab9ad;
+}
+
+.login-footer-team {
+    color: #e9eee9;
+}
+
+.login-footer-course {
+    color: #b6c2b8;
+}
+
+.login-footer-partner {
+    color: #a8c5ae;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 55%, #7da8bd 100%);
+}
+
+@media (max-width: 680px) {
+    .login-panel {
+        background: linear-gradient(
+            180deg,
+            #111111 0%,
+            #1a1a1a 55%,
+            #000000 100%
+        );
+    }
+}
+
+
+/* Rodapé institucional inspirado no SUAP: verde em destaque sobre cinza */
+.login-footer {
+    max-width: 620px;
+    padding-top: 12px;
+    opacity: 1;
+}
+
+.login-footer::before {
+    width: 150px;
+    height: 2px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #75bd45 0%, #23834a 60%, #75bd45 100%);
+    opacity: .9;
+}
+
+.login-footer-label {
+    color: #9ca99f;
+    font-size: 8px;
+    letter-spacing: .18em;
+}
+
+.login-footer-team {
+    color: #8fc99b;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.login-footer-course {
+    color: #b7c7ba;
+    font-size: 9px;
+}
+
+.login-footer-partner {
+    color: #75bd45;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+@media (max-width: 680px) {
+    .login-footer {
+        max-width: 100%;
+    }
+
+    .login-footer-team {
+        line-height: 1.5;
+    }
+}
+
+
+/* Rodapé discreto: textos brancos e cinza sobre o fundo escuro */
+.login-footer-label {
+    color: #aeb5b0;
+}
+
+.login-footer-team {
+    color: #f1f3f1;
+    font-weight: 500;
+}
+
+.login-footer-course {
+    color: #b8bfba;
+}
+
+.login-footer-partner {
+    color: #d0d5d1;
+    font-weight: 500;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #7f9a83 0%, #657c69 55%, #899b91 100%);
+    opacity: .55;
+}
+
+
+/* Todas as letras do rodapé em branco */
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #ffffff !important;
+}
+
+
+/* Ajuste final do rodapé: faixa mais viva e textos em cinza-claro */
+.login-footer-label,
+.login-footer-team,
+.login-footer-course,
+.login-footer-partner {
+    color: #d1d6d2 !important;
+}
+
+.login-footer::before {
+    background: linear-gradient(90deg, #8bd34f 0%, #25a653 52%, #70b8a0 100%);
+    opacity: 1;
+}

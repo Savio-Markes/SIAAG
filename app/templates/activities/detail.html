@@ -10,14 +10,14 @@
 {% block content %}
 <div class="activities-page">
 
-    <section class="page-header">
+    <section class="page-header detail-page-header">
         <div>
             <h1>Detalhes da atividade</h1>
             <p>Consulte todas as informações do registro.</p>
         </div>
 
         <div class="header-actions">
-            <a href="{{ url_for('atividades.index') }}" class="btn btn-secondary">
+            <a href="{{ url_for('atividades.index') }}" class="detail-back-button">
                 Voltar
             </a>
 
@@ -205,7 +205,7 @@
             </div>
 
             <div class="form-actions form-group-full">
-                <button type="submit" class="btn btn-secondary">
+                <button type="submit" class="btn btn-danger">
                     Excluir atividade
                 </button>
             </div>

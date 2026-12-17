@@ -11,14 +11,14 @@
 {% block content %}
 <section class="veterinary-page">
 
-    <header class="veterinary-header">
+    <header class="veterinary-header detail-page-header">
         <div>
             <span class="veterinary-eyebrow">SAÚDE ANIMAL</span>
             <h2>Detalhes do atendimento</h2>
             <p>Consulte as informações clínicas e os procedimentos registrados.</p>
         </div>
 
-        <a href="{{ url_for('veterinaria.index') }}" class="btn-secondary">
+        <a href="{{ url_for('veterinaria.index') }}" class="detail-back-button">
             Voltar aos atendimentos
         </a>
     </header>
@@ -38,7 +38,7 @@
             action="{{ url_for('veterinaria.excluir', atendimento_id=atendimento.id) }}"
             onsubmit="return confirm('Deseja realmente excluir este atendimento?');"
         >
-            <button class="btn-secondary" type="submit">
+            <button class="btn-danger" type="submit">
                 Excluir atendimento
             </button>
         </form>

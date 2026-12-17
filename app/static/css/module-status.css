@@ -1,0 +1,59 @@
+/* SIAAG — PADRÃO GLOBAL DE EXCLUSÃO E SITUAÇÃO INATIVA
+   Carregado após os estilos específicos dos módulos.
+*/
+
+/* Ações de exclusão: vermelho institucional */
+.btn-danger,
+.button-danger,
+.detail-btn-delete,
+[class~="btn-delete"],
+[class~="button-delete"],
+[class~="btn-excluir"],
+[class~="button-excluir"],
+button[data-action="delete"],
+a[data-action="delete"],
+button[data-action="excluir"],
+a[data-action="excluir"] {
+    color: #a52e28 !important;
+    background: #fff0ee !important;
+    border-color: #e7b9b5 !important;
+}
+
+.btn-danger:hover,
+.button-danger:hover,
+.detail-btn-delete:hover,
+[class~="btn-delete"]:hover,
+[class~="button-delete"]:hover,
+[class~="btn-excluir"]:hover,
+[class~="button-excluir"]:hover,
+button[data-action="delete"]:hover,
+a[data-action="delete"]:hover,
+button[data-action="excluir"]:hover,
+a[data-action="excluir"]:hover {
+    color: #ffffff !important;
+    background: #a52e28 !important;
+    border-color: #a52e28 !important;
+}
+
+/* Indicadores de registros inativos/bloqueados */
+.status-inactive,
+.user-status--blocked,
+.animal-status-badge.inactive,
+.badge-danger,
+[class~="status-inativo"],
+[class~="status-inactive"],
+[class~="item-inativo"],
+[class~="is-inactive"] {
+    color: #a52e28 !important;
+    background: #fdeceb !important;
+    border-color: #efc5c1 !important;
+}
+
+/* Linha de tabela referente a registro inativo */
+tr.inactive,
+tr.inativo,
+tr[data-status="inactive"],
+tr[data-status="inativo"] {
+    color: #8f3732;
+    background: #fff8f7;
+}

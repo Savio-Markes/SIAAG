@@ -113,14 +113,10 @@
     font-weight: 800;
 }
 
-.report-card-icon.blue {
-    color: #2874df;
-    background: #eaf2ff;
-}
-
+.report-card-icon.blue,
 .report-card-icon.orange {
-    color: #dc861f;
-    background: #fff2e3;
+    color: #176b3a;
+    background: #eaf5ed;
 }
 
 .report-card h2 {

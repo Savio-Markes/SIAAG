@@ -136,6 +136,25 @@ def _validar_dados(dados):
                 "O responsável selecionado não existe ou está inativo."
             )
 
+    participantes_ids = dados.get("participantes_ids") or []
+    if not isinstance(participantes_ids, (list, tuple)):
+        raise ResearchServiceError("A lista de participantes é inválida.")
+    participantes_validos = []
+    for valor in participantes_ids:
+        participante_id = _identificador(valor, "participante")
+        if participante_id and participante_id not in participantes_validos:
+            participantes_validos.append(participante_id)
+    if participantes_validos:
+        ids_ativos = {int(usuario["id"]) for usuario in research_repository.listar_usuarios_ativos()}
+        if any(pid not in ids_ativos for pid in participantes_validos):
+            raise ResearchServiceError("Um dos participantes não existe ou está inativo.")
+
+    # O responsável já integra a equipe; não deve ser duplicado como participante.
+    if responsavel_id:
+        participantes_validos = [
+            pid for pid in participantes_validos if pid != responsavel_id
+        ]
+
     return {
         "titulo": titulo,
         "objetivo": _texto(dados.get("objetivo"), "objetivo"),
@@ -145,7 +164,8 @@ def _validar_dados(dados):
         "fim_em": fim_em,
         "andamento": _texto(dados.get("andamento"), "andamento"),
         "situacao": situacao or "Planejamento",
-        "referencias": _texto(dados.get("referencias"), "referências")
+        "referencias": _texto(dados.get("referencias"), "referências"),
+        "participantes_ids": participantes_validos
     }
 
 
@@ -238,8 +258,13 @@ def cadastrar_pesquisa(dados):
     try:
         dados_validados = _validar_dados(dados)
 
+        participantes = [
+            {"usuario_id": participante_id, "papel": "Participante"}
+            for participante_id in dados_validados.pop("participantes_ids")
+        ]
         return research_repository.criar_projeto(
-            dados_validados
+            dados_validados,
+            participantes
         )
 
     except ResearchServiceError:
@@ -260,9 +285,14 @@ def editar_pesquisa(projeto_id, dados):
     try:
         dados_validados = _validar_dados(dados)
 
+        participantes = [
+            {"usuario_id": participante_id, "papel": "Participante"}
+            for participante_id in dados_validados.pop("participantes_ids")
+        ]
         atualizado = research_repository.atualizar_projeto(
             projeto_id,
-            dados_validados
+            dados_validados,
+            participantes
         )
 
         if not atualizado:
@@ -277,4 +307,44 @@ def editar_pesquisa(projeto_id, dados):
     except Exception as erro:
         raise ResearchServiceError(
             "Não foi possível atualizar o projeto de pesquisa."
+        ) from erro
+
+
+
+# ============================================================
+# EXCLUSÃO
+# ============================================================
+
+MOTIVOS_EXCLUSAO = (
+    "Cadastro duplicado",
+    "Cadastro realizado por engano",
+    "Informações incorretas",
+    "Projeto cancelado",
+    "Outro motivo"
+)
+
+
+def excluir_pesquisa(projeto_id, motivo, justificativa, excluido_por):
+    projeto_id = _validar_id(projeto_id)
+    motivo = _texto(motivo, "motivo da exclusão", obrigatorio=True, limite=80)
+    justificativa = _texto(
+        justificativa, "justificativa", obrigatorio=True, limite=1000
+    )
+    excluido_por = _validar_id(excluido_por)
+
+    if motivo not in MOTIVOS_EXCLUSAO:
+        raise ResearchServiceError("Selecione um motivo válido para a exclusão.")
+
+    try:
+        excluida = research_repository.excluir_projeto(
+            projeto_id, motivo, justificativa, excluido_por
+        )
+        if not excluida:
+            raise ResearchServiceError("Projeto de pesquisa não encontrado.")
+        return True
+    except ResearchServiceError:
+        raise
+    except Exception as erro:
+        raise ResearchServiceError(
+            "Não foi possível excluir o projeto de pesquisa."
         ) from erro

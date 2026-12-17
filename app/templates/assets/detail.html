@@ -4,20 +4,22 @@
 {% block title %}Detalhes do Patrimônio | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-6">
 {% endblock %}
 
 {% block content %}
-<section class="assets-page">
+<section class="mod-page assets-page">
 
-    <header class="page-header">
+    <header class="mod-header detail-page-header">
         <div>
+            <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
             <h1>Detalhes do patrimônio</h1>
             <p>Informações completas e histórico de manutenção do bem.</p>
         </div>
 
         <div class="page-actions">
-            <a href="{{ url_for('assets.index') }}" class="button-secondary">
+            <a href="{{ url_for('assets.index') }}" class="detail-back-button">
                 Voltar
             </a>
 
@@ -46,9 +48,9 @@
     </header>
 
     <!-- INFORMAÇÕES DO PATRIMÔNIO -->
-    <section class="content-panel">
+    <section class="mod-panel content-panel">
 
-        <div class="panel-header">
+        <div class="mod-panel-head panel-header">
             <div>
                 <h2>{{ patrimonio.nome }}</h2>
                 <p>
@@ -264,8 +266,8 @@
 
         {% if manutencoes %}
 
-            <div class="table-responsive">
-                <table class="data-table">
+            <div class="mod-table-wrap table-responsive">
+                <table class="mod-table data-table">
                     <thead>
                         <tr>
                             <th>Data de abertura</th>

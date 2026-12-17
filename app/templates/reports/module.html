@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} | SIAAG{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}?v=20261217-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports-print.css') }}?v=20261217-1">
+{% endblock %}
+
+{% block content %}
+<section class="reports-page report-content">
+    {% include "reports/_print_header.html" %}
+
+    <header class="reports-header">
+        <div>
+            <span class="reports-eyebrow">RELATÓRIOS · CONSULTA INSTITUCIONAL</span>
+            <h1>{{ titulo }}</h1>
+            <p>{{ descricao }}</p>
+        </div>
+    </header>
+
+    <div class="report-actions">
+        <a href="{{ url_for('reports.index') }}" class="report-button report-button-secondary">
+            ← Voltar aos relatórios
+        </a>
+        <div class="report-actions-group">
+            <span class="report-description">
+                Gerado em <strong>{{ now.strftime('%d/%m/%Y') }}</strong>
+            </span>
+            <button type="button" class="report-button" onclick="window.print()">
+                Imprimir relatório
+            </button>
+        </div>
+    </div>
+
+    <section class="report-summary">
+        <article class="report-summary-card">
+            <strong>{{ registros|length }}</strong>
+            <span>Registros apresentados · Limite de 500</span>
+        </article>
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-header">
+            <div>
+                <h2>Registros do módulo</h2>
+                <p>Informações consultadas diretamente nos dados do SIAAG.</p>
+            </div>
+        </div>
+
+        {% if registros %}
+        <div class="report-table-container">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        {% for campo in campos %}
+                        <th>{{ campo.label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        {% for campo in campos %}
+                        {% set valor = registro[campo.key] %}
+                        <td>
+                            {% if valor is none or valor == '' %}
+                                —
+                            {% elif campo.key == 'ativo' %}
+                                {{ 'Sim' if valor else 'Não' }}
+                            {% elif campo.key in ['data_hora'] and valor %}
+                                {{ valor.strftime('%d/%m/%Y %H:%M') }}
+                            {% elif campo.key in ['data_aula'] and valor %}
+                                {{ valor.strftime('%d/%m/%Y') }}
+                            {% elif campo.key in ['data_retorno', 'inicio_em', 'fim_em', 'nascimento', 'data_ultima_pesagem'] and valor %}
+                                {{ valor.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                {{ valor }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="report-empty">
+            <h3>Nenhum registro encontrado</h3>
+            <p>Não há dados disponíveis neste módulo para exibição.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <div class="report-print-footer">
+        <span><strong>SIAAG</strong> · IFPI Campus Paulistana</span>
+        <span>Documento gerado pelo sistema para consulta institucional.</span>
+    </div>
+</section>
+{% endblock %}

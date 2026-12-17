@@ -67,22 +67,8 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/\b\w/g, letra => letra.toUpperCase());
     }
 
-    function obterIconeEspecie(especie) {
-        const nome = String(especie || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .trim();
-
-        if (/bovino|boi|vaca/.test(nome)) return "🐄";
-        if (/ovino|ovelha|carneiro/.test(nome)) return "🐑";
-        if (/caprino|cabra|bode/.test(nome)) return "🐐";
-        if (/suino|porco|leitao/.test(nome)) return "🐖";
-        if (/equino|cavalo|egua/.test(nome)) return "🐎";
-        if (/asinino|jumento|burro|mula/.test(nome)) return "🫏";
-        if (/ave|galinha|frango|galo|pato/.test(nome)) return "🐔";
-
-        return "🐾";
+    function obterIconeEspecie() {
+        return "paw-print";
     }
 
     function criarIdentificacao(animal) {
@@ -90,11 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const container = document.createElement("div");
         container.className = "animal-identification";
-
-        const icone = document.createElement("span");
-        icone.className = "animal-species-icon";
-        icone.setAttribute("aria-hidden", "true");
-        icone.textContent = obterIconeEspecie(animal.especie);
 
         const textos = document.createElement("div");
         textos.className = "animal-identification-text";
@@ -107,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nome.textContent = animal.nome || "Nome não informado";
 
         textos.append(identificacao, nome);
-        container.append(icone, textos);
+        container.appendChild(textos);
         celula.appendChild(container);
 
         return celula;
@@ -288,6 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         elementos.tabela.appendChild(fragmento);
+
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons({ root: elementos.tabela });
+        }
     }
 
     function atualizarPaginacao(quantidade) {

@@ -69,7 +69,7 @@ def listar_animais():
         """
         SELECT id, identificacao, nome, especie, raca
         FROM animais
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
         ORDER BY identificacao
         """
     )
@@ -80,7 +80,7 @@ def listar_responsaveis():
         """
         SELECT id, nome
         FROM usuarios
-        WHERE ativo = 1
+        WHERE ativo IS TRUE
         ORDER BY nome
         """
     )
@@ -91,7 +91,7 @@ def animal_ativo(animal_id):
         """
         SELECT 1
         FROM animais
-        WHERE id = %s AND ativo = 1
+        WHERE id = %s AND ativo IS TRUE
         LIMIT 1
         """,
         (animal_id,),
@@ -103,7 +103,7 @@ def usuario_ativo(user_id):
         """
         SELECT 1
         FROM usuarios
-        WHERE id = %s AND ativo = 1
+        WHERE id = %s AND ativo IS TRUE
         LIMIT 1
         """,
         (user_id,),
@@ -159,12 +159,9 @@ def obter_indicadores():
         """
         SELECT
             COUNT(*) AS total_atendimentos,
-            COALESCE(
-                SUM(
-                    data_retorno IS NOT NULL
-                    AND data_retorno >= CURDATE()
-                ),
-                0
+            COUNT(*) FILTER (
+                WHERE data_retorno IS NOT NULL
+                  AND data_retorno >= CURRENT_DATE
             ) AS retornos_previstos,
             COUNT(DISTINCT animal_id) AS animais_atendidos
         FROM atendimentos_veterinarios
@@ -266,11 +263,18 @@ def _save(table, data, user_id, record_id=None):
                     f"""
                     INSERT INTO {table} ({", ".join(colunas)})
                     VALUES ({", ".join(valores_sql)})
+                    RETURNING id
                     """,
                     valores,
                 )
 
-                saved_id = cursor.lastrowid
+                registro_criado = cursor.fetchone()
+                if not registro_criado:
+                    raise VeterinaryRepositoryError(
+                        "Não foi possível recuperar o ID do registro criado."
+                    )
+
+                saved_id = registro_criado["id"]
                 action = configuracao["acao_criar"]
 
             _audit(

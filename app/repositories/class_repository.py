@@ -445,3 +445,95 @@ def atualizar_aula(
     except Exception as erro:
         _reverter_transacao(conexao)
         _tratar_erro(erro)
+
+# ============================================================
+# EXCLUSÃO
+# ============================================================
+
+def excluir_aula(aula_id, excluido_por, professor_id=None):
+    """
+    Exclui uma aula somente quando não houver recursos ou
+    participantes vinculados. Registra a operação na auditoria.
+    """
+
+    conexao = None
+
+    try:
+        conexao = get_db()
+
+        with conexao.cursor() as cursor:
+            consulta = """
+                SELECT id, titulo
+                FROM aulas_praticas
+                WHERE id = %s
+            """
+            parametros = [aula_id]
+
+            if professor_id is not None:
+                consulta += " AND professor_id = %s"
+                parametros.append(professor_id)
+
+            consulta += " FOR UPDATE"
+            cursor.execute(consulta, parametros)
+            aula = cursor.fetchone()
+
+            if not aula:
+                raise ClassRepositoryError(
+                    "Aula prática não encontrada ou sem autorização para exclusão."
+                )
+
+            cursor.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM recursos_aula WHERE aula_id = %s) AS recursos,
+                    (SELECT COUNT(*) FROM participantes_aula WHERE aula_id = %s) AS participantes
+                """,
+                (aula_id, aula_id)
+            )
+            vinculacoes = cursor.fetchone()
+
+            if vinculacoes["recursos"] or vinculacoes["participantes"]:
+                raise ClassRepositoryError(
+                    "Esta aula possui recursos ou participantes vinculados. "
+                    "Remova ou transfira esses vínculos antes de excluí-la."
+                )
+
+            cursor.execute(
+                "DELETE FROM aulas_praticas WHERE id = %s",
+                (aula_id,)
+            )
+
+            if cursor.rowcount != 1:
+                raise ClassRepositoryError(
+                    "A aula prática não foi excluída."
+                )
+
+            cursor.execute(
+                """
+                INSERT INTO logs_auditoria (
+                    usuario_id,
+                    data_hora,
+                    modulo,
+                    acao,
+                    entidade,
+                    registro_id,
+                    resultado,
+                    detalhes_resumidos
+                ) VALUES (
+                    %s, NOW(), 'aulas_praticas', 'excluir_aula',
+                    'aulas_praticas', %s, 'sucesso', %s
+                )
+                """,
+                (
+                    excluido_por,
+                    aula_id,
+                    f"Aula prática excluída: {aula['titulo']}."
+                )
+            )
+
+        conexao.commit()
+        return True
+
+    except Exception as erro:
+        _reverter_transacao(conexao)
+        _tratar_erro(erro)

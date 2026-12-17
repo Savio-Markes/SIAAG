@@ -17,27 +17,11 @@
     |replace('í', 'i')|replace('ó', 'o')|replace('ô', 'o')
     |replace('õ', 'o')|replace('ú', 'u')|replace('ç', 'c') %}
 
-{% if 'bovino' in especie or 'boi' in especie or 'vaca' in especie %}
-    {% set icone_especie = '🐄' %}
-{% elif 'ovino' in especie or 'ovelha' in especie or 'carneiro' in especie %}
-    {% set icone_especie = '🐑' %}
-{% elif 'caprino' in especie or 'cabra' in especie or 'bode' in especie %}
-    {% set icone_especie = '🐐' %}
-{% elif 'suino' in especie or 'porco' in especie or 'leitao' in especie %}
-    {% set icone_especie = '🐖' %}
-{% elif 'equino' in especie or 'cavalo' in especie or 'egua' in especie %}
-    {% set icone_especie = '🐎' %}
-{% elif 'asinino' in especie or 'jumento' in especie or 'burro' in especie or 'mula' in especie %}
-    {% set icone_especie = '🫏' %}
-{% elif 'ave' in especie or 'galinha' in especie or 'frango' in especie or 'galo' in especie or 'pato' in especie %}
-    {% set icone_especie = '🐔' %}
-{% else %}
-    {% set icone_especie = '🐾' %}
-{% endif %}
+{% set icone_especie = 'paw-print' %}
 
 <section class="animal-detail-container">
 
-    <header class="animal-detail-header">
+    <header class="animal-detail-header detail-page-header">
         <div class="animal-detail-heading">
             <span class="animal-detail-subtitle">GESTÃO AGROPECUÁRIA</span>
             <h2>Ficha do Animal</h2>
@@ -45,7 +29,7 @@
         </div>
 
         <div class="animal-detail-actions">
-            <a href="/animais/painel" class="detail-btn detail-btn-back">
+            <a href="/animais/painel" class="detail-back-button">
                 <span aria-hidden="true">←</span>
                 Voltar para animais
             </a>
@@ -69,7 +53,7 @@
 
     <section class="animal-profile-card">
         <div class="animal-avatar" aria-hidden="true">
-            <span>{{ icone_especie }}</span>
+            <i data-lucide="{{ icone_especie }}" aria-hidden="true"></i>
         </div>
 
         <div class="animal-profile-info">
@@ -168,7 +152,7 @@
 
         {% if not pode_consultar_veterinaria %}
             <div class="history-placeholder">
-                <span aria-hidden="true">🔒</span>
+                <i data-lucide="lock" aria-hidden="true"></i>
                 <h4>Acesso restrito</h4>
                 <p>
                     Seu perfil não possui permissão para consultar
@@ -178,7 +162,7 @@
 
         {% elif historico_erro %}
             <div class="history-placeholder">
-                <span aria-hidden="true">⚠️</span>
+                <i data-lucide="alert-triangle" aria-hidden="true"></i>
                 <h4>Histórico temporariamente indisponível</h4>
                 <p>
                     Não foi possível carregar os registros veterinários.
@@ -270,13 +254,13 @@
 
         {% if not pode_consultar_veterinaria %}
             <div class="history-placeholder">
-                <span aria-hidden="true">🔒</span>
+                <i data-lucide="lock" aria-hidden="true"></i>
                 <h4>Acesso restrito</h4>
                 <p>Seu perfil não possui permissão para consultar os registros de pesagem.</p>
             </div>
         {% elif historico_erro %}
             <div class="history-placeholder">
-                <span aria-hidden="true">⚠️</span>
+                <i data-lucide="alert-triangle" aria-hidden="true"></i>
                 <h4>Pesagens indisponíveis</h4>
                 <p>Não foi possível carregar os registros de pesagem.</p>
             </div>
@@ -322,7 +306,7 @@
         </div>
 
         <div class="history-placeholder">
-            <span aria-hidden="true">📋</span>
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
             <h4>Atividades relacionadas</h4>
             <p>
                 A integração das atividades vinculadas ao animal

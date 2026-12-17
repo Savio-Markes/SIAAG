@@ -1,0 +1,275 @@
+/* SIAAG — padrão único de ações; carregado após os estilos dos módulos. */
+:root {
+  --siaag-action-primary: #176b3a;
+  --siaag-action-primary-hover: #10552d;
+  --siaag-action-secondary-bg: #eef5ef;
+  --siaag-action-secondary-text: #24583a;
+  --siaag-action-secondary-border: #d5e5d8;
+  --siaag-action-danger: #b42318;
+  --siaag-action-danger-hover: #8f1c13;
+  --siaag-action-radius: 8px;
+  --siaag-action-height: 40px;
+}
+.app-layout .app-main :is(
+  .btn-primary, .btn-secondary, .btn-danger, .btn-action, .btn-status,
+  .button-primary, .button-secondary, .button-danger, .mod-btn,
+  .users-button, .report-button, .report-button-secondary,
+  .research-btn-primary, .research-btn-light, .research-action,
+  .veterinary-action-link, .table-detail-button, .action-link,
+  .class-action-btn, .animal-back-button, .animal-save-button,
+  .animal-cancel-button
+) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--siaag-action-height);
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: var(--siaag-action-radius);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.app-layout .app-main :is(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button) {
+  color: #fff;
+  background: var(--siaag-action-primary);
+  border-color: var(--siaag-action-primary);
+}
+.app-layout .app-main :is(.btn-primary, .button-primary, .mod-btn-primary, .users-button--primary, .report-button, .research-btn-primary, .animal-save-button):hover:not(:disabled) {
+  color: #fff;
+  background: var(--siaag-action-primary-hover);
+  border-color: var(--siaag-action-primary-hover);
+}
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .btn-action, .research-action, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button) {
+  color: var(--siaag-action-secondary-text);
+  background: var(--siaag-action-secondary-bg);
+  border-color: var(--siaag-action-secondary-border);
+}
+.app-layout .app-main :is(.btn-secondary, .button-secondary, .btn-action, .research-action, .mod-btn:not(.mod-btn-primary), .users-button--secondary, .report-button-secondary, .research-btn-light, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-cancel-button):hover:not(:disabled) {
+  color: #173f2b;
+  background: #e0eee3;
+  border-color: #b9d5c0;
+}
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button) {
+  color: #fff;
+  background: var(--siaag-action-danger);
+  border-color: var(--siaag-action-danger);
+}
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button):hover:not(:disabled) {
+  color: #fff;
+  background: var(--siaag-action-danger-hover);
+  border-color: var(--siaag-action-danger-hover);
+}
+.app-layout .app-main :is(.table-detail-button, .research-action, .veterinary-action-link, .class-action-btn) {
+  min-height: 34px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"], .btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button, .report-button, .report-button-secondary, .research-btn-primary, .research-btn-light, .research-action, .veterinary-action-link, .table-detail-button, .action-link, .class-action-btn, .animal-back-button, .animal-save-button, .animal-cancel-button):focus-visible {
+  outline: 3px solid rgba(36, 115, 70, .28);
+  outline-offset: 2px;
+}
+.app-layout .app-main :is(button, input[type="submit"], input[type="button"]):disabled,
+.app-layout .app-main :is(.btn-primary, .btn-secondary, .btn-danger, .button-primary, .button-secondary, .button-danger, .mod-btn, .users-button):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   IDENTIDADE VISUAL GLOBAL DOS MÓDULOS
+   Cabeçalhos, títulos, superfícies e destaques institucionais.
+   Cores de status (sucesso/atenção/erro) e gráficos permanecem
+   semânticas; cores decorativas por módulo não devem ser criadas.
+   ========================================================= */
+.app-layout .app-main :is(
+  .dashboard-welcome,
+  .animals-header,
+  .activities-page .page-header,
+  .page-header,
+  .veterinary-header,
+  .mod-header,
+  .users-header,
+  .reports-header
+) {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.16), transparent 42%),
+    linear-gradient(115deg, #111816, #1b2920 65%, #063e23);
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 4px solid #91c99b;
+  border-radius: 11px;
+  box-shadow: 0 5px 17px rgba(15,55,30,.10);
+}
+.app-layout .app-main :is(
+  .dashboard-welcome, .animals-header, .activities-page .page-header,
+  .page-header, .veterinary-header, .mod-header, .users-header, .reports-header
+) :is(h1, h2) {
+  color: #fff;
+}
+.app-layout .app-main :is(
+  .dashboard-welcome, .animals-header, .activities-page .page-header,
+  .page-header, .veterinary-header, .mod-header, .users-header, .reports-header
+) p {
+  color: rgba(255,255,255,.72);
+}
+.app-layout .app-main :is(
+  .section-eyebrow, .veterinary-eyebrow, .reports-eyebrow,
+  .welcome-label, .mod-eyebrow
+) {
+  color: #a9d9b2;
+}
+.app-layout .app-main :is(
+  .panel-kicker, .section-eyebrow, .veterinary-eyebrow, .reports-eyebrow,
+  .welcome-label, .mod-eyebrow
+) {
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+/* Paleta institucional para cartões e superfícies de conteúdo. */
+.app-layout .app-main :is(
+  .dashboard-panel, .animals-card, .activities-panel, .content-panel,
+  .users-panel, .reports-panel, .mod-panel, .panel, .content-card
+) {
+  border-color: #e0e8e1;
+  box-shadow: 0 2px 8px rgba(20,50,30,.04);
+}
+.app-layout .app-main :is(
+  .dashboard-panel, .animals-card, .activities-panel, .content-panel,
+  .users-panel, .reports-panel, .mod-panel, .panel, .content-card
+) :is(h2, h3) {
+  color: #193d29;
+}
+
+/* A cor institucional dos módulos é sempre verde; não usar azul,
+   roxo ou laranja como cor principal de botões ou cabeçalhos. */
+.app-layout .app-main :is(
+  .report-card-icon, .metric-icon, .panel-symbol, .module-icon
+) {
+  border-color: #d5e5d8;
+}
+
+/* =========================================================
+   PADRÃO FUNCIONAL DE AÇÕES
+   Primário = cadastrar/salvar/confirmar.
+   Secundário = editar/detalhar/consultar/voltar/cancelar.
+   Exclusão mantém a cor de perigo.
+   ========================================================= */
+
+/* Primários: verde institucional sólido. */
+.app-layout .app-main :is(
+  .btn-primary, .button-primary, .mod-btn-primary,
+  .users-button--primary, .report-button, .research-btn-primary,
+  .animal-save-button
+) {
+  color: #fff;
+  background: var(--siaag-action-primary);
+  border-color: var(--siaag-action-primary);
+}
+.app-layout .app-main :is(
+  .btn-primary, .button-primary, .mod-btn-primary,
+  .users-button--primary, .report-button, .research-btn-primary,
+  .animal-save-button
+):hover:not(:disabled) {
+  color: #fff;
+  background: var(--siaag-action-primary-hover);
+  border-color: var(--siaag-action-primary-hover);
+}
+
+/* Secundários: verde suave, sem competir com o cadastro. */
+.app-layout .app-main :is(
+  .btn-secondary, .button-secondary, .btn-action,
+  .research-action, .mod-btn:not(.mod-btn-primary),
+  .users-button--secondary, .report-button-secondary,
+  .research-btn-light, .veterinary-action-link,
+  .table-detail-button, .action-link, .class-action-btn,
+  .animal-back-button, .animal-cancel-button,
+  a[class*="detail"], a[class*="edit"], a[class*="view"]
+) {
+  color: var(--siaag-action-secondary-text);
+  background: var(--siaag-action-secondary-bg);
+  border-color: var(--siaag-action-secondary-border);
+}
+.app-layout .app-main :is(
+  .btn-secondary, .button-secondary, .btn-action,
+  .research-action, .mod-btn:not(.mod-btn-primary),
+  .users-button--secondary, .report-button-secondary,
+  .research-btn-light, .veterinary-action-link,
+  .table-detail-button, .action-link, .class-action-btn,
+  .animal-back-button, .animal-cancel-button,
+  a[class*="detail"], a[class*="edit"], a[class*="view"]
+):hover:not(:disabled) {
+  color: #173f2b;
+  background: #e0eee3;
+  border-color: #b9d5c0;
+}
+
+/* Exclusão: mantém sinalização de perigo, sem afetar outras ações. */
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button) {
+  color: #a52e28;
+  background: #fff0ee;
+  border-color: #e7b9b5;
+}
+.app-layout .app-main :is(.btn-danger, .button-danger, .research-delete-button):hover:not(:disabled) {
+  color: #fff;
+  background: #a52e28;
+  border-color: #a52e28;
+}
+
+/* Ações compactas nas tabelas. */
+.app-layout .app-main :is(
+  .table-detail-button, .research-action,
+  .veterinary-action-link, .class-action-btn
+) {
+  min-height: 34px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+/* Foco acessível e estado desabilitado. */
+.app-layout .app-main :is(
+  button, input[type="submit"], input[type="button"],
+  .btn-primary, .btn-secondary, .btn-danger,
+  .button-primary, .button-secondary, .button-danger,
+  .mod-btn, .users-button, .report-button,
+  .research-btn-primary, .research-btn-light, .research-action,
+  .veterinary-action-link, .table-detail-button, .action-link,
+  .class-action-btn, .animal-back-button, .animal-save-button,
+  .animal-cancel-button
+):focus-visible {
+  outline: 3px solid rgba(36, 115, 70, .28);
+  outline-offset: 2px;
+}
+.app-layout .app-main :is(
+  button, input[type="submit"], input[type="button"],
+  .btn-primary, .btn-secondary, .btn-danger,
+  .button-primary, .button-secondary, .button-danger,
+  .mod-btn, .users-button
+):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Organização das ações em tabelas, sem impor cor genérica. */
+.app-layout .app-main table td:last-child form {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.app-layout .app-main table td:last-child :is(
+  .header-actions, .table-actions, .actions, .action-buttons,
+  .class-row-actions, .research-row-actions
+) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}

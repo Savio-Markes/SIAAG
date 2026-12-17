@@ -140,7 +140,8 @@ def index():
         "classes/list.html",
         aulas=aulas,
         professores=professores,
-        pode_registrar=possui_permissao("aulas.registrar")
+        pode_registrar=possui_permissao("aulas.registrar"),
+        csrf_token=_obter_token_csrf()
     )
 
 
@@ -214,7 +215,8 @@ def detalhe(id):
             "classes/detail.html",
             aula=aula,
             professor_nome=aula.get("professor_nome"),
-            pode_editar=possui_permissao("aulas.registrar")
+            pode_editar=possui_permissao("aulas.registrar"),
+            csrf_token=_obter_token_csrf()
         )
 
     except service.ClassServiceError as erro:
@@ -267,3 +269,25 @@ def editar(id):
     except service.ClassServiceError as erro:
         flash(str(erro), "erro")
         return redirect(url_for("classes.index"))
+
+# ============================================================
+# EXCLUSÃO
+# ============================================================
+
+@class_bp.route("/<int:id>/excluir", methods=["POST"])
+@permission_required("aulas.registrar")
+def excluir(id):
+    _validar_token_csrf()
+
+    try:
+        service.excluir_aula(
+            aula_id=id,
+            excluido_por=session.get("usuario_id"),
+            professor_id=_obter_professor_id()
+        )
+        flash("Aula prática excluída com sucesso.", "sucesso")
+
+    except service.ClassServiceError as erro:
+        flash(str(erro), "erro")
+
+    return redirect(url_for("classes.index"))

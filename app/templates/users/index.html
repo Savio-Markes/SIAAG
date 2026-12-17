@@ -1,52 +1,57 @@
 {% extends "base.html" %}
 {% block title %}Usuários | SIAAG{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}">{% endblock %}
-{% block page_js %}<script src="{{ url_for('static', filename='js/modulos-pendentes.js') }}" defer></script>{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">{% endblock %}
 {% block content %}
-<section class="mod-page">
-  <header class="mod-header"><div><span class="mod-eyebrow">ADMINISTRAÇÃO DO SISTEMA</span><h1>Usuários e permissões</h1><p>Consulte as contas e acompanhe a situação de acesso ao SIAAG.</p></div></header>
-  <section class="mod-panel"><div class="mod-panel-head"><div><h2>Usuários cadastrados</h2><p>Os dados abaixo são carregados pela rota de listagem existente.</p></div><span class="mod-count">Acesso restrito</span></div>
-    <div class="mod-filters"><label>Pesquisar usuário<input type="search" id="usersSearch" placeholder="Nome ou login"></label></div>
-    <div class="mod-table-wrap"><table class="mod-table" id="usersTable"><thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="4" class="mod-empty">Carregando usuários…</td></tr></tbody></table></div>
-    <p id="usersFeedback" class="mod-note" role="status"></p>
+<div class="users-page">
+  <header class="users-header">
+    <div><h1>Usuários e permissões</h1><p>Administração das contas e dos acessos ao SIAAG.</p></div>
+    {% if pode_administrar %}
+      <a class="users-button users-button--primary" href="{{ url_for('users.novo') }}">Cadastrar usuário</a>
+    {% endif %}
+  </header>
+  <section class="users-panel">
+    <div class="users-panel__header"><div><h2>Contas cadastradas</h2><p>Contas inativas não conseguem iniciar sessão.</p></div></div>
+    <div class="users-toolbar"><label for="pesquisaUsuario">Pesquisar usuário</label><input id="pesquisaUsuario" type="search" placeholder="Nome ou login"></div>
+    <div class="users-table-container">
+      <table class="users-table"><thead><tr><th>Nome</th><th>Login</th><th>Função</th><th>Situação</th><th>Ações</th></tr></thead>
+      <tbody>
+      {% for usuario in usuarios %}
+        <tr>
+          <td class="user-name">{{ usuario.nome }}</td><td>{{ usuario.login }}</td><td>{{ usuario.funcao_referencia or 'Não informada' }}</td>
+          <td>{% if usuario.ativo %}<span class="user-status user-status--active">Ativo</span>{% else %}<span class="user-status user-status--blocked">Bloqueado</span>{% endif %}</td>
+          <td>
+          {% if pode_administrar %}
+            <div class="users-actions">
+              <a class="users-action" href="{{ url_for('users.editar', usuario_id=usuario.id) }}">Editar</a>
+              <a class="users-action" href="{{ url_for('users.pagina_permissoes', usuario_id=usuario.id) }}">Permissões</a>
+              {% if usuario.id != session.get('usuario_id') %}
+              <form method="POST" action="{{ url_for('users.alterar_status', usuario_id=usuario.id) }}">
+                <input type="hidden" name="ativo" value="{{ 'false' if usuario.ativo else 'true' }}">
+                <button class="users-action" type="submit">{{ 'Bloquear' if usuario.ativo else 'Ativar' }}</button>
+              </form>
+              {% endif %}
+            </div>
+          {% else %}—{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">Nenhum usuário cadastrado.</td></tr>
+      {% endfor %}
+      </tbody></table>
+    </div>
   </section>
-</section>
+</div>
+{% endblock %}
+{% block page_js %}
 <script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const body = document.getElementById("usersTableBody");
-  const feedback = document.getElementById("usersFeedback");
-  const search = document.getElementById("usersSearch");
-  let users = [];
-  const norm = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-  function render() {
-    const term = norm(search.value);
-    const filtered = users.filter(u => norm([u.nome,u.login,u.funcao_referencia].join(" ")).includes(term));
-    body.replaceChildren();
-    if (!filtered.length) {
-      const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 4; td.className = "mod-empty"; td.textContent = users.length ? "Nenhum usuário encontrado." : "Nenhum usuário disponível.";
-      tr.appendChild(td); body.appendChild(tr); return;
-    }
-    filtered.forEach(u => {
-      const tr = document.createElement("tr");
-      [u.nome, u.login, u.funcao_referencia || "—", Number(u.ativo) ? "Ativo" : "Inativo"].forEach((value, i) => {
-        const td = document.createElement("td"); td.textContent = value ?? "—";
-        if (i === 0) td.className = "mod-primary-cell";
-        if (i === 3) { const s = document.createElement("span"); s.className = "mod-status"; s.textContent = value; td.replaceChildren(s); }
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-  }
-  search.addEventListener("input", render);
-  try {
-    const response = await fetch("/usuarios/", {headers: {"Accept":"application/json"}});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const payload = await response.json(); users = payload.usuarios || []; render();
-  } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="mod-empty">Não foi possível carregar os usuários. Verifique a sessão e tente novamente.</td></tr>';
-    feedback.textContent = "A listagem depende de uma sessão válida e da permissão usuarios.visualizar.";
-  }
+document.addEventListener("DOMContentLoaded", () => {
+ const input=document.getElementById("pesquisaUsuario");
+ input?.addEventListener("input", () => {
+  const term=input.value.trim().toLocaleLowerCase("pt-BR");
+  document.querySelectorAll(".users-table tbody tr").forEach(row => {
+   row.hidden=!row.textContent.toLocaleLowerCase("pt-BR").includes(term);
+  });
+ });
 });
 </script>
 {% endblock %}

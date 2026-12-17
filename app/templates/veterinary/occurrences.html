@@ -71,15 +71,6 @@
                                     Editar
                                 </a>
 
-                                <form
-                                    method="POST"
-                                    action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
-                                    onsubmit="return confirm('Deseja realmente excluir esta intercorrência?');"
-                                >
-                                    <button type="submit" class="btn-danger">
-                                        Excluir
-                                    </button>
-                                </form>
                             </div>
                         </td>
                     </tr>

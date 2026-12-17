@@ -11,12 +11,18 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=20261216-2">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/detail-navigation.css') }}?v=20261216-1">
 
     {% block page_css %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/module-status.css') }}?v=20261216-1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/readability.css') }}?v=20261216-1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/action-system.css') }}?v=20261216-9">
 
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/icons.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 
@@ -30,13 +36,11 @@
 
         <div class="sidebar-brand">
             <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
-                <div class="sidebar-logo-area">
-                    <img
-                        src="{{ url_for('static', filename='img/logo.jpg') }}"
-                        alt="Logo do SIAAG"
-                        class="sidebar-logo"
-                    >
-                </div>
+                <img
+                    src="{{ url_for('static', filename='img/SIAAG_logo_branca_transparente.png') }}"
+                    alt="Logo do SIAAG"
+                    class="sidebar-logo"
+                >
             </a>
         </div>
 
@@ -49,7 +53,7 @@
                 <li>
                     <a href="{{ url_for('dashboard.index') }}"
                        class="navigation-link menu-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-dashboard"></i></span>
+                        <span class="navigation-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
                         <span>Painel inicial</span>
                     </a>
                 </li>
@@ -60,7 +64,7 @@
                 <li>
                     <a href="{{ url_for('animals.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/animais') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-animals"></i></span>
+                        <span class="navigation-icon"><i data-lucide="paw-print" aria-hidden="true"></i></span>
                         <span>Animais</span>
                     </a>
                 </li>
@@ -69,7 +73,7 @@
                 <li>
                     <a href="{{ url_for('inventory.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/estoque') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-stock"></i></span>
+                        <span class="navigation-icon"><i data-lucide="package" aria-hidden="true"></i></span>
                         <span>Estoque</span>
                     </a>
                 </li>
@@ -78,7 +82,7 @@
                 <li>
                     <a href="{{ url_for('atividades.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/atividades') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-activities"></i></span>
+                        <span class="navigation-icon"><i data-lucide="clipboard-list" aria-hidden="true"></i></span>
                         <span>Atividades agropecuárias</span>
                     </a>
                 </li>
@@ -89,7 +93,7 @@
                 <li>
                     <a href="{{ url_for('veterinaria.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria') and not request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-veterinary"></i></span>
+                        <span class="navigation-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span>
                         <span>Veterinária</span>
                     </a>
                 </li>
@@ -98,7 +102,7 @@
                 <li>
                     <a href="{{ url_for('veterinaria.ocorrencias') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/veterinaria/ocorrencias') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-veterinary"></i></span>
+                        <span class="navigation-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span>
                         <span>Intercorrências clínicas e sanitárias</span>
                     </a>
                 </li>
@@ -109,7 +113,7 @@
                 <li>
                     <a href="{{ url_for('classes.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/aulas-praticas') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-classes"></i></span>
+                        <span class="navigation-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span>
                         <span>Aulas práticas</span>
                     </a>
                 </li>
@@ -118,7 +122,7 @@
                 <li>
                     <a href="{{ url_for('pesquisas.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/pesquisas') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-research"></i></span>
+                        <span class="navigation-icon"><i data-lucide="microscope" aria-hidden="true"></i></span>
                         <span>Pesquisa</span>
                     </a>
                 </li>
@@ -129,7 +133,7 @@
                 <li>
                     <a href="{{ url_for('assets.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/patrimonio') and request.path != '/patrimonio/manutencoes' %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-property"></i></span>
+                        <span class="navigation-icon"><i data-lucide="warehouse" aria-hidden="true"></i></span>
                         <span>Patrimônio</span>
                     </a>
                 </li>
@@ -138,7 +142,7 @@
                 <li>
                     <a href="{{ url_for('assets.listar_manutencoes_geral') }}"
                        class="navigation-link menu-link {% if request.path == '/patrimonio/manutencoes' %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-maintenance"></i></span>
+                        <span class="navigation-icon"><i data-lucide="wrench" aria-hidden="true"></i></span>
                         <span>Manutenções</span>
                     </a>
                 </li>
@@ -147,7 +151,7 @@
                 <li>
                     <a href="{{ url_for('reports.index') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/relatorios') and not request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-reports"></i></span>
+                        <span class="navigation-icon"><i data-lucide="file-chart-column" aria-hidden="true"></i></span>
                         <span>Relatórios</span>
                     </a>
                 </li>
@@ -156,7 +160,7 @@
                 <li>
                     <a href="{{ url_for('users.painel') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/usuarios') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-users"></i></span>
+                        <span class="navigation-icon"><i data-lucide="users" aria-hidden="true"></i></span>
                         <span>Usuários</span>
                     </a>
                 </li>
@@ -165,7 +169,7 @@
                 <li>
                     <a href="{{ url_for('reports.historico_acessos') }}"
                        class="navigation-link menu-link {% if request.path.startswith('/relatorios/historico-acessos') %}active{% endif %}">
-                        <span class="navigation-icon"><i class="icon-audit"></i></span>
+                        <span class="navigation-icon"><i data-lucide="history" aria-hidden="true"></i></span>
                         <span>Auditoria</span>
                     </a>
                 </li>
@@ -208,11 +212,14 @@
                     aria-label="Abrir menu de navegação"
                     aria-controls="menu-principal"
                     aria-expanded="false"
-                >☰</button>
+                ><i data-lucide="menu" aria-hidden="true"></i></button>
 
                 <div class="header-title-group">
-                    <p class="header-institution">IFPI — Campus Paulistana</p>
-                    <h1 class="header-title">Fazenda Escola</h1>
+                    <img
+                        src="{{ url_for('static', filename='img/logo.png') }}"
+                        alt="Símbolo do SIAAG"
+                        class="header-siaag-logo"
+                    >
                 </div>
 
             </div>
@@ -223,10 +230,7 @@
                       role="img"
                       aria-label="Notificações"
                       title="Notificações">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                        <path d="M10 21h4"></path>
-                    </svg>
+                    <i data-lucide="bell" aria-hidden="true"></i>
                 </span>
 
                 <div class="header-user">
@@ -248,11 +252,7 @@
                     onsubmit="return confirm('Deseja realmente sair do SIAAG?');"
                 >
                     <button type="submit" class="logout-button">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M10 17l5-5-5-5"></path>
-                            <path d="M15 12H3"></path>
-                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
-                        </svg>
+                        <i data-lucide="log-out" aria-hidden="true"></i>
                         <span>Sair</span>
                     </button>
                 </form>

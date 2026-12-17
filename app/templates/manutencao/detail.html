@@ -4,28 +4,30 @@
 {% block title %}Detalhes da Manutenção | SIAAG{% endblock %}
 
 {% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/maintenance.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-6">
 {% endblock %}
 
 {% block content %}
-<section class="maintenance-page">
+<section class="mod-page maintenance-page">
 
-    <header class="page-header">
+    <header class="mod-header detail-page-header">
         <div>
+            <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
             <h1>Detalhes da manutenção</h1>
             <p>Consulte as informações do serviço registrado.</p>
         </div>
 
-        <a href="/patrimonio/manutencoes" class="button-secondary">
+        <a href="{{ url_for('assets.listar_manutencoes_geral') }}" class="detail-back-button">
             Voltar
         </a>
     </header>
 
-    <section class="content-panel">
+    <section class="mod-panel content-panel">
 
         {% if manutencao %}
 
-        <div class="panel-header">
+        <div class="mod-panel-head panel-header">
             <h2>Informações do registro</h2>
             <p>Dados da manutenção do patrimônio.</p>
         </div>
@@ -93,11 +95,7 @@
 
         {% endif %}
 
-        <div class="form-actions">
-            <a href="/patrimonio/manutencoes" class="button-secondary">
-                Voltar às manutenções
-            </a>
-        </div>
+
 
     </section>
 </section>

@@ -422,7 +422,7 @@
 {% block content %}
 <section class="product-detail-page">
 
-    <header class="product-detail-header">
+    <header class="product-detail-header detail-page-header">
         <div class="product-detail-heading">
             <span class="product-detail-eyebrow">GESTÃO AGROPECUÁRIA</span>
             <h1>Ficha do Produto</h1>
@@ -432,9 +432,9 @@
         <div class="product-detail-actions">
             <a
                 href="{{ url_for('inventory.index') }}"
-                class="product-detail-btn"
+                class="detail-back-button"
             >
-                ← Voltar ao estoque
+                <span aria-hidden="true">←</span> Voltar ao estoque
             </a>
 
             <a

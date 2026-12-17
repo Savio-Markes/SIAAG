@@ -461,120 +461,181 @@
     border: 1px solid #f0c3bf;
 }
 
-/* =====================================================
-   CABEÇALHO DE MANUTENÇÕES
-   Padrão visual do Dashboard e Animais
-   ===================================================== */
+/* Integração com o design system compartilhado dos módulos */
+.assets-page,
+.maintenance-page {
+    box-sizing: border-box;
+}
+.assets-page *,
+.assets-page *::before,
+.assets-page *::after,
+.maintenance-page *,
+.maintenance-page *::before,
+.maintenance-page *::after {
+    box-sizing: border-box;
+}
+.assets-page .mod-panel,
+.maintenance-page .mod-panel {
+    margin-bottom: 22px;
+}
+.assets-page .mod-table,
+.maintenance-page .mod-table {
+    min-width: 850px;
+}
+.assets-page .mod-table th,
+.maintenance-page .mod-table th {
+    padding: 13px 15px;
+}
+.assets-page .mod-table td,
+.maintenance-page .mod-table td {
+    padding: 13px 15px;
+}
+.assets-page .mod-table .table-detail-button,
+.maintenance-page .mod-table .table-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    min-height: 34px;
+    padding: 7px 12px;
+    color: #245c38;
+    background: #edf6ef;
+    border: 1px solid #d8e9dc;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.assets-page .mod-table .table-detail-button:hover,
+.maintenance-page .mod-table .table-detail-button:hover {
+    color: #fff;
+    background: #245c38;
+    border-color: #245c38;
+}
+.assets-page .mod-table .table-detail-button:focus-visible,
+.maintenance-page .mod-table .table-detail-button:focus-visible {
+    outline: 3px solid #91c99b;
+    outline-offset: 2px;
+}
+.assets-page .mod-filters,
+.maintenance-page .mod-filters {
+    margin-bottom: 20px;
+}
+@media (max-width: 720px) {
+    .assets-page .mod-panel,
+    .maintenance-page .mod-panel {
+        padding: 17px;
+    }
+    .assets-page .mod-table,
+    .maintenance-page .mod-table {
+        min-width: 850px;
+    }
+}
 
-.maintenance-page .page-header {
+/* Alinhamento final ao padrão compartilhado dos módulos SIAAG */
+.assets-page .mod-header,
+.maintenance-page .mod-header {
+    margin-bottom: 22px;
+}
+
+.assets-page .mod-panel,
+.maintenance-page .mod-panel {
+    padding: 24px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e0e8e1);
+    border-radius: 12px;
+    box-shadow: var(--shadow, 0 4px 18px rgba(31,68,42,.06));
+}
+
+.assets-page .mod-panel-head,
+.maintenance-page .mod-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.assets-page .mod-panel-head h2,
+.maintenance-page .mod-panel-head h2 {
+    margin: 0 0 5px;
+    color: #2a4733;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.assets-page .mod-panel-head p,
+.maintenance-page .mod-panel-head p {
+    margin: 0;
+    color: var(--muted, #718075);
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .assets-page .mod-panel,
+    .maintenance-page .mod-panel {
+        padding: 17px;
+    }
+}
+
+/* Cabeçalho administrativo: mesma identidade visual dos módulos de referência */
+.assets-page .mod-header,
+.maintenance-page .mod-header {
     position: relative;
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 0 0 26px;
     padding: 25px 27px;
     background:
-        radial-gradient(
-            ellipse at 95% 0%,
-            rgba(91, 174, 112, .18),
-            transparent 42%
-        ),
-        linear-gradient(
-            115deg,
-            #111111,
-            #1b1b1b 65%,
-            #063e23
-        );
-    border: 1px solid rgba(255, 255, 255, .08);
+        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
+        linear-gradient(115deg, #111111, #1b1b1b 65%, #063e23);
+    border: 1px solid rgba(255,255,255,.08);
     border-left: 4px solid #91c99b;
     border-radius: 11px;
-    box-shadow: 0 5px 17px rgba(15, 55, 30, .10);
+    box-shadow: 0 5px 17px rgba(15,55,30,.10);
 }
 
-.maintenance-page .page-header h1 {
-    margin: 0 0 7px;
-    color: #ffffff;
-    font-size: 25px;
+.assets-page .mod-header .mod-eyebrow,
+.maintenance-page .mod-header .mod-eyebrow {
+    display: inline-block;
+    color: #a9d9b2 !important;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+.assets-page .mod-header h1,
+.maintenance-page .mod-header h1 {
+    margin: 4px 0 7px;
+    color: #fff !important;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.2;
     font-weight: 750;
-    letter-spacing: -.5px;
+    letter-spacing: -.45px;
 }
 
-.maintenance-page .page-header p {
+.assets-page .mod-header p,
+.maintenance-page .mod-header p {
     margin: 0;
-    color: rgba(255, 255, 255, .70);
-    font-size: 12px;
-    line-height: 1.5;
+    color: rgba(255,255,255,.70) !important;
+    font-size: 14px;
+    max-width: 720px;
 }
 
-.maintenance-page .page-header .button-secondary {
-    color: #ffffff;
-    background: rgba(255, 255, 255, .08);
-    border: 1px solid rgba(255, 255, 255, .22);
-}
-
-.maintenance-page .page-header .button-secondary:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, .16);
-    border-color: rgba(255, 255, 255, .4);
-}
-
-/* Responsividade */
-
-@media (max-width: 900px) {
-    .assets-page .content-panel,
-    .maintenance-page .content-panel {
-        padding: 20px;
-    }
-
-    .assets-page .page-header,
-    .maintenance-page .page-header {
+@media (max-width: 720px) {
+    .assets-page .mod-header,
+    .maintenance-page .mod-header {
+        align-items: flex-start;
+        flex-direction: column;
         padding: 21px;
-    }
-}
-
-@media (max-width: 650px) {
-    .assets-page .page-header,
-    .maintenance-page .page-header {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 19px;
-    }
-
-    .assets-page .page-header h1,
-    .maintenance-page .page-header h1 {
-        font-size: 21px;
-    }
-
-    .page-actions {
-        width: 100%;
-    }
-
-    .detail-grid,
-    .form-grid,
-    .form-section {
-        grid-template-columns: 1fr;
-    }
-
-    .form-section .form-field:has(textarea),
-    .form-group-full {
-        grid-column: 1;
-    }
-
-    .assets-page .content-panel,
-    .maintenance-page .content-panel {
-        padding: 17px 13px;
-    }
-
-    .assets-page .panel-header,
-    .maintenance-page .panel-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .form-actions {
-        flex-direction: column-reverse;
-        align-items: stretch;
-    }
-
-    .form-actions button,
-    .form-actions a {
-        width: 100%;
     }
 }

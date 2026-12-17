@@ -1,0 +1,65 @@
+/* SIAAG — navegação padronizada nas páginas de detalhes */
+.detail-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 23px 26px;
+    color: #fff;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgba(91,174,112,.18), transparent 42%),
+        linear-gradient(115deg, #111, #1b1b1b 65%, #063e23);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #91c99b;
+    border-radius: 11px;
+    box-shadow: 0 5px 17px rgba(15,55,30,.10);
+}
+.detail-page-header h1,
+.detail-page-header h2 {
+    color: #fff;
+}
+.detail-page-header p {
+    color: rgba(255,255,255,.72);
+}
+.detail-page-header .detail-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 8px;
+    background: rgba(255,255,255,.09);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.2;
+    text-decoration: none !important;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.detail-page-header .detail-back-button:hover {
+    background: rgba(255,255,255,.18);
+    border-color: rgba(255,255,255,.55);
+    color: #fff !important;
+    transform: translateY(-1px);
+}
+.detail-page-header .detail-back-button:focus-visible {
+    outline: 3px solid #a9d9b2;
+    outline-offset: 3px;
+}
+@media (max-width: 640px) {
+    .detail-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 19px;
+    }
+    .detail-page-header .detail-back-button {
+        width: 100%;
+    }
+    .detail-page-header .product-detail-actions {
+        width: 100%;
+    }
+}
