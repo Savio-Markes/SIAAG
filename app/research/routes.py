@@ -150,11 +150,15 @@ def editar(id):
         return redirect(url_for("pesquisas.detalhe", id=id))
     except service.ResearchServiceError as erro:
         flash(str(erro), "erro")
+        # Se o projeto não foi localizado ou o usuário não tem vínculo,
+        # não renderiza um formulário vazio nem revela dados do registro.
+        if "pesquisa" not in locals():
+            return redirect(url_for("pesquisas.index"))
         try:
             participantes_ids = dados.get("participantes_ids", []) if "dados" in locals() else []
             return render_template(
                 "research/form.html",
-                **_contexto_formulario(pesquisa if "pesquisa" in locals() else None, participantes_ids),
+                **_contexto_formulario(pesquisa, participantes_ids),
                 dados=dados if "dados" in locals() else {}
             )
         except service.ResearchServiceError:
