@@ -34,6 +34,7 @@
                 Voltar para animais
             </a>
 
+            {% if pode_editar_animal %}
             <a
                 href="/animais/{{ animal.get('id') }}/editar"
                 class="detail-btn detail-btn-edit"
@@ -48,6 +49,7 @@
             >
                 Inativar animal
             </button>
+            {% endif %}
         </div>
     </header>
 
@@ -316,6 +318,7 @@
         </div>
     </section>
 
+    {% if pode_editar_animal %}
     <section class="animal-delete-section">
         <div class="animal-delete-content">
             <div class="animal-delete-icon" aria-hidden="true">
@@ -341,6 +344,8 @@
         >
             Excluir animal
         </button>
+    {% endif %}
+
     </section>
 
     <div
