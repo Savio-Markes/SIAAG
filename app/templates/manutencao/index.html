@@ -11,7 +11,7 @@
 
 <section class="maintenance-page">
 
-    <header class="page-header">
+    <header class="page-header module-page-header">
         <div>
             <h1>Manutenções</h1>
             <p>Acompanhamento das intervenções e revisões dos bens patrimoniais.</p>
@@ -46,7 +46,7 @@
                         <th>Custo</th>
                         <th>Situação</th>
                         <th>Próxima revisão</th>
-                        <th>Ação</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
 
@@ -96,11 +96,11 @@
                         </td>
 
                         <td>
-                            <a href="{{ url_for(
-                                'assets.detalhe',
-                                patrimonio_id=manutencao.patrimonio_id
-                            ) }}">
-                                Ver patrimônio
+                            <a
+                                href="{{ url_for('assets.detalhe', patrimonio_id=manutencao.patrimonio_id) }}"
+                                class="table-detail-button"
+                            >
+                                Detalhar
                             </a>
                         </td>
                     </tr>
