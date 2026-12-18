@@ -79,3 +79,21 @@ def listar_opcoes_filtros():
         "modulos": modulos,
         "acoes": acoes
     }
+
+def registrar_evento(usuario_id, modulo, acao, entidade=None,
+                     registro_id=None, resultado="sucesso", detalhes=None):
+    """Registra um evento de auditoria sem armazenar credenciais ou dados sensíveis."""
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO logs_auditoria
+                    (usuario_id, data_hora, modulo, acao, entidade,
+                     registro_id, resultado, detalhes_resumidos)
+                VALUES (%s, NOW(), %s, %s, %s, %s, %s, %s)
+            """, (usuario_id, modulo, acao, entidade, registro_id,
+                  resultado, str(detalhes or "")[:500] or None))
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
