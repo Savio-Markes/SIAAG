@@ -537,16 +537,17 @@ def editar_atividade(
         _tratar_erro_repositorio(erro)
 
 
-def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
+def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_por):
     atividade_id = _validar_identificador(atividade_id)
     if not isinstance(insumos_consumidos, bool):
         raise ActivityServiceError("Informe se os insumos foram consumidos.")
+    justificativa = _validar_texto(justificativa, "justificativa da exclusão", obrigatorio=True, limite=500)
     excluido_por = _validar_id_opcional(excluido_por, "usuário responsável pela exclusão")
     if excluido_por is None:
         raise ActivityServiceError("Não foi possível identificar o usuário logado.")
     try:
         return activity_repository.excluir_atividade(
-            atividade_id, insumos_consumidos, excluido_por
+            atividade_id, insumos_consumidos, justificativa, excluido_por
         )
     except Exception as erro:
         _tratar_erro_repositorio(erro)
