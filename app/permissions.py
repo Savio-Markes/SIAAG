@@ -3,7 +3,7 @@
 
 from functools import wraps
 
-from flask import session, redirect, url_for, flash
+from flask import session, redirect, url_for, flash, request, jsonify
 
 from app.auth.permission_service import verificar_permissao_usuario
 
@@ -59,7 +59,22 @@ def permission_required(codigo):
                 return redirect(url_for("auth.login"))
 
             if not possui_permissao(codigo):
-                return "Acesso não autorizado.", 403
+                mensagem = (
+                    "Você não possui permissão para realizar esta operação. "
+                    "Seu perfil permite somente a visualização dos dados."
+                )
+
+                # Requisições assíncronas recebem resposta JSON, sem redirecionamento HTML.
+                if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                    return jsonify({
+                        "sucesso": False,
+                        "mensagem": mensagem
+                    }), 403
+
+                # Em navegação normal, exibe o aviso e retorna à página anterior.
+                flash(mensagem, "erro")
+                destino = request.referrer or url_for("dashboard.index")
+                return redirect(destino)
 
             return func(*args, **kwargs)
 
