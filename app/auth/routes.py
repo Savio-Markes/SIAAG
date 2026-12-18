@@ -1,4 +1,3 @@
-
 # Desenvolvido por: Fábio Barbosa
 
 from flask import (
@@ -12,6 +11,10 @@ from flask import (
 )
 
 from app.auth.service import autenticar_usuario
+from app.auth.password_reset_service import (
+    solicitar_recuperacao,
+    redefinir_senha
+)
 
 
 auth_bp = Blueprint("auth", __name__)
@@ -40,6 +43,50 @@ def login():
         flash("Login ou senha inválidos.", "erro")
 
     return render_template("auth/login.html")
+
+
+@auth_bp.route("/esqueci-senha", methods=["GET", "POST"])
+def password_reset_request():
+    """Solicita código de recuperação sem revelar se a conta existe."""
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+
+        try:
+            solicitar_recuperacao(email)
+        except Exception:
+            flash(
+                "Não foi possível processar a solicitação agora. Tente novamente mais tarde.",
+                "erro"
+            )
+        else:
+            flash(
+                "Se o e-mail estiver vinculado a uma conta ativa, você receberá um código em instantes.",
+                "sucesso"
+            )
+            return redirect(url_for("auth.password_reset_confirm"))
+
+    return render_template("auth/password_reset_request.html")
+
+
+@auth_bp.route("/redefinir-senha", methods=["GET", "POST"])
+def password_reset_confirm():
+    """Confirma o código e altera a senha da conta."""
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        codigo = request.form.get("codigo", "").strip()
+        nova_senha = request.form.get("nova_senha", "")
+
+        if len(nova_senha) < 8:
+            flash("A nova senha deve possuir pelo menos 8 caracteres.", "erro")
+        elif redefinir_senha(email, codigo, nova_senha):
+            flash("Senha redefinida com sucesso. Faça login.", "sucesso")
+            return redirect(url_for("auth.login"))
+        else:
+            flash("Código inválido, expirado ou já utilizado.", "erro")
+
+    return render_template("auth/password_reset_confirm.html")
 
 
 @auth_bp.route("/logout", methods=["POST"])
