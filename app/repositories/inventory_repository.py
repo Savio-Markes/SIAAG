@@ -521,8 +521,10 @@ def excluir_produto(
     justificativa
 ):
     """
-    Exclui definitivamente o cadastro do produto,
-    preservando os registros históricos e sua justificativa.
+    Exclui definitivamente o produto, preservando lotes e históricos.
+
+    As FKs configuradas com ON DELETE SET NULL mantêm os registros
+    históricos e removem apenas o vínculo com o cadastro excluído.
     """
 
     justificativa = str(justificativa or "").strip()
@@ -560,10 +562,7 @@ def excluir_produto(
 
             nome = produto["nome"]
             unidade = produto["unidade"]
-
-            controla_lote = (
-                bool(produto["controla_lote_validade"])
-            )
+            controla_lote = bool(produto["controla_lote_validade"])
 
             vinculos = verificar_vinculos_produto(
                 produto_id,
@@ -588,18 +587,14 @@ def excluir_produto(
                             CASE
                                 WHEN tipo = 'entrada'
                                     THEN quantidade
-
                                 WHEN tipo = 'saida'
                                     THEN -quantidade
-
                                 WHEN tipo = 'ajuste'
                                      AND sentido_ajuste = 'acrescimo'
                                     THEN quantidade
-
                                 WHEN tipo = 'ajuste'
                                      AND sentido_ajuste = 'reducao'
                                     THEN -quantidade
-
                                 ELSE 0
                             END
                         ),
@@ -615,8 +610,8 @@ def excluir_produto(
                 str(cursor.fetchone()["saldo"] or 0)
             )
 
-            # Preserva os vínculos dos insumos de atividades antes de
-            # desvincular as movimentações históricas.
+            # Completa os dados descritivos sem romper os vínculos
+            # entre atividades, lotes e movimentações.
             cursor.execute(
                 """
                 UPDATE atividade_insumos AS ai
@@ -630,25 +625,23 @@ def excluir_produto(
                             WHERE me.id = ai.movimentacao_id
                         ),
                         %s
-                    ),
-                    produto_id = NULL,
-                    lote_id = NULL,
-                    movimentacao_id = NULL
+                    )
                 WHERE ai.produto_id = %s
                    OR ai.lote_id IN (
-                        SELECT lp.id FROM lotes_produto AS lp
+                        SELECT lp.id
+                        FROM lotes_produto AS lp
                         WHERE lp.produto_id = %s
                    )
                    OR ai.movimentacao_id IN (
-                        SELECT me.id FROM movimentacoes_estoque AS me
+                        SELECT me.id
+                        FROM movimentacoes_estoque AS me
                         WHERE me.produto_id = %s
                    )
                 """,
                 (nome, unidade, produto_id, produto_id, produto_id)
             )
-            atividades_desvinculadas = cursor.rowcount
+            atividades_preservadas = cursor.rowcount
 
-            # Preserva os recursos das aulas antes de desvincular movimentações.
             cursor.execute(
                 """
                 UPDATE recursos_aula AS ra
@@ -670,29 +663,27 @@ def excluir_produto(
                             WHERE me.id = ra.movimentacao_id
                         ),
                         %s
-                    ),
-                    produto_id = NULL,
-                    movimentacao_id = NULL
+                    )
                 WHERE ra.produto_id = %s
                    OR ra.movimentacao_id IN (
-                        SELECT me.id FROM movimentacoes_estoque AS me
+                        SELECT me.id
+                        FROM movimentacoes_estoque AS me
                         WHERE me.produto_id = %s
                    )
                 """,
                 (nome, unidade, produto_id, produto_id)
             )
-            recursos_aula_desvinculados = cursor.rowcount
+            recursos_aula_preservados = cursor.rowcount
 
-            # Preserva nome, unidade e código do lote nas movimentações.
+            # Guarda os dados descritivos das movimentações.
+            # Os vínculos com lotes são mantidos para preservar o histórico.
             cursor.execute(
                 """
                 UPDATE movimentacoes_estoque AS me
                 SET
                     produto_nome = COALESCE(me.produto_nome, %s),
                     unidade = COALESCE(me.unidade, %s),
-                    lote_codigo = COALESCE(me.lote_codigo, lp.codigo_lote),
-                    lote_id = NULL,
-                    produto_id = NULL
+                    lote_codigo = COALESCE(me.lote_codigo, lp.codigo_lote)
                 FROM lotes_produto AS lp
                 WHERE me.produto_id = %s
                   AND lp.id = me.lote_id
@@ -700,21 +691,18 @@ def excluir_produto(
                 (nome, unidade, produto_id)
             )
 
-            # Movimentações sem lote também precisam ser desvinculadas.
             cursor.execute(
                 """
                 UPDATE movimentacoes_estoque
                 SET
                     produto_nome = COALESCE(produto_nome, %s),
-                    unidade = COALESCE(unidade, %s),
-                    lote_id = NULL,
-                    produto_id = NULL
+                    unidade = COALESCE(unidade, %s)
                 WHERE produto_id = %s
                 """,
                 (nome, unidade, produto_id)
             )
 
-            # Registra o evento de exclusão.
+            # Registra o evento de exclusão sem vínculo com o produto removido.
             cursor.execute(
                 """
                 INSERT INTO movimentacoes_estoque (
@@ -746,18 +734,9 @@ def excluir_produto(
 
             movimentacao_exclusao_id = cursor.fetchone()["id"]
 
-            # Remove os lotes após preservar os históricos.
-            cursor.execute(
-                """
-                DELETE FROM lotes_produto
-                WHERE produto_id = %s
-                """,
-                (produto_id,)
-            )
-
-            lotes_removidos = cursor.rowcount
-
-            # Remove o cadastro do produto por último.
+            # Exclui somente o cadastro. As FKs ON DELETE SET NULL
+            # removem o produto_id dos históricos, sem apagar os registros
+            # de lotes, movimentações, atividades ou recursos de aulas.
             cursor.execute(
                 """
                 DELETE FROM produtos
@@ -771,19 +750,14 @@ def excluir_produto(
                     "Não foi possível concluir a exclusão do produto."
                 )
 
-            # Registra a operação na auditoria.
             detalhes = (
-                f"Produto '{nome}' (ID {produto_id}) "
-                f"excluído definitivamente. "
+                f"Produto '{nome}' (ID {produto_id}) excluído definitivamente. "
                 f"Saldo registrado: {saldo} {unidade}. "
                 f"Justificativa: {justificativa}. "
-                f"Movimentação de exclusão: "
-                f"{movimentacao_exclusao_id}. "
-                f"Lotes removidos: {lotes_removidos}. "
-                f"Atividades preservadas: "
-                f"{atividades_desvinculadas}. "
-                f"Recursos de aulas preservados: "
-                f"{recursos_aula_desvinculados}. "
+                f"Movimentação de exclusão: {movimentacao_exclusao_id}. "
+                f"Lotes preservados: {vinculos['lotes']}. "
+                f"Atividades preservadas: {atividades_preservadas}. "
+                f"Recursos de aulas preservados: {recursos_aula_preservados}. "
                 f"Movimentações históricas preservadas: "
                 f"{vinculos['movimentacoes']}."
             )
