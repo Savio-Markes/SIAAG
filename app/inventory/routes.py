@@ -185,8 +185,8 @@ def excluir_produto(produto_id):
         return jsonify({
             "sucesso": True,
             "mensagem": (
-                "Produto arquivado com sucesso. "
-                "O cadastro, os lotes e os históricos foram preservados."
+                "Produto excluído com sucesso. "
+                "O histórico foi preservado."
             ),
             "redirecionamento": url_for("inventory.index")
         }), 200
