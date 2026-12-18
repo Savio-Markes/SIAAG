@@ -54,6 +54,48 @@ def listar_usuarios():
         return cursor.fetchall()
 
 
+def buscar_perfil_usuario(user_id):
+    """Retorna os dados básicos do perfil do usuário autenticado."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT id, nome, login, email, funcao_referencia
+            FROM usuarios
+            WHERE id = %s AND ativo = TRUE
+            LIMIT 1
+            """,
+            (user_id,)
+        )
+        return cursor.fetchone()
+
+
+def atualizar_email_usuario(user_id, email):
+    """Cadastra ou atualiza o e-mail do próprio usuário."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            UPDATE usuarios
+            SET email = %s, atualizado_em = NOW()
+            WHERE id = %s AND ativo = TRUE
+            """,
+            (email, user_id)
+        )
+        atualizado = cursor.rowcount == 1
+
+    if atualizado:
+        conexao.commit()
+    else:
+        conexao.rollback()
+
+    return atualizado
+
+
 def buscar_usuario_ativo_por_email(email):
     """Busca conta ativa pelo e-mail, sem expor dados sensíveis."""
 
