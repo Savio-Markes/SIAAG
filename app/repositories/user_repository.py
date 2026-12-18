@@ -73,6 +73,51 @@ def buscar_usuario_ativo_por_email(email):
         return cursor.fetchone()
 
 
+def existe_solicitacao_recente(user_id):
+    """Evita reenvio contínuo de códigos para a mesma conta."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT 1 FROM password_reset_tokens
+            WHERE user_id = %s
+              AND created_at > NOW() - INTERVAL '60 seconds'
+            LIMIT 1
+            """,
+            (user_id,)
+        )
+        return cursor.fetchone() is not None
+
+
+def incrementar_tentativas_por_email(email):
+    """Registra tentativas inválidas para o código mais recente."""
+
+    conexao = get_db()
+
+    with conexao.cursor() as cursor:
+        cursor.execute(
+            """
+            UPDATE password_reset_tokens
+            SET attempts = attempts + 1
+            WHERE id = (
+                SELECT t.id
+                FROM password_reset_tokens t
+                JOIN usuarios u ON u.id = t.user_id
+                WHERE LOWER(TRIM(u.email)) = LOWER(TRIM(%s))
+                  AND t.used_at IS NULL
+                  AND t.expires_at > NOW()
+                  AND t.attempts < 5
+                ORDER BY t.created_at DESC
+                LIMIT 1
+            )
+            """,
+            (email,)
+        )
+    conexao.commit()
+
+
 def invalidar_tokens_redefinicao(user_id):
     """Invalida solicitações anteriores do usuário."""
 

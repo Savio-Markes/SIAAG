@@ -67,6 +67,9 @@ def solicitar_recuperacao(email):
     if not usuario:
         return
 
+    if user_repository.existe_solicitacao_recente(usuario["id"]):
+        return
+
     user_repository.invalidar_tokens_redefinicao(usuario["id"])
 
     codigo = f"{secrets.randbelow(1_000_000):06d}"
@@ -89,13 +92,18 @@ def redefinir_senha(email, codigo, nova_senha):
     email = (email or "").strip()
     codigo = (codigo or "").strip()
 
-    if not email or len(codigo) != 6 or not codigo.isdigit():
+    if not email:
+        return False
+
+    if len(codigo) != 6 or not codigo.isdigit():
+        user_repository.incrementar_tentativas_por_email(email)
         return False
 
     token_hash = _hash_codigo(codigo)
     token = user_repository.buscar_token_redefinicao(email, token_hash)
 
     if not token:
+        user_repository.incrementar_tentativas_por_email(email)
         return False
 
     senha_hash = generate_password_hash(nova_senha)

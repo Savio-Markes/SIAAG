@@ -55,10 +55,12 @@ def password_reset_request():
         try:
             solicitar_recuperacao(email)
         except Exception:
+            # A resposta permanece genérica para evitar enumeração de contas.
             flash(
-                "Não foi possível processar a solicitação agora. Tente novamente mais tarde.",
-                "erro"
+                "Se o e-mail estiver vinculado a uma conta ativa, você receberá um código em instantes.",
+                "sucesso"
             )
+            return redirect(url_for("auth.password_reset_confirm"))
         else:
             flash(
                 "Se o e-mail estiver vinculado a uma conta ativa, você receberá um código em instantes.",
