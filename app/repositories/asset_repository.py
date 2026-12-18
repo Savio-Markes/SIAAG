@@ -346,6 +346,16 @@ def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
             ))
 
             manutencao = cursor.fetchone()
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'patrimonio', 'cadastrar_manutencao',
+                          'manutencoes_patrimonio', %s, 'sucesso', %s)
+            """, (
+                usuario_id, manutencao["id"],
+                f"Manutenção cadastrada para o patrimônio {patrimonio_id}."
+            ))
 
             conexao.commit()
 
