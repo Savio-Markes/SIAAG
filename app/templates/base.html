@@ -58,7 +58,7 @@
                     </a>
                 </li>{% endif %}
 
-                {% if permissoes_interface.intersection({'animais.visualizar','estoque.visualizar','atividades.visualizar'}) %}<li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>{% endif %}
+                {% if ('animais.visualizar' in permissoes_interface or 'estoque.visualizar' in permissoes_interface or 'atividades.visualizar' in permissoes_interface) %}<li><h2 class="navigation-title">GESTÃO AGROPECUÁRIA</h2></li>{% endif %}
 
                 <!-- ANIMAIS -->
                 {% if 'animais.visualizar' in permissoes_interface %}<li>
@@ -107,7 +107,7 @@
                     </a>
                 </li>{% endif %}
 
-                {% if permissoes_interface.intersection({'aulas.visualizar','pesquisa.visualizar'}) %}<li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>{% endif %}
+                {% if ('aulas.visualizar' in permissoes_interface or 'pesquisa.visualizar' in permissoes_interface) %}<li><h2 class="navigation-title">ENSINO E PESQUISA</h2></li>{% endif %}
 
                 <!-- AULAS PRÁTICAS -->
                 {% if 'aulas.visualizar' in permissoes_interface %}<li>
@@ -127,7 +127,7 @@
                     </a>
                 </li>{% endif %}
 
-                {% if permissoes_interface.intersection({'patrimonio.visualizar','relatorios.visualizar','usuarios.visualizar','auditoria.visualizar'}) %}<li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>{% endif %}
+                {% if ('patrimonio.visualizar' in permissoes_interface or 'relatorios.visualizar' in permissoes_interface or 'usuarios.visualizar' in permissoes_interface or 'auditoria.visualizar' in permissoes_interface) %}<li><h2 class="navigation-title">ADMINISTRAÇÃO</h2></li>{% endif %}
 
                 <!-- PATRIMÔNIO -->
                 {% if 'patrimonio.visualizar' in permissoes_interface %}<li>
