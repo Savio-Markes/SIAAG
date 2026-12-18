@@ -29,9 +29,10 @@ def _tratar_erro_repositorio(erro):
     if isinstance(erro, ValueError):
         raise InventoryServiceError(str(erro))
 
-    raise InventoryServiceError(
-        "Não foi possível concluir a operação no estoque."
-    )
+    # Erros inesperados (incluindo falhas SQL/constraint) não devem
+    # ser convertidos em erro de validação HTTP 400. Preserve a exceção
+    # original para que a rota registre o traceback e responda HTTP 500.
+    raise erro
 
 
 # ============================================================
