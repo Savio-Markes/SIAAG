@@ -33,24 +33,24 @@ def create_app():
 
     @app.context_processor
     def disponibilizar_permissoes_interface():
-        """Disponibiliza permissões atuais para controlar a navegação e ações visuais."""
-        from flask import session
+        """Disponibiliza permissões para a navegação sem derrubar páginas por falha auxiliar."""
+        from flask import current_app, session
         from app.auth.permission_service import listar_permissoes_usuario
-        from app.repositories.user_repository import usuario_esta_ativo
 
         usuario_id = session.get("usuario_id")
         if not usuario_id:
             return {"permissoes_interface": set()}
 
-        if not usuario_esta_ativo(usuario_id):
-            session.clear()
-            return {"permissoes_interface": set()}
-
-        return {
-            "permissoes_interface": set(
-                listar_permissoes_usuario(usuario_id)
+        try:
+            codigos = listar_permissoes_usuario(usuario_id) or []
+            return {"permissoes_interface": set(codigos)}
+        except Exception:
+            # A falha ao montar o menu não deve causar erro 500 em toda a aplicação.
+            current_app.logger.exception(
+                "Não foi possível carregar as permissões da interface do usuário %s.",
+                usuario_id
             )
-        }
+            return {"permissoes_interface": set()}
 
     # Importação dos módulos
     from app.auth.routes import auth_bp
