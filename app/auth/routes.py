@@ -9,18 +9,23 @@ from flask import (
     redirect,
     url_for
 )
+from psycopg.errors import UniqueViolation
 
 from app.auth.service import autenticar_usuario
 from app.auth.password_reset_service import (
     solicitar_recuperacao,
     redefinir_senha
 )
+from app.repositories.user_repository import (
+    buscar_perfil_usuario,
+    atualizar_email_usuario
+)
 
 
 auth_bp = Blueprint("auth", __name__)
 
 
-# Rotas responsáveis pela autenticação dos usuários.
+# Rotas responsáveis pela autenticação e pelo perfil do usuário.
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -43,6 +48,45 @@ def login():
         flash("Login ou senha inválidos.", "erro")
 
     return render_template("auth/login.html")
+
+
+@auth_bp.route("/perfil", methods=["GET", "POST"])
+def perfil():
+    """Permite ao usuário autenticado cadastrar ou alterar seu e-mail."""
+
+    usuario_id = session.get("usuario_id")
+    if not usuario_id:
+        return redirect(url_for("auth.login"))
+
+    usuario = buscar_perfil_usuario(usuario_id)
+    if not usuario:
+        session.clear()
+        flash("Não foi possível localizar seu usuário. Entre novamente.", "erro")
+        return redirect(url_for("auth.login"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+
+        if not email:
+            flash("Informe um e-mail para continuar.", "erro")
+        elif len(email) > 150 or "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+            flash("Informe um endereço de e-mail válido.", "erro")
+        else:
+            try:
+                atualizado = atualizar_email_usuario(usuario_id, email)
+            except UniqueViolation:
+                from app.extensions import get_db
+                get_db().rollback()
+                flash("Este e-mail já está vinculado a outra conta.", "erro")
+            else:
+                if atualizado:
+                    flash("E-mail salvo com sucesso.", "sucesso")
+                    return redirect(url_for("auth.perfil"))
+                flash("Não foi possível salvar o e-mail. Tente novamente.", "erro")
+
+        usuario = buscar_perfil_usuario(usuario_id)
+
+    return render_template("auth/profile.html", usuario=usuario)
 
 
 @auth_bp.route("/esqueci-senha", methods=["GET", "POST"])
