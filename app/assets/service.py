@@ -297,107 +297,80 @@ def listar_todas_manutencoes():
         ) from erro
 
 
-def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
-    """Valida e registra uma manutenção."""
-
+def _validar_dados_manutencao(patrimonio_id, dados):
     buscar_patrimonio(patrimonio_id)
-
-    obrigatorios = [
-        "data_abertura",
-        "tipo",
-        "descricao",
-        "situacao"
-    ]
-
-    for campo in obrigatorios:
+    for campo in ("data_abertura", "tipo", "descricao", "situacao"):
         if not dados.get(campo):
-            raise AssetServiceError(
-                f"O campo {campo.replace('_', ' ')} é obrigatório."
-            )
-
+            raise AssetServiceError(f"O campo {campo.replace('_', ' ')} é obrigatório.")
     try:
-        data_abertura = date.fromisoformat(
-            dados["data_abertura"]
-        )
-
-        data_conclusao = (
-            date.fromisoformat(dados["data_conclusao"])
-            if dados.get("data_conclusao")
-            else None
-        )
-
-        proxima_revisao = (
-            date.fromisoformat(dados["proxima_revisao"])
-            if dados.get("proxima_revisao")
-            else None
-        )
-
+        abertura = date.fromisoformat(str(dados["data_abertura"]))
+        conclusao = date.fromisoformat(str(dados["data_conclusao"])) if dados.get("data_conclusao") else None
+        revisao = date.fromisoformat(str(dados["proxima_revisao"])) if dados.get("proxima_revisao") else None
     except (ValueError, TypeError):
-        raise AssetServiceError(
-            "Informe datas válidas."
-        )
-
-    if data_conclusao and data_conclusao < data_abertura:
-        raise AssetServiceError(
-            "A data de conclusão não pode ser anterior à abertura."
-        )
-
-    if proxima_revisao and proxima_revisao < data_abertura:
-        raise AssetServiceError(
-            "A próxima revisão não pode ser anterior à abertura."
-        )
-
-    custo = dados.get("custo_centavos")
-
-    if custo not in (None, ""):
-        try:
-            custo = int(custo)
-
-            if custo < 0:
-                raise ValueError
-
-        except (ValueError, TypeError):
-            raise AssetServiceError(
-                "Informe um custo válido."
-            )
-
-    else:
-        custo = None
-
-    dados_validos = {
-        "data_abertura": data_abertura,
-        "tipo": dados["tipo"].strip(),
-        "descricao": dados["descricao"].strip(),
-        "responsavel_fornecedor": (
-            dados.get("responsavel_fornecedor") or None
-        ),
-        "custo_centavos": custo,
-        "situacao": dados["situacao"].strip(),
-        "data_conclusao": data_conclusao,
-        "proxima_revisao": proxima_revisao,
+        raise AssetServiceError("Informe datas válidas.")
+    if conclusao and conclusao < abertura:
+        raise AssetServiceError("A data de conclusão não pode ser anterior à abertura.")
+    if revisao and revisao < abertura:
+        raise AssetServiceError("A próxima revisão não pode ser anterior à abertura.")
+    try:
+        custo = int(dados["custo_centavos"]) if dados.get("custo_centavos") not in (None, "") else None
+        if custo is not None and custo < 0:
+            raise ValueError
+    except (ValueError, TypeError):
+        raise AssetServiceError("Informe um custo válido.")
+    tipo = (dados.get("tipo") or "").strip()
+    descricao = (dados.get("descricao") or "").strip()
+    situacao = (dados.get("situacao") or "").strip()
+    if not tipo or not descricao or not situacao:
+        raise AssetServiceError("Tipo, descrição e situação são obrigatórios.")
+    return {
+        "data_abertura": abertura, "tipo": tipo, "descricao": descricao,
+        "responsavel_fornecedor": (dados.get("responsavel_fornecedor") or "").strip() or None,
+        "custo_centavos": custo, "situacao": situacao,
+        "data_conclusao": conclusao, "proxima_revisao": revisao
     }
 
-    if (
-        not dados_validos["tipo"]
-        or not dados_validos["descricao"]
-    ):
-        raise AssetServiceError(
-            "Tipo e descrição não podem ficar vazios."
-        )
 
+def buscar_manutencao(manutencao_id):
     try:
-        return asset_repository.cadastrar_manutencao(
-            patrimonio_id,
-            dados_validos,
-            usuario_id
-        )
-
+        return asset_repository.buscar_manutencao(manutencao_id)
     except Exception as erro:
-        logger.exception(
-            "Erro ao cadastrar manutenção do patrimônio ID %s.",
-            patrimonio_id
-        )
+        logger.exception("Erro ao consultar manutenção ID %s.", manutencao_id)
+        raise AssetServiceError("Não foi possível consultar a manutenção.") from erro
 
-        raise AssetServiceError(
-            "Não foi possível registrar a manutenção."
-        ) from erro
+
+def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
+    dados_validos = _validar_dados_manutencao(patrimonio_id, dados)
+    try:
+        return asset_repository.cadastrar_manutencao(patrimonio_id, dados_validos, usuario_id)
+    except Exception as erro:
+        logger.exception("Erro ao cadastrar manutenção do patrimônio ID %s.", patrimonio_id)
+        raise AssetServiceError("Não foi possível registrar a manutenção.") from erro
+
+
+def atualizar_manutencao(manutencao_id, patrimonio_id, dados, usuario_id):
+    dados_validos = _validar_dados_manutencao(patrimonio_id, dados)
+    try:
+        if not asset_repository.atualizar_manutencao(manutencao_id, dados_validos, usuario_id):
+            raise AssetServiceError("Manutenção não encontrada.")
+        return True
+    except AssetServiceError:
+        raise
+    except Exception as erro:
+        logger.exception("Erro ao atualizar manutenção ID %s.", manutencao_id)
+        raise AssetServiceError("Não foi possível atualizar a manutenção.") from erro
+
+
+def excluir_manutencao(manutencao_id, justificativa, usuario_id):
+    justificativa = (justificativa or "").strip()
+    if not justificativa or len(justificativa) > 500:
+        raise AssetServiceError("Informe uma justificativa com até 500 caracteres.")
+    try:
+        if not asset_repository.excluir_manutencao(manutencao_id, usuario_id, justificativa):
+            raise AssetServiceError("Manutenção não encontrada.")
+        return True
+    except AssetServiceError:
+        raise
+    except Exception as erro:
+        logger.exception("Erro ao excluir manutenção ID %s.", manutencao_id)
+        raise AssetServiceError("Não foi possível excluir a manutenção.") from erro

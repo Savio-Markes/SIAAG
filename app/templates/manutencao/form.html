@@ -1,147 +1,25 @@
-
 {% extends "base.html" %}
-
-{% block title %}Registrar Manutenção | SIAAG{% endblock %}
-
-{% block page_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/modulos-pendentes.css') }}?v=20261216-1">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/maintenance.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/assets.css') }}?v=20261216-6">
-{% endblock %}
-
+{% block title %}Editar manutenção | SIAAG{% endblock %}
 {% block content %}
-<section class="mod-page maintenance-page">
-
+<section class="mod-page">
     <header class="mod-header">
-        <div>
-            <span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span>
-            <h1>Registrar manutenção</h1>
-            <p>Registre os serviços realizados nos bens e equipamentos.</p>
-        </div>
-
-        <a href="/patrimonio/manutencoes" class="button-secondary">
-            Voltar
-        </a>
+        <div><span class="mod-eyebrow">GESTÃO ADMINISTRATIVA</span><h1>Editar manutenção</h1><p>Atualize os dados do registro de manutenção.</p></div>
     </header>
-
     <section class="mod-panel content-panel">
-
-        <div class="mod-panel-head panel-header">
-            <h2>Informações da manutenção</h2>
-            <p>Preencha os dados do serviço.</p>
-        </div>
-
-        <form method="POST" action="" class="data-form">
-
-            <div class="form-field">
-                <label for="patrimonio_id">Patrimônio</label>
-                <select id="patrimonio_id" name="patrimonio_id" required>
-                    <option value="">Selecione um patrimônio</option>
-
-                    {% for patrimonio in patrimonios %}
-                    <option value="{{ patrimonio.id }}">
-                        {{ patrimonio.codigo_tombamento }} - {{ patrimonio.nome }}
-                    </option>
-                    {% endfor %}
-                </select>
+        <form method="POST" class="asset-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-grid">
+                <div class="form-group"><label for="data_abertura">Data de abertura *</label><input type="date" id="data_abertura" name="data_abertura" required value="{{ manutencao.data_abertura.isoformat() if manutencao.data_abertura else '' }}"></div>
+                <div class="form-group"><label for="tipo">Tipo *</label><input id="tipo" name="tipo" required maxlength="120" value="{{ manutencao.tipo or '' }}"></div>
+                <div class="form-group"><label for="situacao">Situação *</label><input id="situacao" name="situacao" required maxlength="80" value="{{ manutencao.situacao or '' }}"></div>
+                <div class="form-group"><label for="responsavel_fornecedor">Responsável ou fornecedor</label><input id="responsavel_fornecedor" name="responsavel_fornecedor" value="{{ manutencao.responsavel_fornecedor or '' }}"></div>
+                <div class="form-group"><label for="custo">Custo (R$)</label><input type="number" id="custo" name="custo" min="0" step="0.01" value="{{ '%.2f'|format(manutencao.custo_centavos / 100) if manutencao.custo_centavos is not none else '' }}"></div>
+                <div class="form-group"><label for="data_conclusao">Data de conclusão</label><input type="date" id="data_conclusao" name="data_conclusao" value="{{ manutencao.data_conclusao.isoformat() if manutencao.data_conclusao else '' }}"></div>
+                <div class="form-group"><label for="proxima_revisao">Próxima revisão</label><input type="date" id="proxima_revisao" name="proxima_revisao" value="{{ manutencao.proxima_revisao.isoformat() if manutencao.proxima_revisao else '' }}"></div>
+                <div class="form-group form-group-full"><label for="descricao">Descrição *</label><textarea id="descricao" name="descricao" rows="4" required>{{ manutencao.descricao or '' }}</textarea></div>
             </div>
-
-            <div class="form-field">
-                <label for="tipo">Tipo de manutenção</label>
-                <input
-                    type="text"
-                    id="tipo"
-                    name="tipo"
-                    maxlength="80"
-                    placeholder="Ex.: Preventiva ou corretiva"
-                    required
-                >
-            </div>
-
-            <div class="form-field">
-                <label for="data_abertura">Data de abertura</label>
-                <input
-                    type="date"
-                    id="data_abertura"
-                    name="data_abertura"
-                    required
-                >
-            </div>
-
-            <div class="form-field">
-                <label for="responsavel_fornecedor">Responsável ou fornecedor</label>
-                <input
-                    type="text"
-                    id="responsavel_fornecedor"
-                    name="responsavel_fornecedor"
-                    maxlength="150"
-                >
-            </div>
-
-            <div class="form-field">
-                <label for="descricao">Descrição do serviço</label>
-                <textarea
-                    id="descricao"
-                    name="descricao"
-                    rows="5"
-                    required
-                ></textarea>
-            </div>
-
-            <div class="form-field">
-                <label for="custo_centavos">Custo (em centavos)</label>
-                <input
-                    type="number"
-                    id="custo_centavos"
-                    name="custo_centavos"
-                    min="0"
-                    step="1"
-                    placeholder="Ex.: 15000"
-                >
-                <small>Exemplo: R$ 150,00 corresponde a 15000 centavos.</small>
-            </div>
-
-            <div class="form-field">
-                <label for="situacao">Situação</label>
-                <select id="situacao" name="situacao" required>
-                    <option value="">Selecione</option>
-                    <option value="Aberta">Aberta</option>
-                    <option value="Em andamento">Em andamento</option>
-                    <option value="Concluída">Concluída</option>
-                    <option value="Cancelada">Cancelada</option>
-                </select>
-            </div>
-
-            <div class="form-field">
-                <label for="data_conclusao">Data de conclusão</label>
-                <input
-                    type="date"
-                    id="data_conclusao"
-                    name="data_conclusao"
-                >
-            </div>
-
-            <div class="form-field">
-                <label for="proxima_revisao">Próxima revisão</label>
-                <input
-                    type="date"
-                    id="proxima_revisao"
-                    name="proxima_revisao"
-                >
-            </div>
-
-            <div class="form-actions">
-                <a href="/patrimonio/manutencoes" class="button-secondary">
-                    Cancelar
-                </a>
-
-                <button type="submit" class="button-primary">
-                    Salvar manutenção
-                </button>
-            </div>
-
+            <div class="form-actions"><a href="{{ url_for('assets.detalhe', patrimonio_id=manutencao.patrimonio_id) }}">Cancelar</a><button type="submit" class="button-primary">Salvar alterações</button></div>
         </form>
-
     </section>
 </section>
 {% endblock %}

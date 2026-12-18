@@ -331,6 +331,86 @@ def cadastrar_manutencao(patrimonio_id, dados, usuario_id):
         raise
 
 
+def buscar_manutencao(manutencao_id):
+    conexao = get_db()
+    with conexao.cursor() as cursor:
+        cursor.execute("""
+            SELECT m.*, p.nome AS patrimonio_nome,
+                   p.codigo_tombamento, p.localizacao AS patrimonio_localizacao
+            FROM manutencoes_patrimonio m
+            JOIN patrimonios p ON p.id = m.patrimonio_id
+            WHERE m.id = %s
+        """, (manutencao_id,))
+        return cursor.fetchone()
+
+
+def atualizar_manutencao(manutencao_id, dados, usuario_id):
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                UPDATE manutencoes_patrimonio
+                SET data_abertura=%s, tipo=%s, descricao=%s,
+                    responsavel_fornecedor=%s, custo_centavos=%s,
+                    situacao=%s, data_conclusao=%s, proxima_revisao=%s,
+                    atualizado_em=NOW()
+                WHERE id=%s RETURNING patrimonio_id
+            """, (
+                dados["data_abertura"], dados["tipo"], dados["descricao"],
+                dados.get("responsavel_fornecedor"), dados.get("custo_centavos"),
+                dados["situacao"], dados.get("data_conclusao"),
+                dados.get("proxima_revisao"), manutencao_id
+            ))
+            registro = cursor.fetchone()
+            if not registro:
+                conexao.rollback()
+                return False
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'patrimonio', 'editar_manutencao',
+                          'manutencoes_patrimonio', %s, 'sucesso', %s)
+            """, (usuario_id, manutencao_id,
+                  f"Manutenção do patrimônio {registro['patrimonio_id']} atualizada."))
+        conexao.commit()
+        return True
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+def excluir_manutencao(manutencao_id, usuario_id, justificativa):
+    conexao = get_db()
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                SELECT patrimonio_id
+                FROM manutencoes_patrimonio
+                WHERE id=%s FOR UPDATE
+            """, (manutencao_id,))
+            registro = cursor.fetchone()
+            if not registro:
+                conexao.rollback()
+                return False
+            cursor.execute("DELETE FROM manutencoes_patrimonio WHERE id=%s", (manutencao_id,))
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'patrimonio', 'excluir_manutencao',
+                          'manutencoes_patrimonio', %s, 'sucesso', %s)
+            """, (
+                usuario_id, manutencao_id,
+                f"Manutenção do patrimônio {registro['patrimonio_id']} excluída. "
+                f"Justificativa: {justificativa}"[:500]
+            ))
+        conexao.commit()
+        return True
+    except Exception:
+        conexao.rollback()
+        raise
+
 def listar_todas_manutencoes():
     """Lista manutenções de todos os patrimônios."""
 

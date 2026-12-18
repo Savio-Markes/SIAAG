@@ -272,8 +272,68 @@ def listar_manutencoes_geral():
     return render_template(
         "manutencao/index.html",
         manutencoes=manutencoes,
-        csrf_token=_csrf_token()
+        csrf_token=_csrf_token(),
+        possui_permissao=possui_permissao
     )
+
+
+# =========================================================
+# CONSULTA, EDIÇÃO E EXCLUSÃO DE MANUTENÇÕES
+
+@assets_bp.route("/manutencoes/<int:manutencao_id>/editar", methods=["GET", "POST"])
+@permission_required("patrimonio.registrar_manutencao")
+def editar_manutencao(manutencao_id):
+    try:
+        manutencao = service.buscar_manutencao(manutencao_id)
+        if not manutencao:
+            flash("Manutenção não encontrada.", "danger")
+            return redirect(url_for("assets.listar_manutencoes_geral"))
+        if request.method == "POST":
+            _validar_csrf()
+            dados = {
+                "data_abertura": request.form.get("data_abertura", "").strip(),
+                "tipo": request.form.get("tipo", "").strip(),
+                "descricao": request.form.get("descricao", "").strip(),
+                "responsavel_fornecedor": request.form.get("responsavel_fornecedor", "").strip(),
+                "situacao": request.form.get("situacao", "").strip(),
+                "data_conclusao": request.form.get("data_conclusao") or None,
+                "proxima_revisao": request.form.get("proxima_revisao") or None,
+                "custo_centavos": _converter_custo_para_centavos(request.form.get("custo", "").strip())
+            }
+            service.atualizar_manutencao(
+                manutencao_id, manutencao["patrimonio_id"], dados,
+                session.get("usuario_id")
+            )
+            flash("Manutenção atualizada com sucesso.", "success")
+            return redirect(url_for("assets.detalhe", patrimonio_id=manutencao["patrimonio_id"]))
+        return render_template(
+            "manutencao/form.html", manutencao=manutencao,
+            csrf_token=_csrf_token()
+        )
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        return redirect(url_for("assets.listar_manutencoes_geral"))
+
+
+@assets_bp.route("/manutencoes/<int:manutencao_id>/excluir", methods=["POST"])
+@permission_required("patrimonio.excluir")
+def excluir_manutencao(manutencao_id):
+    _validar_csrf()
+    try:
+        manutencao = service.buscar_manutencao(manutencao_id)
+        if not manutencao:
+            raise service.AssetServiceError("Manutenção não encontrada.")
+        service.excluir_manutencao(
+            manutencao_id, request.form.get("justificativa"),
+            session.get("usuario_id")
+        )
+        flash("Manutenção excluída com sucesso.", "success")
+        return redirect(url_for("assets.detalhe", patrimonio_id=manutencao["patrimonio_id"]))
+    except service.AssetServiceError as erro:
+        flash(str(erro), "danger")
+        return redirect(url_for("assets.listar_manutencoes_geral"))
+
+
 
 
 # =========================================================

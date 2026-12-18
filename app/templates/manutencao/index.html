@@ -98,12 +98,17 @@
                         </td>
 
                         <td>
-                            <a
-                                href="{{ url_for('assets.detalhe', patrimonio_id=manutencao.patrimonio_id) }}"
-                                class="table-detail-button"
-                            >
-                                Detalhar
-                            </a>
+                            <a href="{{ url_for('assets.detalhe', patrimonio_id=manutencao.patrimonio_id) }}" class="table-detail-button">Detalhar</a>
+                            {% if possui_permissao('patrimonio.registrar_manutencao') %}
+                            <a href="{{ url_for('assets.editar_manutencao', manutencao_id=manutencao.id) }}" class="table-detail-button">Editar</a>
+                            {% endif %}
+                            {% if possui_permissao('patrimonio.excluir') %}
+                            <form method="POST" action="{{ url_for('assets.excluir_manutencao', manutencao_id=manutencao.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="text" name="justificativa" maxlength="500" required placeholder="Justificativa da exclusão" aria-label="Justificativa da exclusão">
+                                <button type="submit" onclick="return confirm('Confirma a exclusão desta manutenção?')">Excluir</button>
+                            </form>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
