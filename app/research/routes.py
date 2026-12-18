@@ -95,7 +95,7 @@ def nova():
     _validar_csrf()
     dados = _dados_formulario()
     try:
-        projeto_id = service.cadastrar_pesquisa(dados)
+        projeto_id = service.cadastrar_pesquisa(dados, session.get('usuario_id'))
         flash("Projeto de pesquisa cadastrado com sucesso.", "sucesso")
         return redirect(url_for("pesquisas.detalhe", id=projeto_id))
     except service.ResearchServiceError as erro:
@@ -145,7 +145,7 @@ def editar(id):
 
         _validar_csrf()
         dados = _dados_formulario()
-        service.editar_pesquisa(id, dados)
+        service.editar_pesquisa(id, dados, usuario_id)
         flash("Projeto de pesquisa atualizado com sucesso.", "sucesso")
         return redirect(url_for("pesquisas.detalhe", id=id))
     except service.ResearchServiceError as erro:

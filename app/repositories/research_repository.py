@@ -149,7 +149,7 @@ def listar_usuarios_ativos():
 # CADASTRO DE PROJETOS
 # ============================================================
 
-def criar_projeto(dados, participantes=None):
+def criar_projeto(dados, participantes=None, criado_por=None):
     """Cria o projeto e seus participantes."""
 
     participantes = participantes or []
@@ -212,6 +212,15 @@ def criar_projeto(dados, participantes=None):
                     )
                 )
 
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'pesquisa', 'cadastrar',
+                          'projetos_pesquisa', %s, 'sucesso', %s)
+            """, (criado_por, projeto_id,
+                  f"Projeto '{dados.get('titulo')}' cadastrado."))
+
         conexao.commit()
         return projeto_id
 
@@ -224,7 +233,7 @@ def criar_projeto(dados, participantes=None):
 # EDIÇÃO DE PROJETOS
 # ============================================================
 
-def atualizar_projeto(projeto_id, dados, participantes=None):
+def atualizar_projeto(projeto_id, dados, participantes=None, atualizado_por=None):
     """Atualiza os dados e substitui os participantes do projeto."""
 
     participantes = participantes or []
@@ -292,6 +301,15 @@ def atualizar_projeto(projeto_id, dados, participantes=None):
                         participante.get("papel")
                     )
                 )
+
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'pesquisa', 'editar',
+                          'projetos_pesquisa', %s, 'sucesso', %s)
+            """, (atualizado_por, projeto_id,
+                  f"Projeto '{dados.get('titulo')}' atualizado."))
 
         conexao.commit()
         return True

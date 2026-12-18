@@ -124,7 +124,7 @@ def novo():
         patrimonio = _dados_formulario()
 
         try:
-            service.cadastrar_patrimonio(patrimonio)
+            service.cadastrar_patrimonio(patrimonio, session.get('usuario_id'))
 
             flash(
                 "Patrimônio cadastrado com sucesso.",
@@ -181,7 +181,7 @@ def detalhe(patrimonio_id):
 def excluir(patrimonio_id):
     _validar_csrf()
     try:
-        service.excluir_patrimonio(patrimonio_id)
+        service.excluir_patrimonio(patrimonio_id, session.get('usuario_id'))
 
         flash(
             "Patrimônio excluído com sucesso.",
@@ -222,7 +222,8 @@ def editar(patrimonio_id):
 
             service.atualizar_patrimonio(
                 patrimonio_id,
-                dados
+                dados,
+                session.get("usuario_id")
             )
 
             flash(

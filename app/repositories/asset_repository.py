@@ -78,7 +78,7 @@ def codigo_tombamento_existe(codigo_tombamento, ignorar_id=None):
 # EXCLUSÃO DE PATRIMÔNIO
 # =========================================================
 
-def excluir_patrimonio(patrimonio_id):
+def excluir_patrimonio(patrimonio_id, excluido_por):
     """
     Exclui um patrimônio somente quando não possui manutenções.
     Retorna: excluido, possui_manutencoes ou nao_encontrado.
@@ -96,12 +96,20 @@ def excluir_patrimonio(patrimonio_id):
                       FROM manutencoes_patrimonio AS m
                       WHERE m.patrimonio_id = p.id
                   )
-                RETURNING p.id
+                RETURNING p.id, p.nome
             """, (patrimonio_id,))
 
             excluido = cursor.fetchone()
 
             if excluido:
+                cursor.execute("""
+                    INSERT INTO logs_auditoria (
+                        usuario_id, data_hora, modulo, acao, entidade,
+                        registro_id, resultado, detalhes_resumidos
+                    ) VALUES (%s, NOW(), 'patrimonio', 'excluir',
+                              'patrimonios', %s, 'sucesso', %s)
+                """, (excluido_por, excluido["id"],
+                      f"Patrimônio '{excluido['nome']}' excluído."))
                 conexao.commit()
                 return "excluido"
 
@@ -145,7 +153,7 @@ def excluir_patrimonio(patrimonio_id):
 # CADASTRO DE PATRIMÔNIO
 # =========================================================
 
-def cadastrar_patrimonio(dados):
+def cadastrar_patrimonio(dados, criado_por):
     conexao = get_db()
 
     try:
@@ -189,6 +197,14 @@ def cadastrar_patrimonio(dados):
                     "O banco não retornou o ID do patrimônio cadastrado."
                 )
 
+            cursor.execute("""
+                INSERT INTO logs_auditoria (
+                    usuario_id, data_hora, modulo, acao, entidade,
+                    registro_id, resultado, detalhes_resumidos
+                ) VALUES (%s, NOW(), 'patrimonio', 'cadastrar',
+                          'patrimonios', %s, 'sucesso', %s)
+            """, (criado_por, patrimonio["id"],
+                  f"Patrimônio '{dados.get('nome')}' cadastrado."))
             conexao.commit()
 
             return patrimonio["id"]
@@ -202,7 +218,7 @@ def cadastrar_patrimonio(dados):
 # EDIÇÃO DE PATRIMÔNIO
 # =========================================================
 
-def atualizar_patrimonio(patrimonio_id, dados):
+def atualizar_patrimonio(patrimonio_id, dados, atualizado_por):
     conexao = get_db()
 
     try:
@@ -237,6 +253,15 @@ def atualizar_patrimonio(patrimonio_id, dados):
             ))
 
             atualizado = cursor.rowcount > 0
+            if atualizado:
+                cursor.execute("""
+                    INSERT INTO logs_auditoria (
+                        usuario_id, data_hora, modulo, acao, entidade,
+                        registro_id, resultado, detalhes_resumidos
+                    ) VALUES (%s, NOW(), 'patrimonio', 'editar',
+                              'patrimonios', %s, 'sucesso', %s)
+                """, (atualizado_por, patrimonio_id,
+                      f"Patrimônio '{dados.get('nome')}' atualizado."))
 
             conexao.commit()
 

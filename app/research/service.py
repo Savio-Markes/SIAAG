@@ -254,7 +254,7 @@ def listar_participantes(projeto_id):
 # CADASTRO
 # ============================================================
 
-def cadastrar_pesquisa(dados):
+def cadastrar_pesquisa(dados, criado_por):
     try:
         dados_validados = _validar_dados(dados)
 
@@ -264,7 +264,8 @@ def cadastrar_pesquisa(dados):
         ]
         return research_repository.criar_projeto(
             dados_validados,
-            participantes
+            participantes,
+            criado_por
         )
 
     except ResearchServiceError:
@@ -279,7 +280,7 @@ def cadastrar_pesquisa(dados):
 # EDIÇÃO
 # ============================================================
 
-def editar_pesquisa(projeto_id, dados):
+def editar_pesquisa(projeto_id, dados, atualizado_por):
     projeto_id = _validar_id(projeto_id)
 
     try:
@@ -292,7 +293,8 @@ def editar_pesquisa(projeto_id, dados):
         atualizado = research_repository.atualizar_projeto(
             projeto_id,
             dados_validados,
-            participantes
+            participantes,
+            atualizado_por
         )
 
         if not atualizado:
