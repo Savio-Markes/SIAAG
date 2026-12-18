@@ -17,10 +17,10 @@ def test_activity_datetime_rejects_partial_or_invalid_value():
 def test_activity_delete_passes_consumption_decision(monkeypatch):
     delete = Mock(return_value=True)
     monkeypatch.setattr(service.activity_repository, "excluir_atividade", delete)
-    assert service.excluir_atividade(17, False, 3) is True
-    delete.assert_called_once_with(17, False, 3)
+    assert service.excluir_atividade(17, False, "Insumos não utilizados; devolver ao estoque.", 3) is True
+    delete.assert_called_once_with(17, False, "Insumos não utilizados; devolver ao estoque.", 3)
 
 
 def test_activity_delete_requires_explicit_boolean():
     with pytest.raises(service.ActivityServiceError):
-        service.excluir_atividade(17, "nao", 3)
+        service.excluir_atividade(17, "nao", "Teste de justificativa", 3)
