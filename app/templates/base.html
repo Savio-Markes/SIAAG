@@ -233,7 +233,7 @@
                     <i data-lucide="bell" aria-hidden="true"></i>
                 </span>
 
-                <div class="header-user">
+                <a href="{{ url_for('auth.perfil') }}" class="header-user" title="Meu perfil" aria-label="Abrir meu perfil">
                     <div class="user-avatar" aria-hidden="true">
                         {{ session.get('usuario_nome', 'U')[:1]|upper }}
                     </div>
@@ -242,7 +242,7 @@
                         <strong>{{ session.get('usuario_nome', 'Usuário') }}</strong>
                         <span>{{ session.get('funcao_referencia', 'Usuário do sistema') }}</span>
                     </div>
-                </div>
+                </a>
 
                 {% if session.get('usuario_id') %}
                 <form
