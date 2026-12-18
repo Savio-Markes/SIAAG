@@ -24,9 +24,10 @@ function inicializarDetalhesProduto() {
 
     botaoExcluir.addEventListener("click", async () => {
         const primeiraConfirmacao = window.confirm(
-            "ATENÇÃO: o produto será arquivado.\n\n" +
-            "O cadastro, os lotes e os históricos serão preservados. " +
-            "O produto ficará inativo e não poderá receber novas movimentações.\n\n" +
+            "ATENÇÃO: a exclusão é DEFINITIVA.\n\n" +
+            "O cadastro do produto e seus lotes serão excluídos.\n\n" +
+            "Os históricos de movimentações, atividades e aulas práticas " +
+            "serão preservados, mas deixarão de estar vinculados ao produto.\n\n" +
             "Deseja continuar?"
         );
 
@@ -58,18 +59,18 @@ function inicializarDetalhesProduto() {
 
         const segundaConfirmacao = window.confirm(
             "ÚLTIMA CONFIRMAÇÃO!\n\n" +
-            "O produto poderá ser reativado posteriormente.\n" +
+            "A exclusão não poderá ser desfeita.\n" +
             "A justificativa será registrada no histórico.\n\n" +
-            "Confirma o arquivamento do produto?"
+            "Confirma a exclusão definitiva do produto?"
         );
 
         if (!segundaConfirmacao) return;
 
         botaoExcluir.disabled = true;
-        botaoExcluir.textContent = "Arquivando...";
+        botaoExcluir.textContent = "Excluindo...";
 
         mostrarFeedback(
-            "Registrando o arquivamento e preservando os históricos...",
+            "Registrando a exclusão e preservando os históricos...",
             "info"
         );
 
@@ -96,7 +97,7 @@ function inicializarDetalhesProduto() {
             }
 
             mostrarFeedback(
-                resultado.mensagem || "Produto arquivado com sucesso!",
+                resultado.mensagem || "Produto excluído com sucesso!",
                 "success"
             );
 
@@ -111,7 +112,7 @@ function inicializarDetalhesProduto() {
             mostrarFeedback(erro.message, "error");
 
             botaoExcluir.disabled = false;
-            botaoExcluir.textContent = "Arquivar produto";
+            botaoExcluir.textContent = "Excluir produto";
         }
     });
 
