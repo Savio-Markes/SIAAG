@@ -665,9 +665,11 @@ def listar_insumos_atividade(atividade_id):
 
 def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_por):
     conexao = get_db()
+    etapa = "inicialização"
 
     try:
         with conexao.cursor() as cursor:
+            etapa = "localização da atividade"
             cursor.execute("""
                 SELECT id, titulo
                 FROM atividades
@@ -682,6 +684,7 @@ def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_
                     "Atividade não encontrada."
                 )
 
+            etapa = "consulta e bloqueio dos insumos"
             cursor.execute("""
                 SELECT
                     ai.*,
@@ -694,12 +697,13 @@ def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_
                 JOIN produtos p ON p.id = ai.produto_id
                 LEFT JOIN lotes_produto lp ON lp.id = ai.lote_id
                 WHERE ai.atividade_id = %s
-                FOR UPDATE
+                FOR UPDATE OF ai, p
             """, (atividade_id,))
 
             insumos = cursor.fetchall()
 
             if not insumos_consumidos:
+                etapa = "devolução dos insumos ao estoque"
                 for item in insumos:
                     quantidade = Decimal(str(item["quantidade"]))
                     controla_lote = bool(item["controla_lote_validade"])
@@ -763,16 +767,19 @@ def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_
                         )
                     ))
 
+            etapa = "remoção dos vínculos dos insumos"
             cursor.execute("""
                 DELETE FROM atividade_insumos
                 WHERE atividade_id = %s
             """, (atividade_id,))
 
+            etapa = "exclusão da atividade"
             cursor.execute("""
                 DELETE FROM atividades
                 WHERE id = %s
             """, (atividade_id,))
 
+            etapa = "registro da auditoria da exclusão"
             cursor.execute("""
                 INSERT INTO logs_auditoria (
                     usuario_id, data_hora, modulo, acao,
@@ -796,14 +803,15 @@ def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_
 
     except Exception as erro:
         conexao.rollback()
+        logger.exception(
+            "Falha ao excluir atividade %s durante '%s'.",
+            atividade_id,
+            etapa
+        )
 
         if isinstance(erro, ActivityRepositoryError):
             raise
 
-        logger.exception(
-            "Falha ao excluir atividade %s e processar seus insumos.",
-            atividade_id
-        )
         raise ActivityRepositoryError(
             "Não foi possível excluir a atividade e processar seus insumos."
         ) from erro
