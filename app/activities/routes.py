@@ -338,13 +338,21 @@ def editar(id):
 @permission_required("atividades.registrar")
 def excluir(id):
     consumidos = request.form.get("insumos_consumidos")
+    justificativa = request.form.get("justificativa", "").strip()
     if consumidos not in ("sim", "nao"):
-        flash("Informe se os insumos da atividade foram consumidos.", "erro")
+        flash("Informe se os insumos foram consumidos ou se serão devolvidos.", "erro")
+        return redirect(url_for("atividades.detalhe", id=id))
+    if not justificativa:
+        flash("Informe a justificativa da exclusão.", "erro")
+        return redirect(url_for("atividades.detalhe", id=id))
+    if len(justificativa) > 500:
+        flash("A justificativa deve ter no máximo 500 caracteres.", "erro")
         return redirect(url_for("atividades.detalhe", id=id))
     try:
         service.excluir_atividade(
             id,
             insumos_consumidos=(consumidos == "sim"),
+            justificativa=justificativa,
             excluido_por=session.get("usuario_id")
         )
         flash("Atividade excluída com sucesso.", "sucesso")
