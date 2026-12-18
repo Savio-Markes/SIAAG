@@ -549,8 +549,8 @@
             <h3>Vínculos do produto</h3>
             <p>
                 Estes números representam os registros históricos relacionados
-                ao produto. Na exclusão definitiva, os vínculos com o cadastro
-                serão desfeitos, mas os históricos serão preservados.
+                ao produto. O arquivamento preserva o cadastro e todos os
+                vínculos para consulta futura.
             </p>
         </div>
 
@@ -585,18 +585,14 @@
 
             <div>
                 <span class="product-delete-label">ÁREA DE RISCO</span>
-                <h3>Exclusão definitiva do produto</h3>
+                <h3>Arquivamento do produto</h3>
                 <p>
-                    O cadastro do produto e seus lotes serão excluídos.
-                    As movimentações, atividades e aulas práticas relacionadas
-                    terão seus vínculos com o produto removidos, mas seus
-                    registros históricos serão preservados com as informações
-                    disponíveis, como nome e unidade de medida.
-                    A exclusão também gerará um registro no histórico de
-                    movimentações e na auditoria, identificando o responsável,
-                    a data e a justificativa.
-                    Se o produto apenas não estiver mais em uso,
-                    utilize a opção de inativação.
+                    O produto será marcado como inativo, sem apagar seu cadastro,
+                    seus lotes ou qualquer vínculo histórico. Ele deixará de
+                    receber novas movimentações, mas continuará disponível
+                    para consulta. A operação será registrada na auditoria,
+                    identificando o responsável e a justificativa.
+                    Para voltar a utilizá-lo, será necessário reativá-lo.
                 </p>
             </div>
         </div>
@@ -608,7 +604,7 @@
             data-excluir-url="{{ url_for('inventory.excluir_produto', produto_id=produto.id) }}"
             data-redirect-url="{{ url_for('inventory.index') }}"
         >
-            Excluir produto
+            Arquivar produto
         </button>
     </section>
 

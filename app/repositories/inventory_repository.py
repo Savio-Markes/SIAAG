@@ -521,38 +521,25 @@ def excluir_produto(
     justificativa
 ):
     """
-    Exclui definitivamente o produto, preservando lotes e históricos.
+    Arquiva o produto sem apagar seu cadastro ou romper vínculos históricos.
 
-    As FKs configuradas com ON DELETE SET NULL mantêm os registros
-    históricos e removem apenas o vínculo com o cadastro excluído.
+    O esquema atual exige produto_id em movimentacoes_estoque e
+    atividade_insumos, além de produto_id obrigatório nos lotes. Portanto,
+    a exclusão física é incompatível com a preservação desses registros.
     """
-
-    justificativa = str(justificativa or "").strip()
-
-    if not justificativa:
-        raise InventoryRepositoryError(
-            "Informe a justificativa da exclusão."
-        )
-
-    if len(justificativa) > 500:
-        raise InventoryRepositoryError(
-            "A justificativa deve ter no máximo 500 caracteres."
-        )
-
     conexao = get_db()
 
     try:
         with conexao.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id, nome, unidade, controla_lote_validade
+                SELECT id, nome, unidade, ativo
                 FROM produtos
                 WHERE id = %s
                 FOR UPDATE
                 """,
                 (produto_id,)
             )
-
             produto = cursor.fetchone()
 
             if not produto:
@@ -562,204 +549,15 @@ def excluir_produto(
 
             nome = produto["nome"]
             unidade = produto["unidade"]
-            controla_lote = bool(produto["controla_lote_validade"])
-
-            vinculos = verificar_vinculos_produto(
-                produto_id,
-                cursor=cursor
-            )
-
-            # Calcula o saldo antes da exclusão.
-            if controla_lote:
-                cursor.execute(
-                    """
-                    SELECT COALESCE(SUM(saldo_atual), 0) AS saldo
-                    FROM lotes_produto
-                    WHERE produto_id = %s
-                    """,
-                    (produto_id,)
-                )
-            else:
-                cursor.execute(
-                    """
-                    SELECT COALESCE(
-                        SUM(
-                            CASE
-                                WHEN tipo = 'entrada'
-                                    THEN quantidade
-                                WHEN tipo = 'saida'
-                                    THEN -quantidade
-                                WHEN tipo = 'ajuste'
-                                     AND sentido_ajuste = 'acrescimo'
-                                    THEN quantidade
-                                WHEN tipo = 'ajuste'
-                                     AND sentido_ajuste = 'reducao'
-                                    THEN -quantidade
-                                ELSE 0
-                            END
-                        ),
-                        0
-                    ) AS saldo
-                    FROM movimentacoes_estoque
-                    WHERE produto_id = %s
-                    """,
-                    (produto_id,)
-                )
-
-            saldo = Decimal(
-                str(cursor.fetchone()["saldo"] or 0)
-            )
-
-            # Completa os dados descritivos sem romper os vínculos
-            # entre atividades, lotes e movimentações.
-            cursor.execute(
-                """
-                UPDATE atividade_insumos AS ai
-                SET
-                    produto_nome = COALESCE(ai.produto_nome, %s),
-                    unidade = COALESCE(
-                        ai.unidade,
-                        (
-                            SELECT me.unidade
-                            FROM movimentacoes_estoque AS me
-                            WHERE me.id = ai.movimentacao_id
-                        ),
-                        %s
-                    )
-                WHERE ai.produto_id = %s
-                   OR ai.lote_id IN (
-                        SELECT lp.id
-                        FROM lotes_produto AS lp
-                        WHERE lp.produto_id = %s
-                   )
-                   OR ai.movimentacao_id IN (
-                        SELECT me.id
-                        FROM movimentacoes_estoque AS me
-                        WHERE me.produto_id = %s
-                   )
-                """,
-                (nome, unidade, produto_id, produto_id, produto_id)
-            )
-            atividades_preservadas = cursor.rowcount
 
             cursor.execute(
                 """
-                UPDATE recursos_aula AS ra
-                SET
-                    produto_nome = COALESCE(
-                        ra.produto_nome,
-                        (
-                            SELECT me.produto_nome
-                            FROM movimentacoes_estoque AS me
-                            WHERE me.id = ra.movimentacao_id
-                        ),
-                        %s
-                    ),
-                    unidade = COALESCE(
-                        ra.unidade,
-                        (
-                            SELECT me.unidade
-                            FROM movimentacoes_estoque AS me
-                            WHERE me.id = ra.movimentacao_id
-                        ),
-                        %s
-                    )
-                WHERE ra.produto_id = %s
-                   OR ra.movimentacao_id IN (
-                        SELECT me.id
-                        FROM movimentacoes_estoque AS me
-                        WHERE me.produto_id = %s
-                   )
-                """,
-                (nome, unidade, produto_id, produto_id)
-            )
-            recursos_aula_preservados = cursor.rowcount
-
-            # Guarda os dados descritivos das movimentações.
-            # Os vínculos com lotes são mantidos para preservar o histórico.
-            cursor.execute(
-                """
-                UPDATE movimentacoes_estoque AS me
-                SET
-                    produto_nome = COALESCE(me.produto_nome, %s),
-                    unidade = COALESCE(me.unidade, %s),
-                    lote_codigo = COALESCE(me.lote_codigo, lp.codigo_lote)
-                FROM lotes_produto AS lp
-                WHERE me.produto_id = %s
-                  AND lp.id = me.lote_id
-                """,
-                (nome, unidade, produto_id)
-            )
-
-            cursor.execute(
-                """
-                UPDATE movimentacoes_estoque
-                SET
-                    produto_nome = COALESCE(produto_nome, %s),
-                    unidade = COALESCE(unidade, %s)
-                WHERE produto_id = %s
-                """,
-                (nome, unidade, produto_id)
-            )
-
-            # Registra o evento de exclusão sem vínculo com o produto removido.
-            cursor.execute(
-                """
-                INSERT INTO movimentacoes_estoque (
-                    produto_id,
-                    lote_id,
-                    produto_nome,
-                    unidade,
-                    lote_codigo,
-                    tipo,
-                    sentido_ajuste,
-                    quantidade,
-                    data_hora,
-                    responsavel_id,
-                    motivo
-                ) VALUES (
-                    NULL, NULL, %s, %s, NULL,
-                    'exclusao', NULL, %s, NOW(), %s, %s
-                )
-                RETURNING id
-                """,
-                (
-                    nome,
-                    unidade,
-                    saldo,
-                    excluido_por,
-                    justificativa
-                )
-            )
-
-            movimentacao_exclusao_id = cursor.fetchone()["id"]
-
-            # Exclui somente o cadastro. As FKs ON DELETE SET NULL
-            # removem o produto_id dos históricos, sem apagar os registros
-            # de lotes, movimentações, atividades ou recursos de aulas.
-            cursor.execute(
-                """
-                DELETE FROM produtos
+                UPDATE produtos
+                SET ativo = 0,
+                    atualizado_em = NOW()
                 WHERE id = %s
                 """,
                 (produto_id,)
-            )
-
-            if cursor.rowcount != 1:
-                raise InventoryRepositoryError(
-                    "Não foi possível concluir a exclusão do produto."
-                )
-
-            detalhes = (
-                f"Produto '{nome}' (ID {produto_id}) excluído definitivamente. "
-                f"Saldo registrado: {saldo} {unidade}. "
-                f"Justificativa: {justificativa}. "
-                f"Movimentação de exclusão: {movimentacao_exclusao_id}. "
-                f"Lotes preservados: {vinculos['lotes']}. "
-                f"Atividades preservadas: {atividades_preservadas}. "
-                f"Recursos de aulas preservados: {recursos_aula_preservados}. "
-                f"Movimentações históricas preservadas: "
-                f"{vinculos['movimentacoes']}."
             )
 
             cursor.execute(
@@ -775,7 +573,7 @@ def excluir_produto(
                     detalhes_resumidos
                 ) VALUES (
                     %s, NOW(), 'estoque',
-                    'excluir_produto',
+                    'arquivar_produto',
                     'produtos',
                     %s, 'sucesso', %s
                 )
@@ -783,7 +581,12 @@ def excluir_produto(
                 (
                     excluido_por,
                     produto_id,
-                    detalhes
+                    (
+                        f"Produto '{nome}' (ID {produto_id}) arquivado. "
+                        f"Unidade: {unidade or 'não informada'}. "
+                        f"Justificativa: {justificativa}. "
+                        "Cadastro, lotes e históricos foram preservados."
+                    )
                 )
             )
 
