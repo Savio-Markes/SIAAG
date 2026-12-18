@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Meu perfil | SIAAG{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <header class="form-header">
+        <div>
+            <h2>Meu perfil</h2>
+            <p>Gerencie seus dados de contato e mantenha seu e-mail atualizado.</p>
+        </div>
+    </header>
+
+    <section class="form-section">
+        <div class="form-section-header">
+            <h3>Dados da conta</h3>
+            <p>O e-mail cadastrado será utilizado na recuperação de senha.</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="nome">Nome</label>
+                <input id="nome" type="text" value="{{ usuario.nome }}" disabled>
+            </div>
+
+            <div class="form-field">
+                <label for="login">Usuário</label>
+                <input id="login" type="text" value="{{ usuario.login }}" disabled>
+            </div>
+
+            <div class="form-field form-field-full">
+                <form method="POST" action="{{ url_for('auth.perfil') }}">
+                    <div class="form-field">
+                        <label for="email">E-mail para recuperação de senha</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            maxlength="150"
+                            value="{{ usuario.email or '' }}"
+                            placeholder="seuemail@exemplo.com"
+                            autocomplete="email"
+                            required
+                        >
+                        <small>Use um endereço de e-mail ao qual você tenha acesso.</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            Salvar e-mail
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}
