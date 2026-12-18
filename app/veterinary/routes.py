@@ -152,6 +152,7 @@ def detalhe(atendimento_id):
             atendimento=atendimento,
             animal=animal,
             responsavel=responsavel,
+            csrf_token=_csrf_token(),
         )
 
     except service.VeterinaryServiceError:

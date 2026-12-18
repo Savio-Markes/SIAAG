@@ -92,13 +92,13 @@ def _obter_dados_formulario():
     }
 
 
-def _carregar_formulario(aula=None):
+def _carregar_formulario(aula=None, dados=None):
     """Carrega os dados necessários para o formulário."""
 
     professores = service.listar_professores()
 
     return {
-        "aula": aula,
+        "aula": dados if dados is not None else aula,
         "professores": professores,
         "csrf_token": _obter_token_csrf()
     }
@@ -179,7 +179,7 @@ def nova():
             try:
                 return render_template(
                     "classes/form.html",
-                    **_carregar_formulario()
+                    **_carregar_formulario(dados=dados)
                 )
 
             except service.ClassServiceError as erro_formulario:
@@ -268,6 +268,17 @@ def editar(id):
 
     except service.ClassServiceError as erro:
         flash(str(erro), "erro")
+        if request.method == "POST" and "aula" in locals():
+            try:
+                return render_template(
+                    "classes/form.html",
+                    **_carregar_formulario(
+                        aula=aula,
+                        dados=dados if "dados" in locals() else None
+                    )
+                )
+            except service.ClassServiceError as erro_formulario:
+                flash(str(erro_formulario), "erro")
         return redirect(url_for("classes.index"))
 
 # ============================================================
