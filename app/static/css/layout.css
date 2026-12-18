@@ -338,3 +338,51 @@
         text-align: center;
     }
 }
+
+
+/* Acesso visível ao perfil do usuário */
+.profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid #dce8df;
+    border-radius: 10px;
+    background: #f7faf7;
+    color: #245c38;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.profile-link:hover,
+.profile-link:focus-visible {
+    background: #eaf3ec;
+    border-color: #9dbda5;
+}
+
+.profile-link-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 10px;
+    border-left: 1px solid #dce8df;
+    color: #245c38;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.profile-link-action svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 700px) {
+    .profile-link-action span {
+        display: none;
+    }
+    .profile-link-action {
+        padding-left: 7px;
+    }
+}
