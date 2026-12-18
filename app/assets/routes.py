@@ -2,6 +2,8 @@
 # Desenvolvido por: Fábio Barbosa
 
 from decimal import Decimal, InvalidOperation
+import hmac
+import secrets
 
 from flask import (
     Blueprint,
@@ -10,7 +12,8 @@ from flask import (
     redirect,
     url_for,
     flash,
-    session
+    session,
+    abort
 )
 
 from app.permissions import permission_required, possui_permissao
@@ -19,6 +22,19 @@ from app.users.service import listar_usuarios
 
 
 assets_bp = Blueprint("assets", __name__, url_prefix="/patrimonio")
+
+
+def _csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+def _validar_csrf():
+    enviado = request.form.get("csrf_token", "")
+    salvo = session.get("csrf_token", "")
+    if not enviado or not salvo or not hmac.compare_digest(enviado, salvo):
+        abort(400, description="Token de segurança ausente ou inválido.")
 
 
 def _dados_formulario():
@@ -99,6 +115,8 @@ def index():
 @assets_bp.route("/novo", methods=["GET", "POST"])
 @permission_required("patrimonio.registrar_manutencao")
 def novo():
+    if request.method == "POST":
+        _validar_csrf()
     usuarios = _usuarios_ativos()
     patrimonio = None
 
@@ -121,7 +139,8 @@ def novo():
     return render_template(
         "assets/form.html",
         usuarios=usuarios,
-        patrimonio=patrimonio
+        patrimonio=patrimonio,
+        csrf_token=_csrf_token()
     )
 
 
@@ -140,7 +159,8 @@ def detalhe(patrimonio_id):
             "assets/detail.html",
             patrimonio=patrimonio,
             manutencoes=manutencoes,
-            possui_permissao=possui_permissao
+            possui_permissao=possui_permissao,
+            csrf_token=_csrf_token()
         )
 
     except service.AssetServiceError as erro:
@@ -159,6 +179,7 @@ def detalhe(patrimonio_id):
 )
 @permission_required("patrimonio.excluir")
 def excluir(patrimonio_id):
+    _validar_csrf()
     try:
         service.excluir_patrimonio(patrimonio_id)
 
@@ -190,6 +211,8 @@ def excluir(patrimonio_id):
 )
 @permission_required("patrimonio.registrar_manutencao")
 def editar(patrimonio_id):
+    if request.method == "POST":
+        _validar_csrf()
     try:
         patrimonio = service.buscar_patrimonio(patrimonio_id)
         usuarios = _usuarios_ativos()
@@ -217,7 +240,8 @@ def editar(patrimonio_id):
         return render_template(
             "assets/form.html",
             patrimonio=patrimonio,
-            usuarios=usuarios
+            usuarios=usuarios,
+            csrf_token=_csrf_token()
         )
 
     except service.AssetServiceError as erro:
@@ -247,7 +271,8 @@ def listar_manutencoes_geral():
 
     return render_template(
         "manutencao/index.html",
-        manutencoes=manutencoes
+        manutencoes=manutencoes,
+        csrf_token=_csrf_token()
     )
 
 
@@ -261,6 +286,8 @@ def listar_manutencoes_geral():
 )
 @permission_required("patrimonio.visualizar")
 def cadastrar_manutencao(patrimonio_id):
+
+    _validar_csrf()
 
     if not possui_permissao("patrimonio.registrar_manutencao"):
         return "Acesso não autorizado.", 403

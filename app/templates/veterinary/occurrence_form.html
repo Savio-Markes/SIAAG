@@ -26,6 +26,7 @@
     </header>
 
     <form method="POST" class="veterinary-form" id="intercorrencia-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <input type="hidden" name="data_hora" id="data_hora">
 
@@ -171,24 +172,19 @@
                 Cancelar
             </a>
 
-            {% if ocorrencia and ocorrencia.id %}
-            <form
-                method="POST"
-                action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
-                onsubmit="return confirm('Deseja realmente excluir esta intercorrência?');"
-            >
-                <button class="btn-danger" type="submit">
-                    Excluir intercorrência
-                </button>
-            </form>
-            {% endif %}
-
             <button class="btn-primary" type="submit">
                 Salvar intercorrência
             </button>
         </div>
 
     </form>
+    {% if ocorrencia and ocorrencia.id %}
+    <form method="POST" action="{{ url_for('veterinaria.excluir_ocorrencia', ocorrencia_id=ocorrencia.id) }}"
+          onsubmit="return confirm('Deseja realmente excluir esta intercorrência?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn-danger" type="submit">Excluir intercorrência</button>
+    </form>
+    {% endif %}
 </section>
 
 <script>

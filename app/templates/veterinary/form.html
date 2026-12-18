@@ -26,6 +26,7 @@
     </header>
 
     <form class="veterinary-form" method="POST" id="atendimento-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <input type="hidden" name="data_hora" id="data_hora">
 

@@ -34,6 +34,7 @@
         class="data-form"
         method="POST"
     >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <fieldset class="form-section">
             <legend>1. Identificação do patrimônio</legend>
 

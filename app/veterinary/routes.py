@@ -1,4 +1,7 @@
 
+import hmac
+import secrets
+
 from flask import (
     Blueprint,
     abort,
@@ -21,12 +24,26 @@ veterinary_bp = Blueprint(
 )
 
 
+def _csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+def _validar_csrf():
+    enviado = request.form.get("csrf_token", "")
+    salvo = session.get("csrf_token", "")
+    if not enviado or not salvo or not hmac.compare_digest(enviado, salvo):
+        abort(400, description="Token de segurança ausente ou inválido.")
+
+
 def _dados_formulario(atendimento=None, ocorrencia=None):
     return {
         "animais": service.listar_animais(),
         "responsaveis": service.listar_responsaveis(),
         "atendimento": atendimento,
         "ocorrencia": ocorrencia,
+        "csrf_token": _csrf_token(),
     }
 
 
@@ -81,6 +98,7 @@ def index():
 @permission_required("veterinaria.registrar")
 def novo():
     if request.method == "POST":
+        _validar_csrf()
         try:
             atendimento_id = service.salvar_atendimento(
                 request.form,
@@ -146,6 +164,8 @@ def detalhe(atendimento_id):
 )
 @permission_required("veterinaria.registrar")
 def editar(atendimento_id):
+    if request.method == "POST":
+        _validar_csrf()
     try:
         atendimento = service.buscar_atendimento(atendimento_id)
 
@@ -182,6 +202,7 @@ def editar(atendimento_id):
 )
 @permission_required("veterinaria.registrar")
 def excluir(atendimento_id):
+    _validar_csrf()
     try:
         service.excluir_atendimento(
             atendimento_id,
@@ -243,6 +264,7 @@ def ocorrencias():
 @permission_required("veterinaria.registrar")
 def nova_ocorrencia():
     if request.method == "POST":
+        _validar_csrf()
         try:
             service.salvar_ocorrencia(
                 request.form,
@@ -274,6 +296,8 @@ def nova_ocorrencia():
 )
 @permission_required("veterinaria.registrar")
 def editar_ocorrencia(ocorrencia_id):
+    if request.method == "POST":
+        _validar_csrf()
     try:
         ocorrencia = service.buscar_ocorrencia(ocorrencia_id)
 
@@ -305,6 +329,7 @@ def editar_ocorrencia(ocorrencia_id):
 )
 @permission_required("veterinaria.registrar")
 def excluir_ocorrencia(ocorrencia_id):
+    _validar_csrf()
     try:
         service.excluir_ocorrencia(
             ocorrencia_id,

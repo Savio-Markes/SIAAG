@@ -95,7 +95,7 @@ def estoque():
 
 
 @reports_bp.route("/historico-acessos")
-@permission_required("relatorios.visualizar")
+@permission_required("auditoria.visualizar")
 def historico_acessos():
     filtros = {
         "data_inicio": request.args.get("data_inicio", "").strip(),

@@ -36,6 +36,7 @@
                 action="{{ url_for('assets.excluir', patrimonio_id=patrimonio.id) }}"
                 onsubmit="return confirm('Tem certeza de que deseja excluir este patrimônio? Esta ação não poderá ser desfeita.');"
             >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button
                     type="submit"
                     class="button-danger"
@@ -153,6 +154,7 @@
             action="{{ url_for('assets.cadastrar_manutencao', patrimonio_id=patrimonio.id) }}"
             class="asset-form"
         >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <div class="form-grid">
 
