@@ -58,7 +58,7 @@ function inicializarDetalhesProduto() {
 
         const segundaConfirmacao = window.confirm(
             "ÚLTIMA CONFIRMAÇÃO!\n\n" +
-            "A exclusão não poderá ser desfeita.\n" +
+            "O produto poderá ser reativado posteriormente.\n" +
             "A justificativa será registrada no histórico.\n\n" +
             "Confirma o arquivamento do produto?"
         );
