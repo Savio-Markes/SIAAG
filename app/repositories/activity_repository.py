@@ -2,8 +2,11 @@
 # Desenvolvido por: Fábio Barbosa
 
 from decimal import Decimal, InvalidOperation
+import logging
 
 from app.extensions import get_db
+
+logger = logging.getLogger(__name__)
 
 
 class ActivityRepositoryError(Exception):
@@ -660,7 +663,7 @@ def listar_insumos_atividade(atividade_id):
 # EXCLUSÃO DE ATIVIDADE E DEVOLUÇÃO DE INSUMOS
 # ============================================================
 
-def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
+def excluir_atividade(atividade_id, insumos_consumidos, justificativa, excluido_por):
     conexao = get_db()
 
     try:
@@ -783,7 +786,8 @@ def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
                 atividade_id,
                 (
                     f"Atividade #{atividade_id} excluída; "
-                    f"insumos {'consumidos' if insumos_consumidos else 'devolvidos'}."
+                    f"insumos {'consumidos' if insumos_consumidos else 'devolvidos'}. "
+                    f"Justificativa: {justificativa}"
                 )
             ))
 
@@ -796,6 +800,10 @@ def excluir_atividade(atividade_id, insumos_consumidos, excluido_por):
         if isinstance(erro, ActivityRepositoryError):
             raise
 
+        logger.exception(
+            "Falha ao excluir atividade %s e processar seus insumos.",
+            atividade_id
+        )
         raise ActivityRepositoryError(
             "Não foi possível excluir a atividade e processar seus insumos."
         ) from erro
